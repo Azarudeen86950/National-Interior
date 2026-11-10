@@ -1,0 +1,288 @@
+"""Everything the public website shows. All of it is editable from the admin panel (Website section)."""
+
+from django.core.validators import MaxValueValidator, MinValueValidator
+from django.db import models
+
+from apps.core.models import BusinessLine, PublishableModel, SeoFields, SlugModel, TimeStampedModel
+from apps.core.validators import validate_image_size
+
+
+class WorkCategory(models.TextChoices):
+    """Shared by services and projects so project filters and 'related projects' line up."""
+
+    KITCHEN = "KITCHEN", "Kitchens"
+    WARDROBE = "WARDROBE", "Wardrobes"
+    WINDOWS = "WINDOWS", "Windows & Doors"
+    FULL_HOME = "FULL_HOME", "Full Homes"
+    LIVING = "LIVING", "TV & Living"
+    BATHROOM = "BATHROOM", "Bathroom & Utility"
+    OTHER = "OTHER", "Other Works"
+
+
+class Artwork(models.TextChoices):
+    """Built-in illustrated artwork the site shows until a real photo is uploaded."""
+
+    KITCHEN = "kitchen", "Kitchen"
+    WARDROBE = "wardrobe", "Wardrobe"
+    WINDOW = "windowArt", "Window"
+    HOME = "home", "Living room"
+    MATERIAL = "material", "Material swatches"
+    BEFORE = "before", "Old kitchen (before)"
+
+
+def _image(upload_to, **kw):
+    return models.ImageField(upload_to=upload_to, blank=True, validators=[validate_image_size], **kw)
+
+
+class SiteSettings(TimeStampedModel):
+    """Single row (pk=1): company details, contact info and homepage copy."""
+
+    # Identity
+    business_name = models.CharField(max_length=120, default="National Interior")
+    tagline = models.CharField(max_length=200, default="UPVC and Polywood interiors designed for modern Tamil Nadu homes.")
+    owner_name = models.CharField(max_length=120, default="Azar S")
+    owner_title = models.CharField(max_length=120, default="Founder · Leads every site personally")
+    owner_photo = _image("site/")
+    legal_name = models.CharField(max_length=160, blank=True)
+    gstin = models.CharField("GSTIN", max_length=15, blank=True)
+    year_established = models.PositiveIntegerField(null=True, blank=True)
+
+    # Contact & location
+    phone = models.CharField(max_length=20, blank=True)
+    phone_2 = models.CharField(max_length=20, blank=True)
+    whatsapp = models.CharField(max_length=20, blank=True, help_text="Digits with country code, e.g. 919876543210")
+    email = models.EmailField(blank=True)
+    area = models.CharField(max_length=160, default="Podanur, Coimbatore, Tamil Nadu")
+    address = models.TextField(blank=True, help_text="Full street address with PIN")
+    service_area = models.CharField(max_length=120, default="All of Tamil Nadu")
+    business_hours = models.CharField(max_length=160, blank=True)
+    map_link = models.URLField(max_length=500, blank=True, help_text="Google Maps share link")
+    map_embed_url = models.URLField(max_length=1000, blank=True, help_text="Google Maps embed (iframe src) URL")
+    instagram_url = models.URLField(blank=True, default="https://www.instagram.com/national_interior_/")
+    instagram_handle = models.CharField(max_length=60, blank=True, default="@national_interior_")
+    facebook_url = models.URLField(blank=True)
+    youtube_url = models.URLField(blank=True)
+
+    # Homepage
+    hero_location = models.CharField(max_length=160, default="Podanur, Coimbatore · Serving all of Tamil Nadu")
+    hero_title = models.CharField(max_length=120, default="Interiors That Stay Beautiful.")
+    hero_title_accent = models.CharField(max_length=120, default="Built for Everyday Living.")
+    hero_subtitle = models.CharField(
+        max_length=300,
+        default=(
+            "Thoughtfully designed UPVC and Polywood kitchens, wardrobes and home interiors — "
+            "water-resistant, termite-resistant and made to measure for your home."
+        ),
+    )
+    about_title = models.CharField(max_length=160, default="A Personal Approach to Every Home.")
+    about_body = models.TextField(blank=True)
+    about_story = models.TextField(blank=True, help_text="Longer story for the About page. Blank line = new paragraph.")
+    about_image = _image("site/")
+    about_image_2 = _image("site/")
+    before_image = _image("site/", help_text="Homepage before/after slider — BEFORE photo")
+    after_image = _image("site/", help_text="Homepage before/after slider — AFTER photo")
+    cta_image = _image("site/")
+
+    stat_projects = models.PositiveIntegerField(default=0, help_text="Projects completed (0 = hidden)")
+    stat_years = models.PositiveIntegerField(default=0, help_text="Years of experience (0 = hidden)")
+    stat_clients = models.PositiveIntegerField(default=0, help_text="Happy families (0 = hidden)")
+
+    seo_description = models.CharField(max_length=180, blank=True)
+
+    class Meta:
+        verbose_name_plural = "site settings"
+
+    def save(self, *args, **kwargs):
+        self.pk = 1
+        super().save(*args, **kwargs)
+
+    @classmethod
+    def load(cls):
+        obj, _ = cls.objects.get_or_create(pk=1)
+        return obj
+
+    def __str__(self):
+        return "Site settings"
+
+
+class HeroSlide(PublishableModel):
+    """One 'shot' of the homepage hero film."""
+
+    caption = models.CharField(max_length=80)
+    image = _image("hero/")
+    art = models.CharField(max_length=20, choices=Artwork.choices, default=Artwork.KITCHEN)
+    art_options = models.JSONField(default=dict, blank=True)
+
+    class Meta:
+        ordering = ["order", "id"]
+
+    def __str__(self):
+        return self.caption
+
+
+class Service(SlugModel, SeoFields, PublishableModel):
+    title = models.CharField(max_length=120)
+    business_line = models.CharField(max_length=10, choices=BusinessLine.choices, default=BusinessLine.UPVC)
+    category = models.CharField(max_length=12, choices=WorkCategory.choices, default=WorkCategory.KITCHEN)
+    short_description = models.CharField(max_length=240)
+    description = models.TextField(blank=True)
+    highlights = models.JSONField(default=list, blank=True, help_text="Short bullet points")
+    options = models.JSONField(default=list, blank=True, help_text='Types / layouts as "Title: description" lines')
+    features = models.JSONField(default=list, blank=True, help_text="Storage & hardware features")
+    specs = models.JSONField(default=list, blank=True, help_text='"Label: value" lines for the specification table')
+    cover_image = _image("services/")
+    art = models.CharField(max_length=20, choices=Artwork.choices, default=Artwork.KITCHEN)
+    is_featured = models.BooleanField(default=True, help_text="Show on the home page")
+
+    class Meta:
+        ordering = ["order", "title"]
+
+    def __str__(self):
+        return f"{self.title} ({self.get_business_line_display()})"
+
+
+class ServiceImage(TimeStampedModel):
+    service = models.ForeignKey(Service, on_delete=models.CASCADE, related_name="images")
+    image = models.ImageField(upload_to="services/", validators=[validate_image_size])
+    caption = models.CharField(max_length=160, blank=True)
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["order", "id"]
+
+
+class Project(SlugModel, SeoFields, PublishableModel):
+    """A completed (or sample) job shown in the portfolio."""
+
+    title = models.CharField(max_length=140)
+    category = models.CharField(max_length=12, choices=WorkCategory.choices, default=WorkCategory.KITCHEN)
+    business_line = models.CharField(max_length=10, choices=BusinessLine.choices, default=BusinessLine.UPVC)
+    service = models.ForeignKey(Service, null=True, blank=True, on_delete=models.SET_NULL, related_name="projects")
+    location = models.CharField(max_length=120, blank=True)
+    property_type = models.CharField(max_length=60, blank=True)
+    summary = models.CharField(max_length=300)
+    brief = models.TextField(blank=True, help_text="What the family needed")
+    solution = models.TextField(blank=True, help_text="What we built and why")
+    highlights = models.JSONField(default=list, blank=True)
+    cover_image = _image("projects/")
+    before_image = _image("projects/")
+    after_image = _image("projects/")
+    art = models.CharField(max_length=20, choices=Artwork.choices, default=Artwork.KITCHEN)
+    art_options = models.JSONField(default=dict, blank=True)
+    completed_on = models.DateField(null=True, blank=True)
+    is_featured = models.BooleanField(default=False, help_text="Show on the home page")
+    is_sample = models.BooleanField(default=False, help_text="Illustrative sample, not a real client project")
+
+    class Meta:
+        ordering = ["order", "-completed_on", "-created_at"]
+
+    def __str__(self):
+        return self.title
+
+
+class ProjectImage(TimeStampedModel):
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="images")
+    image = models.ImageField(upload_to="projects/", validators=[validate_image_size])
+    caption = models.CharField(max_length=160, blank=True)
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["order", "id"]
+
+
+class Testimonial(PublishableModel):
+    client_name = models.CharField(max_length=120)
+    location = models.CharField(max_length=120, blank=True)
+    service_label = models.CharField(max_length=120, blank=True)
+    quote = models.TextField()
+    rating = models.PositiveSmallIntegerField(default=5, validators=[MinValueValidator(1), MaxValueValidator(5)])
+    photo = _image("testimonials/")
+    is_featured = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["order", "-created_at"]
+
+    def __str__(self):
+        return self.client_name
+
+
+class Faq(PublishableModel):
+    class Topic(models.TextChoices):
+        GENERAL = "GENERAL", "General"
+        UPVC = "UPVC", "UPVC"
+        POLYWOOD = "POLYWOOD", "Polywood"
+        PROCESS = "PROCESS", "Process & pricing"
+
+    question = models.CharField(max_length=220)
+    answer = models.TextField()
+    topic = models.CharField(max_length=10, choices=Topic.choices, default=Topic.GENERAL)
+
+    class Meta:
+        ordering = ["order", "id"]
+        verbose_name = "FAQ"
+
+    def __str__(self):
+        return self.question
+
+
+class ProcessStep(PublishableModel):
+    title = models.CharField(max_length=120)
+    description = models.TextField()
+    tip = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        ordering = ["order", "id"]
+
+    def __str__(self):
+        return self.title
+
+
+class MaterialProfile(PublishableModel):
+    """One tab of the material comparison (UPVC, Polywood, Plywood, Aluminium)."""
+
+    name = models.CharField(max_length=60)
+    tagline = models.CharField(max_length=200, blank=True)
+    is_ours = models.BooleanField(default=False, help_text="A material National Interior works in")
+    # [{"label": "Moisture", "score": 5, "text": "..."}]; score 0 = text-only row
+    rows = models.JSONField(default=list, blank=True)
+    advantages = models.JSONField(default=list, blank=True)
+    limitations = models.JSONField(default=list, blank=True)
+
+    class Meta:
+        ordering = ["order", "id"]
+
+    def __str__(self):
+        return self.name
+
+
+class BlogPost(SlugModel, SeoFields, PublishableModel):
+    title = models.CharField(max_length=160)
+    category = models.CharField(max_length=60, default="Guides")
+    excerpt = models.CharField(max_length=300)
+    body = models.TextField(help_text="Blank line = new paragraph. Start a line with '## ' for a heading, '- ' for a bullet.")
+    cover_image = _image("journal/")
+    art = models.CharField(max_length=20, choices=Artwork.choices, default=Artwork.MATERIAL)
+    art_options = models.JSONField(default=dict, blank=True)
+    author_name = models.CharField(max_length=120, default="Azar S")
+    published_on = models.DateField(null=True, blank=True)
+    read_minutes = models.PositiveSmallIntegerField(default=4)
+
+    class Meta:
+        ordering = ["-published_on", "order", "-created_at"]
+
+    def __str__(self):
+        return self.title
+
+
+class InstagramReel(PublishableModel):
+    title = models.CharField(max_length=80)
+    url = models.URLField(blank=True, help_text="Link to the reel; blank = profile link")
+    thumbnail = _image("reels/")
+    art = models.CharField(max_length=20, choices=Artwork.choices, default=Artwork.KITCHEN)
+    art_options = models.JSONField(default=dict, blank=True)
+
+    class Meta:
+        ordering = ["order", "id"]
+
+    def __str__(self):
+        return self.title

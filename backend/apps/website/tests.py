@@ -1,0 +1,143 @@
+import pytest
+from django.core.management import call_command
+from rest_framework.test import APIClient
+
+from apps.accounts.models import Role, User
+from apps.crm.models import Lead, LeadActivity
+from apps.website.models import Service
+
+
+@pytest.fixture
+def seeded(db):
+    call_command("seed_national", owner_email="owner@test.in", owner_password="Owner-pass-123", verbosity=0)
+
+
+@pytest.fixture
+def client():
+    return APIClient()
+
+
+def login(client, email, password):
+    res = client.post("/api/v1/auth/login/", {"email": email, "password": password}, format="json")
+    assert res.status_code == 200, res.data
+    client.credentials(HTTP_AUTHORIZATION=f"Bearer {res.data['access']}")
+    return res
+
+
+@pytest.mark.django_db
+def test_home_endpoint_returns_seeded_content(seeded, client):
+    res = client.get("/api/v1/website/home/")
+    assert res.status_code == 200
+    lines = {s["business_line"] for s in res.data["services"]}
+    assert lines == {"UPVC", "POLYWOOD"}
+    assert len(res.data["process"]) == 6
+    assert [m["name"] for m in res.data["materials"]][:2] == ["UPVC", "Polywood"]
+
+
+@pytest.mark.django_db
+def test_unpublished_service_is_hidden(seeded, client):
+    Service.objects.filter(slug="upvc-modular-kitchens").update(is_published=False)
+    assert client.get("/api/v1/website/services/upvc-modular-kitchens/").status_code == 404
+
+
+@pytest.mark.django_db
+def test_enquiry_creates_lead_with_timeline(seeded, client):
+    res = client.post(
+        "/api/v1/website/enquiry/",
+        {"name": "Priya", "phone": "98765 43210", "location": "Podanur", "service": "polywood-wardrobes", "property_type": "APARTMENT"},
+        format="json",
+    )
+    assert res.status_code == 201, res.data
+    lead = Lead.objects.get()
+    assert lead.phone == "+919876543210"
+    assert lead.business_line == "POLYWOOD"
+    assert lead.service_label == "Polywood Wardrobes"
+    assert lead.activities.filter(kind=LeadActivity.Kind.CREATED).exists()
+
+
+@pytest.mark.django_db
+def test_enquiry_rejects_bad_phone_and_ignores_honeypot(seeded, client):
+    assert client.post("/api/v1/website/enquiry/", {"name": "X", "phone": "123"}, format="json").status_code == 400
+    res = client.post("/api/v1/website/enquiry/", {"name": "Bot", "phone": "9876543210", "website": "spam"}, format="json")
+    assert res.status_code == 201
+    assert Lead.objects.count() == 0
+
+
+@pytest.mark.django_db
+def test_login_sets_refresh_cookie_and_refresh_works(seeded, client):
+    res = login(client, "owner@test.in", "Owner-pass-123")
+    assert "ni_refresh" in res.cookies
+    client.credentials()
+    res = client.post("/api/v1/auth/refresh/")
+    assert res.status_code == 200 and res.data["access"]
+
+
+@pytest.mark.django_db
+def test_staff_cannot_edit_cms_but_can_work_leads(seeded, client):
+    User.objects.create_user(email="staff@test.in", password="Staff-pass-123", full_name="Staff", role=Role.STAFF)
+    login(client, "staff@test.in", "Staff-pass-123")
+    assert client.patch("/api/v1/cms/settings/", {"phone": "1"}, format="json").status_code == 403
+    assert client.get("/api/v1/crm/leads/").status_code == 200
+
+
+@pytest.mark.django_db
+def test_lead_pipeline(seeded, client):
+    login(client, "owner@test.in", "Owner-pass-123")
+    res = client.post("/api/v1/crm/leads/", {"name": "Karthik", "phone": "9876500000", "source": "PHONE"}, format="json")
+    assert res.status_code == 201, res.data
+    lead_id = res.data["id"]
+    res = client.post(f"/api/v1/crm/leads/{lead_id}/status/", {"status": "LOST"}, format="json")
+    assert res.status_code == 400  # reason required
+    res = client.post(f"/api/v1/crm/leads/{lead_id}/follow-ups/", {"due_at": "2030-01-01T10:00:00+05:30", "kind": "CALL"}, format="json")
+    assert res.status_code == 200 and len(res.data["follow_ups"]) == 1
+    res = client.post(f"/api/v1/crm/leads/{lead_id}/status/", {"status": "SITE_VISIT", "note": "Visit fixed"}, format="json")
+    assert res.data["status"] == "SITE_VISIT"
+    res = client.get("/api/v1/analytics/dashboard/")
+    assert res.status_code == 200 and res.data["kpis"]["total_leads"] == 1
+
+
+@pytest.mark.django_db
+def test_cms_service_update_accepts_multipart_lists(seeded, client):
+    login(client, "owner@test.in", "Owner-pass-123")
+    service = Service.objects.get(slug="polywood-wardrobes")
+    res = client.patch(
+        f"/api/v1/cms/services/{service.pk}/",
+        {"highlights": '["One", " Two ", ""]', "is_featured": "false"},
+        format="multipart",
+    )
+    assert res.status_code == 200, res.data
+    service.refresh_from_db()
+    assert service.highlights == ["One", "Two"]
+    assert service.is_featured is False
+
+
+@pytest.mark.django_db
+def test_quotation_status_requires_amount_and_records_it(seeded, client):
+    login(client, "owner@test.in", "Owner-pass-123")
+    lead_id = client.post("/api/v1/crm/leads/", {"name": "Q", "phone": "9876500001", "source": "PHONE"}, format="json").data["id"]
+    res = client.post(f"/api/v1/crm/leads/{lead_id}/status/", {"status": "QUOTATION_SENT"}, format="json")
+    assert res.status_code == 400 and "quoted_amount" in res.data
+    res = client.post(
+        f"/api/v1/crm/leads/{lead_id}/status/",
+        {"status": "QUOTATION_SENT", "quoted_amount": 245000, "quotation_details": "Kitchen with 2 finish options"},
+        format="json",
+    )
+    assert res.status_code == 200, res.data
+    assert res.data["status"] == "QUOTATION_SENT"
+    assert res.data["quoted_amount"] == "245000"
+    assert res.data["quotation_details"] == "Kitchen with 2 finish options"
+    assert res.data["quotation_sent_at"]
+    assert "₹2,45,000" in res.data["activities"][0]["text"]
+
+
+@pytest.mark.django_db
+def test_status_counts_match_each_filter(seeded, client):
+    login(client, "owner@test.in", "Owner-pass-123")
+    for i, status in enumerate(["NEW", "NEW", "CONTACTED", "WON"]):
+        Lead.objects.create(name=f"L{i}", phone=f"+91987650000{i}", status=status, source="PHONE")
+    counts = client.get("/api/v1/crm/leads/counts/").data
+    assert counts["all"] == 4 and counts["open"] == 3 and counts["NEW"] == 2 and counts["QUOTATION_SENT"] == 0
+    for status in ["NEW", "CONTACTED", "WON", "QUOTATION_SENT"]:
+        listed = client.get(f"/api/v1/crm/leads/?status={status}").data["count"]
+        assert listed == counts[status]
+    assert client.get("/api/v1/crm/leads/?open=true").data["count"] == counts["open"]

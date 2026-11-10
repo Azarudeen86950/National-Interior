@@ -1,0 +1,14 @@
+* text=auto
+
+# never touch line endings in binary files
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ttf binary
+*.zip binary
+
+# keep shell/sql/python with LF, PowerShell with CRLF
+*.py text eol=lf
+*.ps1 text eol=crlf

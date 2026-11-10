@@ -1,0 +1,39 @@
+# --- secrets & local settings ---
+.env
+*.env.local
+.env.local
+
+# --- Python ---
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# --- Django runtime files ---
+backend/media/
+backend/staticfiles/
+
+# --- Node / frontend ---
+node_modules/
+frontend/dist/
+frontend/dist-ssr/
+*.log
+npm-debug.log*
+
+# --- database backups (may contain customer data) ---
+database/backups/
+*.backup
+*.dump
+
+# --- third-party reference material (not ours to publish) ---
+docs/backend references/
+
+# --- editors / OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
