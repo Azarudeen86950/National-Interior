@@ -35,7 +35,7 @@ export function SplitWords({ text, delay = 0 }) {
     <Fragment key={i}>
       {i > 0 && ' '}
       <span className="w">
-        <span style={{ animationDelay: `${delay + i * 0.07}s` }}>{w}</span>
+        <span style={{ animationDelay: `${delay + i * 0.05}s` }}>{w}</span>
       </span>
     </Fragment>
   ))

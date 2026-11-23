@@ -167,7 +167,7 @@ def render(quotation) -> bytes:
 
     # --- title -------------------------------------------------------------------
     dates = f"Date: <b>{q.date:%d %b %Y}</b>" + (f"&nbsp;&nbsp;·&nbsp;&nbsp;Valid till: <b>{q.valid_until:%d %b %Y}</b>" if q.valid_until else "")
-    ids = " &nbsp;·&nbsp; ".join(x for x in [f"GSTIN {esc(c['gstin'])}" if c["gstin"] else "", f"PAN {esc(c['pan'])}" if c["pan"] else ""] if x)
+    ids = f"GSTIN {esc(c['gstin'])}" if c["gstin"] else ""
     title = _grid(
         [[
             [Paragraph("QUOTATION", _style("qt", fontName=SERIF_B, fontSize=20, leading=23, textColor=TEAK_D)), Paragraph(f"<b>{esc(q.number)}</b>", S["body"])],
@@ -313,9 +313,7 @@ def render(quotation) -> bytes:
         for k, line in enumerate(terms, 1):
             story.append(Paragraph(f"{k}.&nbsp;&nbsp;{esc(line)}", _style(f"t{k}", fontSize=8, leading=11, textColor=colors.HexColor("#4D4239"))))
 
-    # --- bank + signatures ------------------------------------------------------------
-    bank = [(k, v) for k, v in c["bank"] if v]
-    bank_col = [P("PAYMENT DETAILS", "sec")] + ([P(f"{k}: {v}", "small") for k, v in bank] if bank else [P("Bank details will be shared on confirmation.", "small")])
+    # --- signatures -------------------------------------------------------------------
     sign_col = [
         P("ACCEPTANCE", "sec"),
         Spacer(1, 12 * mm),
@@ -326,7 +324,7 @@ def render(quotation) -> bytes:
         ),
     ]
     story.append(Spacer(1, 4 * mm))
-    story.append(KeepTogether(_grid([[bank_col, sign_col]], [inner * 0.42, inner * 0.58])))
+    story.append(KeepTogether(sign_col))
     story.append(Spacer(1, 4 * mm))
     story.append(P(f"Generated on {timezone.localtime():%d %b %Y, %I:%M %p}. This is a quotation, not a tax invoice.", "small"))
 

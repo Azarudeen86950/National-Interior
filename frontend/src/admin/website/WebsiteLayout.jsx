@@ -23,7 +23,7 @@ export const WEBSITE_SECTIONS = [
   ['faqs', 'FAQs', CircleHelp, 'Questions and answers on the Services pages', '/services#materials'],
   ['process', 'Process steps', ListOrdered, 'The six-step “how we work” timeline', '/services#process'],
   ['materials', 'Materials', Layers, 'UPVC, Polywood and the comparison table', '/services#materials'],
-  ['posts', 'Journal', BookOpen, 'Articles and guides', '/projects#journal'],
+  ['posts', 'Journal', BookOpen, 'Articles and guides', '/journal'],
   ['reels', 'Instagram reels', Clapperboard, 'Tiles linking to your Instagram reels', '/projects#instagram'],
 ]
 

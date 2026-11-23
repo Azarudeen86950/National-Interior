@@ -1,9 +1,9 @@
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, Hand, Handshake, Ruler } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
 import { LINES, useServices } from '../api'
 import { MaterialsSection, ProcessSection, SubNav } from '../components/pageSections'
-import { CtaBlock, iconList, Media, PageHero, Skeleton } from '../components/ui'
+import { CtaBlock, Media, PageHero, Skeleton } from '../components/ui'
 import { useTitle } from '../PublicLayout'
 
 const PROMISES = [
@@ -11,6 +11,8 @@ const PROMISES = [
   ['Finishes you can touch', 'Choose from physical samples at consultation.'],
   ['One accountable team', 'Design, manufacturing and installation by National Interior.'],
 ]
+/** Measured on site → ruler, finishes you can touch → hand, one accountable team → handshake. */
+const PROMISE_ICONS = [Ruler, Hand, Handshake]
 
 const LINE_COPY = {
   UPVC: 'Best for kitchens, wet areas, utility, windows and doors — water- and termite-resistant, low maintenance.',
@@ -34,15 +36,7 @@ export default function ServicesPage() {
         crumbs={[['Services']]}
         title="UPVC & Polywood, *Under One Roof.*"
         lead="Specialist solutions for every room — the right material for each space, and one team from consultation to handover."
-      >
-        <div className="row-btns rv-up" style={{ marginTop: 30 }}>
-          {SECTIONS.map(([id, l], i) => (
-            <Link key={id} to={`#${id}`} className={`btn ${i ? 'btn-o' : 'btn-p'}`}>
-              {l}
-            </Link>
-          ))}
-        </div>
-      </PageHero>
+      />
       <SubNav items={SECTIONS} />
 
       {LINES.map(([key, label], li) => {
@@ -60,7 +54,7 @@ export default function ServicesPage() {
               {isLoading ? (
                 <Skeleton h={420} />
               ) : (
-                <div className="svc-list">
+                <div className={`svc-list ${{ 4: 'four', 5: 'five' }[list.length] || ''}`}>
                   {list.map((s) => (
                     <Link to={`/services/${s.slug}`} key={s.slug} className="svc-item rv-up">
                       <div className="im">
@@ -70,7 +64,7 @@ export default function ServicesPage() {
                         <span className="tag">{s.category_label}</span>
                         <h3>{s.title}</h3>
                         <p>{s.short_description}</p>
-                        <span className="link" style={{ display: 'inline-flex', gap: 6, alignItems: 'center', marginTop: 16 }}>
+                        <span className="link go-link">
                           Explore <ArrowRight size={14} />
                         </span>
                       </div>
@@ -84,19 +78,29 @@ export default function ServicesPage() {
       })}
 
       <section>
-        <div className="wrap grid3">
-          {PROMISES.map(([t, d], i) => {
-            const Icon = iconList[i]
-            return (
-              <div className="box hov rv-up" key={t}>
-                <div className="ic">
-                  <Icon size={24} strokeWidth={1.6} />
+        <div className="wrap">
+          <div className="head">
+            <div>
+              <span className="eyebrow">Every project</span>
+              <h2 className="rv-up" style={{ marginTop: 16 }}>
+                What You Can <em>Count On.</em>
+              </h2>
+            </div>
+          </div>
+          <div className="grid3 promise">
+            {PROMISES.map(([t, d], i) => {
+              const Icon = PROMISE_ICONS[i]
+              return (
+                <div className="rv-up" key={t}>
+                  <span className="ic">
+                    <Icon size={22} strokeWidth={1.6} />
+                  </span>
+                  <h3>{t}</h3>
+                  <p>{d}</p>
                 </div>
-                <h3>{t}</h3>
-                <p>{d}</p>
-              </div>
-            )
-          })}
+              )
+            })}
+          </div>
         </div>
       </section>
 

@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from rest_framework import serializers
 
 from apps.accounts.models import User
@@ -19,20 +21,18 @@ class FollowUpSerializer(serializers.ModelSerializer):
     kind_label = serializers.CharField(source="get_kind_display", read_only=True)
     lead_name = serializers.CharField(source="lead.name", read_only=True)
     lead_phone = serializers.CharField(source="lead.phone", read_only=True)
-    lead_status = serializers.CharField(source="lead.status", read_only=True)
     assigned_to_name = serializers.CharField(source="assigned_to.full_name", read_only=True, default=None)
-    completed_by_name = serializers.CharField(source="completed_by.full_name", read_only=True, default=None)
     is_done = serializers.SerializerMethodField()
 
     class Meta:
         model = FollowUp
         fields = [
-            "id", "lead", "lead_name", "lead_phone", "lead_status", "due_at", "kind", "kind_label", "notes",
-            "assigned_to", "assigned_to_name", "completed_at", "completed_by_name", "outcome", "is_done", "created_at",
+            "id", "lead", "lead_name", "lead_phone", "due_at", "kind", "kind_label", "notes",
+            "assigned_to", "assigned_to_name", "completed_at", "outcome", "is_done", "created_at",
         ]
         read_only_fields = ["completed_at", "outcome"]
 
-    def get_is_done(self, obj):
+    def get_is_done(self, obj) -> bool:
         return obj.completed_at is not None
 
 
@@ -51,7 +51,7 @@ class LeadListSerializer(serializers.ModelSerializer):
             "budget", "quoted_amount", "next_follow_up", "created_at",
         ]
 
-    def get_next_follow_up(self, obj):
+    def get_next_follow_up(self, obj) -> datetime | None:
         pending = [f for f in obj.follow_ups.all() if f.completed_at is None]
         return min((f.due_at for f in pending), default=None)
 
@@ -77,10 +77,10 @@ class LeadSerializer(serializers.ModelSerializer):
             "id", "name", "phone", "email", "location", "service", "service_title", "service_label",
             "business_line", "business_line_label", "property_type", "property_type_label", "budget", "timeline",
             "message", "source", "source_label", "source_page", "status", "status_label", "status_changed_at",
-            "lost_reason", "quoted_amount", "quotation_details", "quotation_sent_at", "assigned_to", "assigned_to_name", "created_by_name",
+            "lost_reason", "quoted_amount", "quotation_details", "assigned_to", "assigned_to_name", "created_by_name",
             "created_at", "updated_at", "activities", "follow_ups",
         ]
-        read_only_fields = ["status", "status_changed_at", "lost_reason", "source_page", "quotation_sent_at"]
+        read_only_fields = ["status", "status_changed_at", "lost_reason", "source_page"]
 
 
 class StatusChangeSerializer(serializers.Serializer):

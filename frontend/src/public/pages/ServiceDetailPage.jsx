@@ -1,14 +1,14 @@
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, Check } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
-import { splitPair } from '@/shared/format'
+import { pad2, splitPair } from '@/shared/format'
 
 import { useFaqs, useProjects, useService } from '../api'
-import { FinishExplorer, LayoutExplorer, WardrobeHotspots } from '../components/explorers'
+import { KitchenPlanner, WardrobeHotspots } from '../components/explorers'
 import { EnquiryForm } from '../components/forms'
 import { Lightbox, ProjectGrid } from '../components/sections'
-import { CheckList, CtaBlock, iconList, Media, PageHero, Skeleton } from '../components/ui'
+import { CheckList, Media, PageHero, Skeleton } from '../components/ui'
 import { useContact } from '../hooks'
 import { useTitle } from '../PublicLayout'
 import NotFoundPage from './NotFoundPage'
@@ -19,16 +19,15 @@ function Options({ items, title, eyebrow }) {
     <section className="flush">
       <div className="wrap">
         <span className="eyebrow">{eyebrow}</span>
-        <h2 style={{ margin: '16px 0 40px' }}>{title}</h2>
-        <div className="grid3">
+        <h2 className="rv-up" style={{ margin: '16px 0 40px' }}>
+          {title}
+        </h2>
+        <div className={`grid3 opt-grid n${items.length}`}>
           {items.map((o, i) => {
             const [t, d] = splitPair(o)
-            const Icon = iconList[i % 4]
             return (
-              <div className="box hov rv-up" key={o}>
-                <div className="ic">
-                  <Icon size={24} strokeWidth={1.6} />
-                </div>
+              <div className="box hov opt-card rv-up" key={o}>
+                <span className="num">{pad2(i + 1)}</span>
                 <h3>{t}</h3>
                 {d && <p>{d}</p>}
               </div>
@@ -121,25 +120,25 @@ export default function ServiceDetailPage() {
       </section>
 
       {s.category === 'KITCHEN' && (
-        <>
-          <section className="flush">
-            <div className="wrap">
-              <span className="eyebrow">Kitchen layout explorer</span>
-              <h2 style={{ margin: '16px 0 40px' }}>Which layout fits your space?</h2>
-              <LayoutExplorer options={s.options} />
-            </div>
-          </section>
-          <section>
-            <div className="wrap">
-              <span className="eyebrow">Material finish explorer</span>
-              <h2 style={{ margin: '16px 0 40px' }}>Try a finish combination.</h2>
-              <FinishExplorer />
-              <p className="ph-note" style={{ marginTop: 14 }}>
-                Illustrative finishes. See the actual shade card at your consultation.
+        <section className="flush">
+          <div className="wrap">
+            <div className="head">
+              <div>
+                <span className="eyebrow">Kitchen planner</span>
+                <h2 className="rv-up" style={{ marginTop: 16 }}>
+                  Pick a layout, <em>then a finish.</em>
+                </h2>
+              </div>
+              <p className="lead rv-up" style={{ maxWidth: '42ch' }}>
+                See how your space could look before the site visit — we&apos;ll refine it with real samples.
               </p>
             </div>
-          </section>
-        </>
+            <KitchenPlanner options={s.options} />
+            <p className="ph-note" style={{ marginTop: 14 }}>
+              Illustrative layouts and finishes. See the actual shade card at your consultation.
+            </p>
+          </div>
+        </section>
       )}
 
       {s.category === 'WARDROBE' && (
@@ -169,9 +168,12 @@ export default function ServiceDetailPage() {
                 Storage that <em>works hard.</em>
               </h2>
             </div>
-            <div className="grid2" style={{ gap: 16 }}>
+            <div className="feat-grid stagger">
               {s.features.map((t) => (
-                <div className="box rv-up" key={t} style={{ padding: 20 }}>
+                <div className="feat rv-up" key={t}>
+                  <span className="ck">
+                    <Check size={15} strokeWidth={2.2} />
+                  </span>
                   <b>{t}</b>
                 </div>
               ))}
@@ -184,10 +186,15 @@ export default function ServiceDetailPage() {
         <section>
           <div className="wrap">
             <div className="head">
-              <h2>Gallery</h2>
-              <span className="ph-note">Tap to enlarge</span>
+              <div>
+                <span className="eyebrow">Gallery</span>
+                <h2 className="rv-up" style={{ marginTop: 16 }}>
+                  Up <em>close.</em>
+                </h2>
+              </div>
+              <span className="ph-note">Tap any photo to enlarge</span>
             </div>
-            <div className="grid3">
+            <div className={`grid3 gallery-grid gn${s.images.length}`}>
               {s.images.map((im, i) => (
                 <div key={im.id} className="ex-stage rv-up" style={{ cursor: 'zoom-in' }} onClick={() => setLb(i + 1)}>
                   <Media image={im.image} alt={im.caption} />
@@ -239,7 +246,7 @@ export default function ServiceDetailPage() {
           </div>
         </div>
       </section>
-      <CtaBlock title={`Let's plan your ${s.title.toLowerCase()}.`} />
+      <div style={{ height: 'clamp(72px,10vw,140px)' }} />
       <Lightbox items={gallery} index={lb} onClose={() => setLb(null)} onIndex={setLb} />
     </>
   )

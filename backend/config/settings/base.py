@@ -130,6 +130,12 @@ SPECTACULAR_SETTINGS = {
     "DESCRIPTION": "Public website content, admin CMS and enquiry CRM for National Interior.",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
+    # Several models have a field called `status` / `source`; give each choice set a readable name in the docs.
+    "ENUM_NAME_OVERRIDES": {
+        "LeadStatusEnum": "apps.crm.models.Lead.Status",
+        "LeadSourceEnum": "apps.crm.models.Lead.Source",
+        "QuotationStatusEnum": "apps.quotations.models.Quotation.Status",
+    },
 }
 
 CORS_ALLOWED_ORIGINS = env.list("CORS_ALLOWED_ORIGINS", default=[])

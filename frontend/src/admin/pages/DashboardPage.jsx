@@ -104,8 +104,8 @@ export default function DashboardPage() {
                   <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#7A6E64' }} axisLine={false} tickLine={false} />
                   <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#7A6E64' }} axisLine={false} tickLine={false} />
                   <Tooltip {...tip} />
-                  <Area type="monotone" dataKey="count" name="Enquiries" stroke="#A8734A" strokeWidth={2} fill="url(#gl)" />
-                  <Area type="monotone" dataKey="won" name="Won" stroke="#5F7461" strokeWidth={2} fill="transparent" />
+                  <Area type="monotone" dataKey="count" name="Enquiries" stroke="#A8734A" strokeWidth={2} fill="url(#gl)" isAnimationActive={false} />
+                  <Area type="monotone" dataKey="won" name="Won" stroke="#5F7461" strokeWidth={2} fill="transparent" isAnimationActive={false} />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -170,7 +170,7 @@ export default function DashboardPage() {
                     <XAxis type="number" hide allowDecimals={false} />
                     <YAxis type="category" dataKey="label" width={110} tick={{ fontSize: 12, fill: '#2C241E' }} axisLine={false} tickLine={false} />
                     <Tooltip {...tip} cursor={{ fill: '#f6efe6' }} />
-                    <Bar dataKey="count" name="Enquiries" radius={[0, 6, 6, 0]} barSize={18}>
+                    <Bar dataKey="count" name="Enquiries" radius={[0, 6, 6, 0]} barSize={18} isAnimationActive={false}>
                       {data.by_status.map((r) => (
                         <Cell key={r.key} fill={STATUS_COLORS[r.key] || '#A8734A'} />
                       ))}

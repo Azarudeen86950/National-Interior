@@ -18,42 +18,6 @@ function useSwap(initial) {
   return [value, fading, swap]
 }
 
-/** Kitchen layout explorer — options come from the service's "options" list (L-shaped, Straight...). */
-export function LayoutExplorer({ options }) {
-  const items = options.map((o) => {
-    const [title, desc] = splitPair(o)
-    return { title, desc, key: layoutKey(title) }
-  })
-  const [active, setActive] = useState(0)
-  const [layout, fading, swap] = useSwap(items[0]?.key || 'L')
-  if (!items.length) return null
-  return (
-    <div className="explorer">
-      <div className="ex-stage">
-        <Media className={fading ? 'swap' : ''} art="kitchen" options={{ layout }} alt={`${layout} kitchen layout`} />
-      </div>
-      <div className="opts">
-        {items.map((it, i) => (
-          <button
-            key={it.title}
-            className={`opt ${i === active ? 'on' : ''}`}
-            onClick={() => {
-              setActive(i)
-              swap(it.key)
-            }}
-          >
-            <span className="sw">{it.title[0]}</span>
-            <span>
-              <b>{it.title}</b>
-              <small>{it.desc}</small>
-            </span>
-          </button>
-        ))}
-      </div>
-    </div>
-  )
-}
-
 const FINISHES = [
   ['Light Teak & Ivory', P.teakL, P.teak],
   ['Sage & Oak', P.sage, P.oak],
@@ -62,31 +26,62 @@ const FINISHES = [
   ['Navy & Cream', P.navy, P.cream],
 ]
 
-export function FinishExplorer() {
-  const [active, setActive] = useState(0)
-  const [fin, fading, swap] = useSwap({ upper: FINISHES[0][1], lower: FINISHES[0][2] })
+/**
+ * Kitchen planner — one preview driven by two choices: a layout (from the service's options)
+ * and a shutter finish. Replaces showing the layout and finish explorers as two near-identical sections.
+ */
+export function KitchenPlanner({ options }) {
+  const layouts = options.map((o) => {
+    const [title, desc] = splitPair(o)
+    return { title, desc, key: layoutKey(title) }
+  })
+  const [li, setLi] = useState(0)
+  const [fi, setFi] = useState(0)
+  const look = (l, f) => ({ layout: layouts[l]?.key || 'L', upper: FINISHES[f][1], lower: FINISHES[f][2] })
+  const [view, fading, swap] = useSwap(look(0, 0))
+  const pick = (l, f) => {
+    if (l === li && f === fi) return
+    setLi(l)
+    setFi(f)
+    swap(look(l, f))
+  }
+  const layoutName = layouts[li]?.title || 'L-shaped'
   return (
-    <div className="explorer">
+    <div className="explorer planner">
       <div className="ex-stage">
-        <Media className={fading ? 'swap' : ''} art="kitchen" options={{ layout: 'L', ...fin }} alt="Kitchen finish preview" />
+        <Media className={fading ? 'swap' : ''} art="kitchen" options={view} alt={`${layoutName} kitchen in ${FINISHES[fi][0]}`} />
+        <span className="ex-cap" aria-live="polite">
+          {layoutName} · {FINISHES[fi][0]}
+        </span>
       </div>
-      <div className="opts">
-        {FINISHES.map(([t, u, l], i) => (
-          <button
-            key={t}
-            className={`opt ${i === active ? 'on' : ''}`}
-            onClick={() => {
-              setActive(i)
-              swap({ upper: u, lower: l })
-            }}
-          >
-            <span className="sw" style={{ background: `linear-gradient(135deg,${u} 50%,${l} 50%)` }} />
-            <span>
-              <b>{t}</b>
-              <small>Upper / base shutters</small>
-            </span>
-          </button>
-        ))}
+      <div className="planner-side">
+        {layouts.length > 0 && (
+          <div>
+            <small className="grp">1 · Layout</small>
+            <div className="opts">
+              {layouts.map((it, i) => (
+                <button key={it.title} className={`opt ${i === li ? 'on' : ''}`} aria-pressed={i === li} onClick={() => pick(i, fi)}>
+                  <span className="sw">{it.title[0]}</span>
+                  <span>
+                    <b>{it.title}</b>
+                    <small>{it.desc}</small>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        <div>
+          <small className="grp">{layouts.length > 0 ? '2 · ' : ''}Finish</small>
+          <div className="swatches">
+            {FINISHES.map(([t, u, l], i) => (
+              <button key={t} className={`swatch ${i === fi ? 'on' : ''}`} aria-pressed={i === fi} onClick={() => pick(li, i)}>
+                <span className="sw" style={{ background: `linear-gradient(135deg,${u} 50%,${l} 50%)` }} />
+                <small>{t}</small>
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   )
@@ -101,9 +96,15 @@ const SPOTS = [
 ]
 
 export function WardrobeHotspots({ image }) {
-  const [tip, setTip] = useState(null)
+  const [tip, setTipState] = useState(null)
+  // The hotspots pulse to invite a tap; once the visitor has opened one, they settle.
+  const [explored, setExplored] = useState(false)
+  const setTip = (next) => {
+    setTipState(next)
+    if (next) setExplored(true)
+  }
   return (
-    <div className="ex-stage" style={{ aspectRatio: '16/10' }}>
+    <div className={`ex-stage ${explored ? 'explored' : ''}`} style={{ aspectRatio: '16/10' }}>
       <Media image={image} art="wardrobe" alt="Inside a wardrobe" />
       {SPOTS.map(([x, y, t, d]) => (
         <button

@@ -16,17 +16,19 @@ const MENU = [
   ['/about', 'About'],
   ['/services', 'Services'],
   ['/projects', 'Projects'],
+  ['/journal', 'Journal'],
   ['/contact', 'Contact'],
 ]
 
-/** Footer "Explore" links — includes the sections that now live inside Services and Projects. */
+/** Footer "Explore" links — includes the sections that live inside Services and Projects. */
 const EXPLORE = [
   ['/about', 'About'],
   ['/services', 'Services'],
   ['/services#materials', 'UPVC & Polywood'],
   ['/services#process', 'Our Process'],
   ['/projects', 'Projects'],
-  ['/projects#journal', 'Journal & Reviews'],
+  ['/projects#reviews', 'Reviews'],
+  ['/journal', 'Journal'],
   ['/contact', 'Contact'],
 ]
 

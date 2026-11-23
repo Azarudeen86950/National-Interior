@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 import { formatDate } from '@/shared/format'
 
 import { usePost, usePosts } from '../api'
-import { PostCard } from '../components/pageSections'
+import { JournalList, PostCard } from '../components/pageSections'
 import { CtaBlock, Media, PageHero, Skeleton } from '../components/ui'
 import { useTitle } from '../PublicLayout'
 import NotFoundPage from './NotFoundPage'
@@ -34,7 +34,23 @@ function Body({ text }) {
   })
 }
 
-/** A single journal article. The journal list itself lives at the end of the Projects page. */
+/** /journal — every article, featured first. */
+export default function JournalPage() {
+  useTitle('Journal')
+  return (
+    <>
+      <PageHero
+        crumbs={[['Journal']]}
+        title="Notes on *Better Homes.*"
+        lead="Practical guides on UPVC, Polywood, kitchens, wardrobes and home planning — written from real site experience."
+      />
+      <JournalList />
+      <CtaBlock />
+    </>
+  )
+}
+
+/** A single journal article. */
 export function PostPage() {
   const { slug } = useParams()
   const { data: p, isLoading, isError } = usePost(slug)
@@ -50,7 +66,7 @@ export function PostPage() {
   const more = posts.filter((x) => x.slug !== p.slug).slice(0, 3)
   return (
     <>
-      <PageHero crumbs={[['Projects', '/projects'], ['Journal', '/projects#journal'], [p.category]]} title={p.title} lead={p.excerpt}>
+      <PageHero crumbs={[['Journal', '/journal'], [p.category]]} title={p.title} lead={p.excerpt}>
         <p className="muted rv-up" style={{ marginTop: 20, fontSize: '.9rem' }}>
           {p.author_name} · {formatDate(p.published_on)} · {p.read_minutes} min read
         </p>
@@ -71,10 +87,13 @@ export function PostPage() {
         <section className="flush">
           <div className="wrap">
             <div className="head">
-              <h2>
-                Keep <em>reading.</em>
-              </h2>
-              <Link to="/projects#journal" className="link">
+              <div>
+                <span className="eyebrow">From the journal</span>
+                <h2 className="rv-up" style={{ marginTop: 16 }}>
+                  Keep <em>reading.</em>
+                </h2>
+              </div>
+              <Link to="/journal" className="link">
                 All articles →
               </Link>
             </div>

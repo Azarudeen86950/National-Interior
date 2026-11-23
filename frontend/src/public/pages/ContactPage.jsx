@@ -1,8 +1,10 @@
-import { Camera as Instagram, Clock, Mail, MapPin, Phone } from 'lucide-react'
+import { ArrowRight, Camera as Instagram, Clock, Mail, MapPin, Phone } from 'lucide-react'
+import { useState } from 'react'
 
 import { formatPhone } from '@/shared/format'
 
 import { Assistant, EnquiryForm } from '../components/forms'
+import { LineSwitch } from '../components/sections'
 import { PageHero } from '../components/ui'
 import { useContact } from '../hooks'
 import { useTitle } from '../PublicLayout'
@@ -10,6 +12,8 @@ import { useTitle } from '../PublicLayout'
 export default function ContactPage() {
   useTitle('Contact')
   const { settings: s, waUrl, telUrl, instagram } = useContact()
+  // One way to enquire, two speeds: the full form, or the tap-through assistant.
+  const [mode, setMode] = useState('form')
   const wa = waUrl()
   const rows = [
     [MapPin, s?.address || s?.area, s?.map_link],
@@ -29,12 +33,31 @@ export default function ContactPage() {
       <section className="flush">
         <div className="wrap grid2">
           <div>
-            <Assistant />
-            <div className="box" style={{ marginTop: 20 }}>
+            <LineSwitch
+              options={[
+                ['form', 'Quick form'],
+                ['guide', 'Guide me'],
+              ]}
+              value={mode}
+              onChange={setMode}
+            />
+            <div style={{ marginTop: 18 }}>
+              {mode === 'form' ? (
+                <div className="box" style={{ padding: 34 }}>
+                  <h3 style={{ marginBottom: 22 }}>Request a free consultation</h3>
+                  <EnquiryForm />
+                </div>
+              ) : (
+                <Assistant />
+              )}
+            </div>
+          </div>
+          <div>
+            <div className="box">
               <h3>Visit or call</h3>
               <ul className="chk" style={{ marginTop: 18 }}>
-                {rows.map(([Icon, text, href]) => (
-                  <li key={text}>
+                {rows.map(([Icon, text, href], i) => (
+                  <li key={i}>
                     <Icon size={18} />
                     {href ? (
                       <a href={href} target={href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer" className="link" style={{ fontWeight: 500 }}>
@@ -56,15 +79,27 @@ export default function ContactPage() {
               )}
             </div>
           </div>
-          <div className="box" style={{ padding: 34 }}>
-            <h3 style={{ marginBottom: 22 }}>Request a free consultation</h3>
-            <EnquiryForm />
-          </div>
         </div>
       </section>
       {s?.map_embed_url && (
         <section>
           <div className="wrap">
+            <div className="head">
+              <div>
+                <span className="eyebrow">Visit the studio</span>
+                <h2 className="rv-up" style={{ marginTop: 16 }}>
+                  Find <em>us.</em>
+                </h2>
+              </div>
+              <div className="head-side">
+                <p className="lead rv-up">{s.address || s.area}</p>
+                {s.map_link && (
+                  <a href={s.map_link} target="_blank" rel="noopener noreferrer" className="btn btn-o">
+                    Get directions <ArrowRight size={16} className="ar" />
+                  </a>
+                )}
+              </div>
+            </div>
             <div className="map rv-clip">
               <iframe src={s.map_embed_url} title="National Interior on Google Maps" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
             </div>

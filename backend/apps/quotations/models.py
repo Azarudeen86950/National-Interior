@@ -30,26 +30,15 @@ DEFAULT_PAYMENT_SCHEDULE = [
 
 
 class QuotationProfile(TimeStampedModel):
-    """Single row (pk=1): billing details and defaults printed on every quotation."""
+    """Single row (pk=1): what every quotation needs. Address, phone and email come from Website → Company & contact."""
 
     legal_name = models.CharField(max_length=160, default="National Interior")
     gstin = models.CharField("GSTIN", max_length=15, blank=True)
-    pan = models.CharField("PAN", max_length=10, blank=True)
     state = models.CharField(max_length=40, default="Tamil Nadu", help_text="Your state, for CGST + SGST vs IGST")
-    address = models.TextField(blank=True, help_text="Leave blank to use the address from Company & contact")
-    phone = models.CharField(max_length=40, blank=True)
-    email = models.EmailField(blank=True)
-
-    bank_name = models.CharField(max_length=120, blank=True)
-    bank_account_name = models.CharField(max_length=160, blank=True)
-    bank_account_number = models.CharField(max_length=30, blank=True)
-    bank_ifsc = models.CharField("IFSC", max_length=11, blank=True)
-    bank_branch = models.CharField(max_length=120, blank=True)
-    upi_id = models.CharField("UPI ID", max_length=80, blank=True)
+    signatory = models.CharField(max_length=120, default="Azar S")
 
     number_prefix = models.CharField(max_length=8, default="NI-QT")
     valid_days = models.PositiveSmallIntegerField(default=15)
-    default_tax_rate = models.DecimalField(max_digits=5, decimal_places=2, default=Decimal("18"))
     default_delivery = models.CharField(max_length=240, default="Installation within 25–30 working days from advance and final design approval.")
     default_warranty = models.CharField(
         max_length=240, default="Warranty on material and workmanship as per manufacturer terms; hardware as per brand warranty."
@@ -57,7 +46,6 @@ class QuotationProfile(TimeStampedModel):
     default_exclusions = models.TextField(default="Civil, electrical, plumbing and painting work\nGranite / quartz counter top unless listed\nAppliances (hob, chimney, sink, taps)")
     default_terms = models.TextField(default=DEFAULT_TERMS)
     default_payment_schedule = models.JSONField(default=list, blank=True)
-    signatory = models.CharField(max_length=120, default="Azar S")
 
     def save(self, *args, **kwargs):
         self.pk = 1

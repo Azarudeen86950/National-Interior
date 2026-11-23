@@ -55,7 +55,7 @@ class LeadViewSet(viewsets.ModelViewSet):
             return qs.prefetch_related("follow_ups")
         return qs.prefetch_related(
             Prefetch("activities__created_by"),
-            Prefetch("follow_ups", queryset=FollowUp.objects.select_related("assigned_to", "completed_by", "lead")),
+            Prefetch("follow_ups", queryset=FollowUp.objects.select_related("assigned_to", "lead")),
         )
 
     def get_serializer_class(self):
@@ -161,16 +161,18 @@ class FollowUpFilter(filters.FilterSet):
         return qs.filter(assigned_to=self.request.user) if value else qs
 
 
-class FollowUpViewSet(mixins.ListModelMixin, mixins.UpdateModelMixin, mixins.DestroyModelMixin, viewsets.GenericViewSet):
+class FollowUpViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
+    """List + complete. Follow-ups are scheduled from their enquiry (POST /crm/leads/{id}/follow-ups/)."""
+
     permission_classes = [RoleAccess]
     read_roles = TEAM
     write_roles = TEAM
     serializer_class = s.FollowUpSerializer
     filterset_class = FollowUpFilter
-    http_method_names = ["get", "patch", "delete", "post", "head", "options"]
+    http_method_names = ["get", "post", "head", "options"]
 
     def get_queryset(self):
-        return FollowUp.objects.select_related("lead", "assigned_to", "completed_by")
+        return FollowUp.objects.select_related("lead", "assigned_to")
 
     @action(detail=True, methods=["post"])
     def complete(self, request, pk=None):

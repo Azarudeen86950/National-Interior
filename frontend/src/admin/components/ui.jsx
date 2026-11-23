@@ -10,6 +10,8 @@ export function ToastProvider({ children }) {
   const push = useCallback((text, tone = 'ok') => {
     const id = Math.random()
     setItems((x) => [...x, { id, text, tone }])
+    // Mark it leaving 200ms early so it can fade back out the way it came in.
+    setTimeout(() => setItems((x) => x.map((t) => (t.id === id ? { ...t, out: true } : t))), 3000)
     setTimeout(() => setItems((x) => x.filter((t) => t.id !== id)), 3200)
   }, [])
   return (
@@ -17,7 +19,7 @@ export function ToastProvider({ children }) {
       {children}
       <div className="ad-toasts" role="status">
         {items.map((t) => (
-          <div key={t.id} className={cx('ad-toast', t.tone === 'bad' && 'bad')}>
+          <div key={t.id} className={cx('ad-toast', t.tone === 'bad' && 'bad', t.out && 'out')}>
             {t.text}
           </div>
         ))}
@@ -174,15 +176,28 @@ function useEsc(onClose) {
   }, [onClose])
 }
 
+const DRAWER_EXIT_MS = 250 // keep in step with .ad-drawer.out in admin.css
+
 export function Drawer({ title, onClose, children, footer }) {
-  useEsc(onClose)
+  // Closing by the user (X, overlay, Esc) plays the slide-out first; the parent unmounts us afterwards.
+  const [closing, setClosing] = useState(false)
+  const close = useCallback(() => {
+    if (closing) return
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      onClose()
+      return
+    }
+    setClosing(true)
+    setTimeout(onClose, DRAWER_EXIT_MS)
+  }, [closing, onClose])
+  useEsc(close)
   return (
     <>
-      <div className="ad-ov" onClick={onClose} />
-      <aside className="ad-drawer" role="dialog" aria-modal="true" aria-label={title}>
+      <div className={cx('ad-ov', closing && 'out')} onClick={close} />
+      <aside className={cx('ad-drawer', closing && 'out')} role="dialog" aria-modal="true" aria-label={title}>
         <header>
           <h2>{title}</h2>
-          <Btn kind="ghost" icon={X} onClick={onClose} aria-label="Close" />
+          <Btn kind="ghost" icon={X} onClick={close} aria-label="Close" />
         </header>
         <div className="body">{children}</div>
         {footer && <footer>{footer}</footer>}

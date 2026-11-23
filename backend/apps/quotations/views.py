@@ -1,5 +1,8 @@
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.http import HttpResponse
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema, inline_serializer
+from rest_framework import serializers
 from rest_framework import generics, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
@@ -27,7 +30,7 @@ class QuotationViewSet(viewsets.ModelViewSet):
     write_roles = TEAM
     filterset_fields = ["lead", "status"]
     search_fields = ["number", "customer_name", "customer_phone", "title"]
-    http_method_names = ["get", "post", "patch", "put", "delete", "head", "options"]
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
 
     def get_queryset(self):
         qs = Quotation.objects.select_related("lead", "revision_of", "created_by")
@@ -63,7 +66,8 @@ class QuotationViewSet(viewsets.ModelViewSet):
     @action(detail=False)
     def defaults(self, request):
         """A prefilled draft for a new quotation (?lead=<id>)."""
-        lead = Lead.objects.filter(pk=request.query_params.get("lead")).first() if request.query_params.get("lead") else None
+        lead_id = request.query_params.get("lead", "")
+        lead = Lead.objects.filter(pk=lead_id).first() if lead_id.isdigit() else None
         data = services.defaults_for(lead)
         return Response({**data, "date": data["date"].isoformat(), "valid_until": data["valid_until"].isoformat()})
 
@@ -80,6 +84,7 @@ class QuotationViewSet(viewsets.ModelViewSet):
     def duplicate(self, request, pk=None):
         return self._fresh(services.duplicate(self.get_object(), user=request.user))
 
+    @extend_schema(responses={(200, "application/pdf"): OpenApiTypes.BINARY})
     @action(detail=True)
     def pdf(self, request, pk=None):
         quotation = self.get_object()
@@ -108,6 +113,10 @@ class QuotationOptionsView(APIView):
     permission_classes = [RoleAccess]
     read_roles = TEAM
 
+    @extend_schema(responses=inline_serializer("QuotationOptions", {
+        "units": serializers.ListField(), "tax_modes": serializers.ListField(), "statuses": serializers.ListField(),
+        "rooms": serializers.ListField(child=serializers.CharField()), "items": serializers.DictField(), "payment_presets": serializers.ListField(),
+    }))
     def get(self, request):
         return Response(
             {
@@ -125,6 +134,7 @@ class LetterpadView(APIView):
     permission_classes = [RoleAccess]
     read_roles = TEAM
 
+    @extend_schema(responses={(200, "application/pdf"): OpenApiTypes.BINARY})
     def get(self, request):
         data = letterpad.blank_pdf(pdf.FONTS)
         response = HttpResponse(data, content_type="application/pdf")

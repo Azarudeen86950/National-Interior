@@ -1,18 +1,24 @@
 from django.conf import settings
 from django.contrib.auth.models import update_last_login
-from rest_framework import generics, status, viewsets
+from drf_spectacular.utils import extend_schema, inline_serializer
+from rest_framework import serializers
+from rest_framework import generics, mixins, status, viewsets
 from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import TokenError
+from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.core.permissions import IsOwner
 
 from .models import User
 from .serializers import ChangePasswordSerializer, LoginSerializer, MeSerializer, UserMiniSerializer, UserSerializer
+
+
+_SESSION = inline_serializer("Session", {"access": serializers.CharField(), "user": MeSerializer()})
 
 
 def _set_refresh_cookie(response, refresh_token):
@@ -31,6 +37,12 @@ def _clear_refresh_cookie(response):
     response.delete_cookie(settings.REFRESH_COOKIE_NAME, path=settings.REFRESH_COOKIE_PATH)
 
 
+def revoke_sessions(user):
+    """Blacklists every refresh token issued to `user`, signing them out everywhere once their access token expires."""
+    for token in OutstandingToken.objects.filter(user=user).exclude(blacklistedtoken__isnull=False):
+        BlacklistedToken.objects.get_or_create(token=token)
+
+
 class LoginView(APIView):
     """Returns a short-lived access token; the refresh token is set as an httpOnly cookie."""
 
@@ -39,6 +51,7 @@ class LoginView(APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "login"
 
+    @extend_schema(request=LoginSerializer, responses={200: _SESSION})
     def post(self, request):
         serializer = LoginSerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
@@ -54,6 +67,7 @@ class RefreshView(APIView):
     permission_classes = [AllowAny]
     authentication_classes = []
 
+    @extend_schema(request=None, responses={200: _SESSION, 401: None}, description="Uses the httpOnly refresh cookie; rotates it.")
     def post(self, request):
         raw = request.COOKIES.get(settings.REFRESH_COOKIE_NAME)
         if not raw:
@@ -77,6 +91,7 @@ class LogoutView(APIView):
     permission_classes = [AllowAny]
     authentication_classes = []
 
+    @extend_schema(request=None, responses={204: None})
     def post(self, request):
         raw = request.COOKIES.get(settings.REFRESH_COOKIE_NAME)
         if raw:
@@ -89,10 +104,12 @@ class LogoutView(APIView):
         return response
 
 
-class MeView(generics.RetrieveUpdateAPIView):
+class MeView(generics.UpdateAPIView):
+    """Edit your own profile. (Your details come back with login and refresh, so there is no GET.)"""
+
     serializer_class = MeSerializer
     permission_classes = [IsAuthenticated]
-    http_method_names = ["get", "patch", "head", "options"]
+    http_method_names = ["patch", "options"]
 
     def get_object(self):
         return self.request.user
@@ -101,15 +118,20 @@ class MeView(generics.RetrieveUpdateAPIView):
 class ChangePasswordView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(request=ChangePasswordSerializer, responses={204: None}, description="Signs out every other session.")
     def post(self, request):
         serializer = ChangePasswordSerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
         request.user.set_password(serializer.validated_data["new_password"])
         request.user.save(update_fields=["password"])
-        return Response(status=status.HTTP_204_NO_CONTENT)
+        # Sign out every other browser; this one gets a fresh session so the user stays logged in.
+        revoke_sessions(request.user)
+        response = Response(status=status.HTTP_204_NO_CONTENT)
+        _set_refresh_cookie(response, RefreshToken.for_user(request.user))
+        return response
 
 
-class UserViewSet(viewsets.ModelViewSet):
+class UserViewSet(mixins.ListModelMixin, mixins.CreateModelMixin, mixins.UpdateModelMixin, viewsets.GenericViewSet):
     """Team account management — owner only. Users are deactivated, never deleted."""
 
     queryset = User.objects.all()
@@ -127,7 +149,9 @@ class UserViewSet(viewsets.ModelViewSet):
             or serializer.validated_data.get("role", user.role) != user.role
         ):
             raise ValidationError("You cannot deactivate yourself or change your own role.")
-        serializer.save()
+        user = serializer.save()
+        if serializer.validated_data.get("password") or not user.is_active:
+            revoke_sessions(user)
 
 
 class TeamView(generics.ListAPIView):

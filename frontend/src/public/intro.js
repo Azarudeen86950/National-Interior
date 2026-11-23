@@ -1,11 +1,23 @@
-/** The preloader curtain plays once per visit, on the first page. Hero animations wait for it only then. */
-const CURTAIN_SECONDS = 2.0
+/**
+ * The preloader curtain plays once per browser session, on the first page if that page is Home.
+ * Hero animations wait for it only then. Keep CURTAIN_SECONDS in step with .curtain in site.css.
+ */
+const CURTAIN_SECONDS = 0.9
+const SEEN_KEY = 'ni_intro_seen'
 let claimed = false
 let shownAt = 0
 
 export function claimIntro(show) {
   if (claimed) return false
   claimed = true
+  if (show) {
+    try {
+      if (sessionStorage.getItem(SEEN_KEY)) show = false
+      else sessionStorage.setItem(SEEN_KEY, '1')
+    } catch {
+      // Storage blocked (private mode etc.): fall back to once per page load.
+    }
+  }
   if (show) shownAt = performance.now()
   return show
 }

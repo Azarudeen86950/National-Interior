@@ -6,28 +6,15 @@ import { api, apiErrorMessage } from '@/shared/api/client'
 import { Btn, Drawer, Field, Loading, useToast } from '../components/ui'
 
 const FIELDS = [
-  ['Business details on the quotation', [
+  ['Business details', [
     ['legal_name', 'Business name'],
     ['gstin', 'GSTIN', { max: 15 }],
-    ['pan', 'PAN', { max: 10 }],
     ['state', 'Your state', { hint: 'Customers in this state get CGST + SGST; others get IGST.' }],
-    ['address', 'Address', { area: 2, hint: 'Blank = use the address from Website → Company & contact.' }],
-    ['phone', 'Phone'],
-    ['email', 'Email'],
     ['signatory', 'Authorised signatory'],
-  ]],
-  ['Bank & UPI (printed for payment)', [
-    ['bank_name', 'Bank name'],
-    ['bank_account_name', 'Account name'],
-    ['bank_account_number', 'Account number'],
-    ['bank_ifsc', 'IFSC', { max: 11 }],
-    ['bank_branch', 'Branch'],
-    ['upi_id', 'UPI ID'],
   ]],
   ['Defaults for new quotations', [
     ['number_prefix', 'Number prefix', { hint: 'Numbers look like NI-QT/2026-27/001 and restart every April.' }],
     ['valid_days', 'Valid for (days)', { type: 'number' }],
-    ['default_tax_rate', 'Default GST %', { type: 'number' }],
     ['default_delivery', 'Installation timeline', { area: 2 }],
     ['default_warranty', 'Warranty', { area: 2 }],
     ['default_exclusions', 'Not included (one per line)', { area: 3 }],
@@ -67,6 +54,7 @@ export default function QuotationSettings({ onClose }) {
         <Loading />
       ) : (
         <div className="ad-form">
+          <p className="muted small">Address, phone and email on quotations come from Website → Company &amp; contact.</p>
           {FIELDS.map(([title, fs]) => (
             <div key={title} className="ad-form">
               <h3 style={{ marginTop: 6 }}>{title}</h3>

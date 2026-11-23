@@ -121,3 +121,32 @@ def test_letterpad_pdf_and_quotation_use_letterpad_contacts(api, lead):
     assert c["whatsapp"] == ["+91 96296 97892", "+91 90252 47892"]
     assert c["instagram"] == "@national_interior_"
     assert c["location"][0] == "Podanur, Coimbatore"
+
+
+# --- Logic review 2026-11-20 -------------------------------------------------------
+
+
+def test_correcting_a_sent_quotation_updates_the_enquiry_amount(api, lead):
+    q = _create(api, lead)
+    api.post(f"/api/v1/quotations/{q['id']}/mark/", {"status": "SENT"}, format="json")
+    res = api.patch(f"/api/v1/quotations/{q['id']}/", {"items": ITEMS[:1]}, format="json")
+    assert res.status_code == 200, res.data
+    lead.refresh_from_db()
+    assert lead.quoted_amount == Decimal(res.data["total"])
+
+
+def test_correcting_a_draft_leaves_the_enquiry_amount_alone(api, lead):
+    q = _create(api, lead)
+    api.patch(f"/api/v1/quotations/{q['id']}/", {"items": ITEMS[:1]}, format="json")
+    lead.refresh_from_db()
+    assert lead.quoted_amount is None
+
+
+def test_defaults_ignore_a_bad_lead_id(api):
+    assert api.get("/api/v1/quotations/defaults/?lead=abc").status_code == 200
+
+
+def test_valid_until_checked_against_saved_date_on_partial_update(api, lead):
+    q = _create(api, lead)
+    res = api.patch(f"/api/v1/quotations/{q['id']}/", {"valid_until": "2000-01-01"}, format="json")
+    assert res.status_code == 400

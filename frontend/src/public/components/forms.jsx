@@ -1,5 +1,5 @@
 import { ArrowRight } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 
 import { apiErrorMessage } from '@/shared/api/client'
@@ -33,12 +33,28 @@ function waSummary(d, serviceTitle) {
 }
 
 /** Contact form. Saves the enquiry to the CRM, then offers a WhatsApp hand-off with the same details. */
+/**
+ * The "sent" moment: a teak ring draws, fills, then a white tick draws on with a small pop.
+ * Seen once per enquiry, so it earns a little more motion than the rest of the UI (~1s total).
+ */
+function SentMark() {
+  return (
+    <svg className="sent-mark" viewBox="0 0 52 52" aria-hidden="true">
+      <circle cx="26" cy="26" r="24" pathLength="1" />
+      <path d="M15 27l7 7 15-16" pathLength="1" />
+    </svg>
+  )
+}
+
+const NEXT_STEPS = ['We call you within working hours', 'Free site visit and measurement', 'An itemised quotation — no lump sums']
+
 export function EnquiryForm({ defaultService = '' }) {
   const { data: services = [] } = useServices()
   const { waUrl } = useContact()
   const location = useLocation()
   const [form, setForm] = useState({ name: '', phone: '', email: '', location: '', service: defaultService, property_type: 'APARTMENT', budget: '', message: '', website: '' })
   const [state, setState] = useState({ busy: false, error: '', done: null })
+  const okRef = useRef(null)
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
 
   const submit = async (e) => {
@@ -56,19 +72,37 @@ export function EnquiryForm({ defaultService = '' }) {
     }
   }
 
+  // The success panel is shorter than the form it replaces; bring it into view if it landed above the screen.
+  useEffect(() => {
+    if (!state.done || !okRef.current) return
+    const r = okRef.current.getBoundingClientRect()
+    if (r.top < 80 || r.bottom > innerHeight) {
+      const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches
+      okRef.current.scrollIntoView({ block: 'center', behavior: smooth ? 'smooth' : 'auto' })
+    }
+  }, [state.done])
+
   const serviceTitle = services.find((s) => s.slug === form.service)?.title
   if (state.done) {
     const wa = waUrl(waSummary(form, serviceTitle))
     return (
-      <div className="ok" role="status">
+      <div className="ok" role="status" ref={okRef}>
+        <SentMark />
         <b>Thank you, {form.name.split(' ')[0]}!</b>
-        Your enquiry is with us (ref. {state.done}). Our team will call you on {form.phone} shortly.
+        <p>Your enquiry is with us. Our team will call you on {form.phone} shortly.</p>
+        <span className="ref">Reference {state.done}</span>
+        <ol className="next">
+          {NEXT_STEPS.map((t, i) => (
+            <li key={t}>
+              <span>{i + 1}</span>
+              {t}
+            </li>
+          ))}
+        </ol>
         {wa && (
-          <div style={{ marginTop: 16 }}>
-            <a className="btn btn-wa" href={wa} target="_blank" rel="noopener noreferrer">
-              Also send on WhatsApp <ArrowRight size={16} className="ar" />
-            </a>
-          </div>
+          <a className="btn btn-wa" href={wa} target="_blank" rel="noopener noreferrer" style={{ marginTop: 22 }}>
+            Also send on WhatsApp <ArrowRight size={16} className="ar" />
+          </a>
         )}
       </div>
     )
@@ -203,6 +237,7 @@ export function Assistant() {
       <span className="eyebrow">Project enquiry assistant</span>
       {state.done ? (
         <>
+          <SentMark />
           <div className="q">Thank you{who.name ? `, ${who.name.split(' ')[0]}` : ''}! We&apos;ll call you shortly.</div>
           <p className="muted" style={{ marginBottom: 18 }}>Reference {state.done}.</p>
           <div className="chips">

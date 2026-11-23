@@ -214,7 +214,6 @@ class CmsSettingsSerializer(ContentSerializer):
 class CmsServiceSerializer(ContentSerializer):
     list_fields = ("highlights", "options", "features", "specs")
     images = ServiceImageSerializer(many=True, read_only=True)
-    project_count = serializers.IntegerField(source="projects.count", read_only=True)
 
     class Meta:
         model = Service

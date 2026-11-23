@@ -2,14 +2,13 @@ import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
 import { LINES, useProjects } from '../api'
-import { JournalSection, SubNav } from '../components/pageSections'
+import { ProjectsProof, SubNav } from '../components/pageSections'
 import { LineSwitch, ProjectFilters, ProjectGrid } from '../components/sections'
 import { CtaBlock, PageHero, Skeleton } from '../components/ui'
 import { useTitle } from '../PublicLayout'
 
 const SECTIONS = [
   ['gallery', 'Our Projects'],
-  ['journal', 'Journal'],
   ['reviews', 'Reviews'],
   ['instagram', 'Instagram'],
 ]
@@ -30,7 +29,7 @@ export default function ProjectsPage() {
       <PageHero
         crumbs={[['Projects']]}
         title="Real Homes. *Real Transformations.*"
-        lead="Kitchens, wardrobes, windows and complete homes in UPVC and Polywood — plus our journal, customer reviews and Instagram walkthroughs."
+        lead="Kitchens, wardrobes, windows and complete homes in UPVC and Polywood — plus customer reviews and Instagram walkthroughs."
       />
       <SubNav items={SECTIONS} />
 
@@ -57,7 +56,7 @@ export default function ProjectsPage() {
         </div>
       </section>
 
-      <JournalSection />
+      <ProjectsProof />
       <div style={{ height: 'clamp(72px,10vw,140px)' }} />
       <CtaBlock title="Want a result like this?" />
     </>

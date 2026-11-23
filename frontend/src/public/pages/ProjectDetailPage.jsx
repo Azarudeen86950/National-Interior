@@ -92,10 +92,15 @@ export default function ProjectDetailPage() {
           {p.images.length > 0 && (
             <>
               <div className="head">
-                <h2>Gallery</h2>
-                <span className="ph-note">Tap to enlarge</span>
+                <div>
+                  <span className="eyebrow">Gallery</span>
+                  <h2 className="rv-up" style={{ marginTop: 16 }}>
+                    Every <em>angle.</em>
+                  </h2>
+                </div>
+                <span className="ph-note">Tap any photo to enlarge</span>
               </div>
-              <div className="grid3">
+              <div className={`grid3 gallery-grid gn${p.images.length}`}>
                 {p.images.map((im, i) => (
                   <div key={im.id} className="ex-stage rv-up" style={{ cursor: 'zoom-in' }} onClick={() => setLb(i + 1)}>
                     <Media image={im.image} alt={im.caption} />
@@ -110,12 +115,14 @@ export default function ProjectDetailPage() {
             </Link>
           )}
           {next && (
-            <Link to={`/projects/${next.slug}`} className="box" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 40, gap: 20 }}>
+            <Link to={`/projects/${next.slug}`} className="box next-card">
               <div>
                 <small className="muted">Next project</small>
                 <h3>{next.title}</h3>
               </div>
-              <ArrowRight size={26} />
+              <span className="go" aria-hidden="true">
+                <ArrowRight size={22} />
+              </span>
             </Link>
           )}
         </div>

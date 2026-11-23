@@ -292,6 +292,15 @@ def before(rnd, palette=None):
     return _finish(img, "DEMO · BEFORE")
 
 
+def _initials(name):
+    """'Demo — Priya R.' -> 'PR'. Skips the demo prefix and any word that doesn't start with a letter
+    (dashes, '&'), which the serif font can't draw and which aren't initials anyway."""
+    words = [w for w in name.split() if w[:1].isalpha()]
+    if len(words) > 1 and words[0].lower() == "demo":
+        words = words[1:]
+    return "".join(w[0] for w in words[:2]).upper() or "?"
+
+
 def portrait(rnd, name, palette=None):
     """Square avatar with initials, for demo reviews and the owner photo."""
     size = 640
@@ -299,7 +308,7 @@ def portrait(rnd, name, palette=None):
     img = Image.new("RGB", (size, size))
     _vgrad(img, (0, 0, size, size), _shade(bg, 1.15), _shade(bg, 0.8))
     d = ImageDraw.Draw(img)
-    initials = "".join(p[0] for p in name.split()[:2]).upper()
+    initials = _initials(name)
     f = _font(240, serif=True)
     tw = d.textlength(initials, font=f)
     d.text(((size - tw) / 2, size / 2 - 150), initials, font=f, fill=(255, 248, 238))

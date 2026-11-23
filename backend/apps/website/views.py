@@ -1,5 +1,8 @@
 import logging
 
+from drf_spectacular.utils import extend_schema, inline_serializer
+from rest_framework import serializers
+
 from rest_framework import generics, mixins, status, viewsets
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -49,6 +52,12 @@ class PublicSettingsView(PublicMixin, generics.RetrieveAPIView):
 class HomeView(PublicMixin, APIView):
     """Everything the home page needs in one request."""
 
+    @extend_schema(responses=inline_serializer("Home", {
+        "hero_slides": s.HeroSlideSerializer(many=True), "services": s.PublicServiceSerializer(many=True),
+        "projects": s.PublicProjectSerializer(many=True), "testimonials": s.PublicTestimonialSerializer(many=True),
+        "process": s.PublicProcessStepSerializer(many=True), "materials": s.PublicMaterialSerializer(many=True),
+        "reels": s.PublicReelSerializer(many=True), "posts": s.PublicPostListSerializer(many=True),
+    }))
     def get(self, request):
         published = {"is_published": True}
         return Response(
@@ -117,6 +126,7 @@ class EnquiryView(PublicMixin, APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "public_form"
 
+    @extend_schema(request=s.EnquirySerializer, responses={201: inline_serializer("EnquiryReceived", {"ok": serializers.BooleanField(), "reference": serializers.CharField()})})
     def post(self, request):
         serializer = s.EnquirySerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -138,6 +148,7 @@ class CmsMixin:
     read_roles = CONTENT_ROLES
     write_roles = CONTENT_ROLES
     pagination_class = None
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]  # edits are PATCH; no full-replace PUT
 
 
 class CmsSettingsView(CmsMixin, generics.RetrieveUpdateAPIView):
@@ -148,10 +159,16 @@ class CmsSettingsView(CmsMixin, generics.RetrieveUpdateAPIView):
         return SiteSettings.load()
 
 
-def _cms(model, serializer, *, files=("image",), search=(), filter_fields=(), queryset=None):
+# Only the actions the admin panel uses: content lists are loaded whole (no single-item GET),
+# and gallery images are only ever uploaded or deleted (they arrive nested in their service / project).
+CONTENT_ACTIONS = (ReorderMixin, mixins.ListModelMixin, mixins.CreateModelMixin, mixins.UpdateModelMixin, mixins.DestroyModelMixin)
+GALLERY_ACTIONS = (mixins.CreateModelMixin, mixins.DestroyModelMixin)
+
+
+def _cms(model, serializer, *, files=("image",), search=(), filter_fields=(), queryset=None, actions=CONTENT_ACTIONS):
     return type(
         f"Cms{model.__name__}ViewSet",
-        (CmsMixin, ReorderMixin, DeleteFilesMixin, viewsets.ModelViewSet),
+        (CmsMixin, DeleteFilesMixin, *actions, viewsets.GenericViewSet),
         {
             "queryset": queryset if queryset is not None else model.objects.all(),
             "serializer_class": serializer,
@@ -167,12 +184,12 @@ CmsServiceViewSet = _cms(
     Service, s.CmsServiceSerializer, files=("cover_image",), search=("title", "short_description"),
     filter_fields=("business_line", "category", "is_published"), queryset=Service.objects.prefetch_related("images"),
 )
-CmsServiceImageViewSet = _cms(ServiceImage, s.ServiceImageSerializer, filter_fields=("service",))
+CmsServiceImageViewSet = _cms(ServiceImage, s.ServiceImageSerializer, actions=GALLERY_ACTIONS)
 CmsProjectViewSet = _cms(
     Project, s.CmsProjectSerializer, files=("cover_image", "before_image", "after_image"), search=("title", "location", "summary"),
     filter_fields=("business_line", "category", "is_published", "is_featured"), queryset=Project.objects.prefetch_related("images"),
 )
-CmsProjectImageViewSet = _cms(ProjectImage, s.ProjectImageSerializer, filter_fields=("project",))
+CmsProjectImageViewSet = _cms(ProjectImage, s.ProjectImageSerializer, actions=GALLERY_ACTIONS)
 CmsTestimonialViewSet = _cms(Testimonial, s.CmsTestimonialSerializer, files=("photo",))
 CmsFaqViewSet = _cms(Faq, s.CmsFaqSerializer, files=(), filter_fields=("topic",))
 CmsProcessViewSet = _cms(ProcessStep, s.CmsProcessStepSerializer, files=())

@@ -2,7 +2,7 @@ from django.contrib.auth import authenticate
 from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 
-from .models import User
+from .models import Role, User
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -10,8 +10,8 @@ class UserSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ["id", "email", "full_name", "phone", "role", "is_active", "date_joined", "last_login", "password"]
-        read_only_fields = ["id", "date_joined", "last_login"]
+        fields = ["id", "email", "full_name", "phone", "role", "is_active", "last_login", "password"]
+        read_only_fields = ["id", "last_login"]
 
     def validate_email(self, value):
         return value.lower()
@@ -31,6 +31,9 @@ class UserSerializer(serializers.ModelSerializer):
         password = validated_data.pop("password", None)
         for key, value in validated_data.items():
             setattr(instance, key, value)
+        if instance.role != Role.OWNER:
+            # Django-admin rights belong to owners only; a demoted owner must not keep them.
+            instance.is_staff = instance.is_superuser = False
         if password:
             instance.set_password(password)
         instance.save()

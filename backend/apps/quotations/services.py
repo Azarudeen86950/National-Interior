@@ -112,7 +112,23 @@ def update_quotation(quotation, *, items=None, user=None, **data):
         _save_items(quotation, items)
     else:
         _save_items(quotation, [{k: getattr(i, k) for k in ITEM_FIELDS} for i in quotation.items.all()])
+    _sync_lead_amount(quotation, user)
     return quotation
+
+
+def _sync_lead_amount(quotation, user):
+    """A correction to the quotation the customer currently holds must move the enquiry's quoted amount too."""
+    live = (Quotation.Status.SENT, Quotation.Status.ACCEPTED)
+    lead = quotation.lead
+    if not lead or quotation.status not in live or lead.quoted_amount == quotation.total:
+        return
+    latest = lead.quotations.filter(status__in=live).order_by("-sent_at", "-id").first()
+    if latest is None or latest.pk != quotation.pk:
+        return  # an older offer was corrected; the enquiry follows the newest one
+    lead.quoted_amount = quotation.total
+    lead.quotation_details = _summary(quotation)
+    lead.save(update_fields=["quoted_amount", "quotation_details", "updated_at"])
+    crm.record(lead, LeadActivity.Kind.NOTE, f"Quotation {quotation.number} corrected — now {inr(quotation.total)}", user)
 
 
 @transaction.atomic
@@ -173,26 +189,17 @@ def mark(quotation, status, *, user=None):
 
 
 def company_block():
-    """Company details for the PDF, falling back to Company & contact for anything not set in Quotation settings."""
+    """Company details for the PDF. Contact details live in one place: Website → Company & contact."""
     p = QuotationProfile.load()
     s = SiteSettings.load()
     return {
         "name": p.legal_name or s.business_name,
         "tagline": s.tagline,
-        "address": p.address or s.address or s.area,
-        "phone": p.phone or " / ".join(x for x in (s.phone, s.phone_2) if x),
-        "email": p.email or s.email,
+        "address": s.address or s.area,
+        "phone": " / ".join(x for x in (s.phone, s.phone_2) if x),
+        "email": s.email,
         "gstin": p.gstin or s.gstin,
-        "pan": p.pan,
         "instagram": s.instagram_handle,
         "state": p.state,
-        "bank": [
-            ("Bank", p.bank_name),
-            ("Account name", p.bank_account_name),
-            ("Account no.", p.bank_account_number),
-            ("IFSC", p.bank_ifsc),
-            ("Branch", p.bank_branch),
-            ("UPI", p.upi_id),
-        ],
         "signatory": p.signatory,
     }

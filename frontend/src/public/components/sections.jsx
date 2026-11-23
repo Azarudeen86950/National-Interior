@@ -2,7 +2,7 @@ import { ArrowLeft, ArrowRight, Pause, Play, Star } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
-import { pad2 } from '@/shared/format'
+import { cx, pad2 } from '@/shared/format'
 
 import { PROJECT_FILTERS } from '../api'
 import { Media } from './ui'
@@ -76,7 +76,7 @@ export function LineSwitch({ options, value, onChange }) {
   }, [value, options])
   return (
     <div className="lines" ref={ref} role="tablist">
-      <span className="pill" style={pill} />
+      <span className="pill" style={{ width: pill.width, transform: `translateX(${pill.left}px)` }} />
       {options.map(([k, label]) => (
         <button key={k} role="tab" aria-selected={value === k} className={value === k ? 'on' : ''} onClick={() => onChange(k)}>
           {label}
@@ -108,6 +108,16 @@ export function ServiceCard({ s, i, tall }) {
 
 export function ServicesMosaic({ services }) {
   if (!services.length) return null
+  // Exactly four: a balanced 2×2 bento (wide/narrow, narrow/wide) instead of 3 + one full-width leftover.
+  if (services.length === 4) {
+    return (
+      <div className="svc4" key={services.map((s) => s.slug).join()}>
+        {services.map((s, i) => (
+          <ServiceCard key={s.slug} s={s} i={i} />
+        ))}
+      </div>
+    )
+  }
   const [a, b, c, ...rest] = services
   return (
     <div key={services.map((s) => s.slug).join()}>
@@ -272,25 +282,36 @@ export function BeforeAfter({ before, after, beforeArt = 'before', afterArt = 'k
 /* ---------------- Process timeline with scroll progress ---------------- */
 export function ProcessSteps({ steps, detail = false }) {
   const ref = useRef(null)
-  const [prog, setProg] = useState(0)
+  const progRef = useRef(null)
   const [lit, setLit] = useState(-1)
   useEffect(() => {
-    const on = () => {
+    // The progress line is written straight to the DOM (no React render per scroll frame);
+    // only the lit step, which changes a handful of times, goes through state.
+    let raf = 0
+    const update = () => {
       const el = ref.current
       if (!el) return
       const r = el.getBoundingClientRect()
       const vh = innerHeight * 0.6
-      setProg(Math.max(0, Math.min(1, (vh - r.top) / r.height)) * (r.height - 16))
+      const p = Math.max(0, Math.min(1, (vh - r.top) / r.height))
+      if (progRef.current) progRef.current.style.transform = `scaleY(${p.toFixed(4)})`
       const items = [...el.querySelectorAll('.step')]
       setLit(items.reduce((acc, st, i) => (st.getBoundingClientRect().top < vh ? i : acc), -1))
     }
-    on()
+    const on = () => {
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(update)
+    }
+    update()
     addEventListener('scroll', on, { passive: true })
-    return () => removeEventListener('scroll', on)
+    return () => {
+      cancelAnimationFrame(raf)
+      removeEventListener('scroll', on)
+    }
   }, [steps.length])
   return (
     <div className="steps" ref={ref}>
-      <div className="prog" style={{ height: prog }} />
+      <div className="prog" ref={progRef} />
       {steps.map((s, i) => (
         <div className={`step ${i <= lit ? 'lit' : ''}`} key={s.id ?? i}>
           <div className="n">{pad2(i + 1)}</div>
@@ -317,6 +338,9 @@ export function Reviews({ items }) {
   }
   if (!items.length) return null
   const w = track.current?.children[0] ? track.current.children[0].offsetWidth + 20 : 0
+  // Three or fewer fit side by side on desktop: show them as a grid (no arrows, nothing clipped).
+  // Narrow screens keep the swipeable carousel.
+  const fits = items.length <= 3
   return (
     <section>
       <div className="wrap">
@@ -327,7 +351,7 @@ export function Reviews({ items }) {
               Words From the Homes <em>We&apos;ve Built.</em>
             </h2>
           </div>
-          <div className="ctrl">
+          <div className={cx('ctrl', fits && 'ctrl-narrow')}>
             <button aria-label="Previous review" onClick={() => move(-1)}>
               <ArrowLeft size={18} />
             </button>
@@ -336,7 +360,7 @@ export function Reviews({ items }) {
             </button>
           </div>
         </div>
-        <div className="rev">
+        <div className={cx('rev', fits && 'rev-fit')}>
           <div
             className="track"
             ref={track}

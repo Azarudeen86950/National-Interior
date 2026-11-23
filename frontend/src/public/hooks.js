@@ -27,7 +27,8 @@ export function useRevealObserver(rootRef, key) {
         if (el.dataset.rvSeen) return
         el.dataset.rvSeen = '1'
         const p = el.parentElement
-        const stagger = el.classList.contains('pj') || p?.classList.contains('grid3') || p?.classList.contains('ig') || p?.classList.contains('svc-list')
+        const stagger =
+          el.classList.contains('pj') || ['grid3', 'ig', 'svc-list', 'stagger'].some((c) => p?.classList.contains(c))
         if (stagger) el.style.transitionDelay = `${([...p.children].indexOf(el) % 4) * 0.08}s`
         io.observe(el)
       })
@@ -89,6 +90,10 @@ export function useCountUp(target, duration = 1600) {
   useEffect(() => {
     const el = ref.current
     if (!el || !target) return undefined
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setValue(target)
+      return undefined
+    }
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return
       io.disconnect()

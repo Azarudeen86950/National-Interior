@@ -3,6 +3,8 @@ from datetime import timedelta
 from django.db.models import Count, Q
 from django.db.models.functions import TruncMonth
 from django.utils import timezone
+from drf_spectacular.utils import extend_schema, inline_serializer
+from rest_framework import serializers
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -23,6 +25,12 @@ class DashboardView(APIView):
     permission_classes = [RoleAccess]
     read_roles = (Role.OWNER, Role.MANAGER, Role.STAFF)
 
+    @extend_schema(responses=inline_serializer("Dashboard", {
+        "kpis": serializers.DictField(), "by_status": serializers.ListField(child=serializers.DictField()),
+        "by_source": serializers.ListField(child=serializers.DictField()), "by_line": serializers.ListField(child=serializers.DictField()),
+        "by_service": serializers.ListField(child=serializers.DictField()), "monthly": serializers.ListField(child=serializers.DictField()),
+        "due_follow_ups": FollowUpSerializer(many=True), "recent_leads": LeadListSerializer(many=True), "content": serializers.DictField(),
+    }))
     def get(self, request):
         now = timezone.localtime()
         today = now.replace(hour=0, minute=0, second=0, microsecond=0)
@@ -52,7 +60,7 @@ class DashboardView(APIView):
             cursor = (cursor + timedelta(days=32)).replace(day=1)
 
         pending = FollowUp.objects.filter(completed_at__isnull=True, lead__status__in=Lead.OPEN_STATUSES)
-        due = pending.filter(due_at__lt=today + timedelta(days=1)).select_related("lead", "assigned_to", "completed_by")[:8]
+        due = pending.filter(due_at__lt=today + timedelta(days=1)).select_related("lead", "assigned_to")[:8]
 
         services = (
             leads.exclude(service_label="").values("service_label").annotate(count=Count("id")).order_by("-count")[:6]

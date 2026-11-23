@@ -126,7 +126,7 @@ def test_quotation_status_requires_amount_and_records_it(seeded, client):
     assert res.data["status"] == "QUOTATION_SENT"
     assert res.data["quoted_amount"] == "245000"
     assert res.data["quotation_details"] == "Kitchen with 2 finish options"
-    assert res.data["quotation_sent_at"]
+    assert Lead.objects.get(pk=lead_id).quotation_sent_at
     assert "₹2,45,000" in res.data["activities"][0]["text"]
 
 

@@ -1,7 +1,9 @@
 /**
- * Sections that used to be their own pages and now live inside Services and Projects:
+ * Shared page sections. Each topic has one home page that shows it in full:
  *   Services → UPVC & Polywood (materials), Our Process
- *   Projects → Journal (articles), Customer reviews, Instagram
+ *   Projects → Customer reviews, Instagram
+ *   Journal  → Articles
+ * Other pages only tease a topic and link to its home.
  */
 import { ArrowRight, Camera, MessageSquareQuote } from 'lucide-react'
 import { useEffect, useState } from 'react'
@@ -11,7 +13,6 @@ import { cx } from '@/shared/format'
 
 import { useFaqs, useMaterials, usePosts, useProcess, useReels, useTestimonials } from '../api'
 import { useContact } from '../hooks'
-import { Assistant } from './forms'
 import { InstaGrid, MaterialCompare, ProcessSteps, Reviews } from './sections'
 import { Media, Skeleton } from './ui'
 
@@ -195,28 +196,25 @@ export function ProcessSection() {
           {isLoading ? <Skeleton h={600} /> : <ProcessSteps steps={steps} detail />}
         </div>
       </section>
-      <section>
-        <div className="wrap grid2">
-          <div>
-            <span className="eyebrow">Start step one</span>
-            <h2 style={{ margin: '16px 0 20px' }}>
-              Tell us what you need in <em>four taps.</em>
-            </h2>
-            <p className="lead">We&apos;ll call you back to fix a convenient time for the consultation and site visit.</p>
-            {faqs.length > 0 && (
-              <div style={{ marginTop: 30 }}>
-                <FaqList faqs={faqs} />
-              </div>
-            )}
+      {faqs.length > 0 && (
+        <section>
+          <div className="wrap grid2">
+            <div>
+              <span className="eyebrow">Process FAQs</span>
+              <h2 style={{ margin: '16px 0 20px' }}>
+                Before you <em>begin.</em>
+              </h2>
+              <p className="lead">Timelines, site visits and what we need from you — answered before you book.</p>
+            </div>
+            <FaqList faqs={faqs} />
           </div>
-          <Assistant />
-        </div>
-      </section>
+        </section>
+      )}
     </div>
   )
 }
 
-/* ================= Projects → Journal, Reviews, Instagram ================= */
+/* ================= Journal articles · Projects → Reviews, Instagram ================= */
 export function PostCard({ p }) {
   return (
     <Link to={`/journal/${p.slug}`} className="post rv-up">
@@ -271,66 +269,62 @@ function ReviewsInvite({ instagram }) {
   )
 }
 
-export function JournalSection() {
+/** The article list: a featured post, then the rest in a grid. Lives on the Journal page. */
+export function JournalList() {
   const { data: posts = [], isLoading } = usePosts()
-  const { data: reviews = [] } = useTestimonials()
-  const { data: reels = [] } = useReels()
-  const { settings: s, instagram } = useContact()
   const [lead, ...rest] = posts
 
   return (
-    <div id="journal" className="anchor">
-      <section className="sand">
-        <div className="wrap">
-          <div className="head">
-            <div>
-              <span className="eyebrow">Journal</span>
-              <h2 className="rv-up">
-                Notes on <em>Better Homes.</em>
-              </h2>
-            </div>
-            <p className="lead rv-up">Practical guides on UPVC, Polywood, kitchens, wardrobes and home planning — written from real site experience.</p>
-          </div>
-          {isLoading ? (
-            <Skeleton h={400} />
-          ) : !posts.length ? (
-            <div className="empty-note">New articles are on the way.</div>
-          ) : (
-            <>
-              <Link to={`/journal/${lead.slug}`} className="feature-post rv-up">
-                <div className="im">
-                  <Media image={lead.cover_image} art={lead.art} options={lead.art_options} alt={lead.title} />
-                </div>
-                <div className="tx">
-                  <small>
-                    Featured · {lead.category} · {lead.read_minutes} min read
-                  </small>
-                  <h3>{lead.title}</h3>
-                  <p>{lead.excerpt}</p>
-                  <span className="btn btn-p" style={{ marginTop: 24 }}>
-                    Read the article <ArrowRight size={16} className="ar" />
-                  </span>
-                </div>
-              </Link>
-              {rest.length > 0 && (
-                <div className="grid3" style={{ marginTop: 40 }}>
-                  {rest.map((p) => (
-                    <PostCard key={p.slug} p={p} />
-                  ))}
-                </div>
-              )}
-            </>
-          )}
-        </div>
-      </section>
+    <section>
+      <div className="wrap">
+        {isLoading ? (
+          <Skeleton h={400} />
+        ) : !posts.length ? (
+          <div className="empty-note">New articles are on the way.</div>
+        ) : (
+          <>
+            <Link to={`/journal/${lead.slug}`} className="feature-post rv-up">
+              <div className="im">
+                <Media image={lead.cover_image} art={lead.art} options={lead.art_options} alt={lead.title} />
+              </div>
+              <div className="tx">
+                <small>
+                  Featured · {lead.category} · {lead.read_minutes} min read
+                </small>
+                <h3>{lead.title}</h3>
+                <p>{lead.excerpt}</p>
+                <span className="btn btn-p" style={{ marginTop: 24 }}>
+                  Read the article <ArrowRight size={16} className="ar" />
+                </span>
+              </div>
+            </Link>
+            {rest.length > 0 && (
+              <div className="grid3 fill3" style={{ marginTop: 40 }}>
+                {rest.map((p) => (
+                  <PostCard key={p.slug} p={p} />
+                ))}
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </section>
+  )
+}
 
+/** Proof after the project gallery: customer reviews (or an invitation while there are none) and Instagram. */
+export function ProjectsProof() {
+  const { data: reviews = [] } = useTestimonials()
+  const { data: reels = [] } = useReels()
+  const { settings: s, instagram } = useContact()
+  return (
+    <>
       <div id="reviews" className="anchor">
         {reviews.length ? <Reviews items={reviews} /> : <ReviewsInvite instagram={instagram} />}
       </div>
-
       <div id="instagram" className="anchor">
         <InstaGrid reels={reels} handle={s?.instagram_handle} url={instagram} />
       </div>
-    </div>
+    </>
   )
 }
