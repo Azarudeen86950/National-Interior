@@ -3,7 +3,9 @@ import { useQuery } from '@tanstack/react-query'
 import { api } from '@/shared/api/client'
 
 const get = (url, params) => api.get(url, { params }).then((r) => r.data)
-const opts = { staleTime: 5 * 60 * 1000 }
+// Short enough that edits made in Website details show up within a minute (and as soon as a visitor
+// returns to the tab); every page load fetches fresh data anyway.
+const opts = { staleTime: 60 * 1000, refetchOnWindowFocus: true }
 
 export const useSettings = () => useQuery({ queryKey: ['site', 'settings'], queryFn: () => get('/website/settings/'), ...opts })
 export const useHome = () => useQuery({ queryKey: ['site', 'home'], queryFn: () => get('/website/home/'), ...opts })
@@ -11,8 +13,6 @@ export const useServices = (params) => useQuery({ queryKey: ['site', 'services',
 export const useService = (slug) => useQuery({ queryKey: ['site', 'service', slug], queryFn: () => get(`/website/services/${slug}/`), enabled: !!slug, retry: false, ...opts })
 export const useProjects = (params) => useQuery({ queryKey: ['site', 'projects', params], queryFn: () => get('/website/projects/', params), ...opts })
 export const useProject = (slug) => useQuery({ queryKey: ['site', 'project', slug], queryFn: () => get(`/website/projects/${slug}/`), enabled: !!slug, retry: false, ...opts })
-export const usePosts = () => useQuery({ queryKey: ['site', 'posts'], queryFn: () => get('/website/posts/'), ...opts })
-export const usePost = (slug) => useQuery({ queryKey: ['site', 'post', slug], queryFn: () => get(`/website/posts/${slug}/`), enabled: !!slug, retry: false, ...opts })
 export const useFaqs = (params) => useQuery({ queryKey: ['site', 'faqs', params], queryFn: () => get('/website/faqs/', params), ...opts })
 export const useProcess = () => useQuery({ queryKey: ['site', 'process'], queryFn: () => get('/website/process/'), ...opts })
 export const useMaterials = () => useQuery({ queryKey: ['site', 'materials'], queryFn: () => get('/website/materials/'), ...opts })

@@ -1,7 +1,8 @@
 import { ImagePlus, Search, Trash2, X } from 'lucide-react'
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { Children, cloneElement, createContext, isValidElement, useCallback, useContext, useEffect, useId, useMemo, useState } from 'react'
 
 import { cx } from '@/shared/format'
+import { imageFileError } from '@/shared/validate'
 
 /* ---------- toasts ---------- */
 const ToastCtx = createContext(() => {})
@@ -79,13 +80,21 @@ export function SearchBox({ value, onChange, placeholder = 'Search…' }) {
 }
 
 /* ---------- fields ---------- */
+/** Label + input + hint + error. With `error`, a single native input child is marked aria-invalid and linked to the message. */
 export function Field({ label, hint, error, children }) {
+  const id = useId()
+  const only = Children.count(children) === 1 && isValidElement(children) && typeof children.type === 'string' ? children : null
+  const input = only ? cloneElement(only, { 'aria-invalid': error ? 'true' : undefined, 'aria-describedby': error ? `${id}-err` : undefined }) : children
   return (
-    <label className="af">
+    <label className={cx('af', error && 'has-err')}>
       {label && <span>{label}</span>}
-      {children}
+      {input}
       {hint && <small>{hint}</small>}
-      {error && <span className="err">{error}</span>}
+      {error && (
+        <span className="err" id={`${id}-err`} role="alert">
+          {error}
+        </span>
+      )}
     </label>
   )
 }
@@ -102,6 +111,12 @@ export function Toggle({ checked, onChange, label }) {
 
 /** Image picker with preview. `value` is a URL string (saved) or a File (new); null clears. */
 export function ImageInput({ value, onChange }) {
+  const [error, setError] = useState('')
+  const pick = (file) => {
+    const msg = imageFileError(file)
+    setError(msg)
+    if (!msg) onChange(file)
+  }
   const preview = useMemo(() => (value instanceof File ? URL.createObjectURL(value) : value || null), [value])
   useEffect(() => () => value instanceof File && URL.revokeObjectURL(preview), [value, preview])
   return (
@@ -110,10 +125,24 @@ export function ImageInput({ value, onChange }) {
       <div className="abtns">
         <label className="abtn sec sm">
           {preview ? 'Replace' : 'Upload photo'}
-          <input type="file" accept="image/*" hidden onChange={(e) => e.target.files[0] && onChange(e.target.files[0])} />
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            hidden
+            onChange={(e) => {
+              if (e.target.files[0]) pick(e.target.files[0])
+              e.target.value = ''
+            }}
+          />
         </label>
         {preview && <Btn size="sm" kind="ghost" icon={Trash2} onClick={() => onChange(null)} type="button" title="Remove photo" />}
-        <small className="muted">JPG/PNG/WebP, under 8 MB</small>
+        {error ? (
+          <small className="ferr-inline" role="alert">
+            {error}
+          </small>
+        ) : (
+          <small className="muted">JPG/PNG/WebP, under 8 MB</small>
+        )}
       </div>
     </div>
   )
@@ -146,7 +175,7 @@ export function RowsInput({ value = [], onChange }) {
     <div className="rows-ed">
       {value.map((r, i) => (
         <div className="r" key={i}>
-          <input className="ad-input" value={r.label} onChange={(e) => set(i, 'label', e.target.value)} placeholder="Label" />
+          <input className="ad-input" maxLength={60} value={r.label} onChange={(e) => set(i, 'label', e.target.value)} placeholder="Label" aria-label="Row label" />
           <select className="ad-input" value={r.score} onChange={(e) => set(i, 'score', Number(e.target.value))} title="Score (0 = no meter)">
             {[0, 1, 2, 3, 4, 5].map((n) => (
               <option key={n} value={n}>
@@ -154,7 +183,7 @@ export function RowsInput({ value = [], onChange }) {
               </option>
             ))}
           </select>
-          <input className="ad-input" value={r.text} onChange={(e) => set(i, 'text', e.target.value)} placeholder="Description" />
+          <input className="ad-input" maxLength={200} value={r.text} onChange={(e) => set(i, 'text', e.target.value)} placeholder="Description" aria-label="Row description" />
           <Btn type="button" kind="ghost" icon={X} onClick={() => onChange(value.filter((_, j) => j !== i))} title="Remove row" />
         </div>
       ))}

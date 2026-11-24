@@ -6,7 +6,7 @@ import { pad2 } from '@/shared/format'
 
 import { LINES, useHome } from '../api'
 import { BeforeAfter, HeroFilm, LineSwitch, ProjectGrid, Reviews, ServicesMosaic } from '../components/sections'
-import { CtaBlock, iconList, Skeleton, SplitWords } from '../components/ui'
+import { Accent, Counter, CtaBlock, iconList, Media, Skeleton, SplitWords } from '../components/ui'
 import { useContact } from '../hooks'
 import { introDelay } from '../intro'
 import { useTitle } from '../PublicLayout'
@@ -47,6 +47,8 @@ export default function HomePage() {
   // A teaser, not the gallery: five projects complete one row of the grid pattern (7+5, then 4+4+4).
   const projects = useMemo(() => (data?.projects || []).slice(0, HOME_PROJECTS), [data])
   const firstOurs = (data?.materials || []).filter((m) => m.is_ours)
+  // Website details → Home page → Numbers: 0 hides a number, all 0 hides the row.
+  const stats = s ? [[s.stat_projects, 'Projects completed'], [s.stat_years, 'Years of experience'], [s.stat_clients, 'Happy families']].filter(([v]) => v > 0) : []
   const [d] = useState(introDelay)
 
   return (
@@ -170,6 +172,8 @@ export default function HomePage() {
 
       <section>
         <div className="wrap">
+          {(isLoading || projects.length > 0) && (
+          <>
           <div className="head">
             <div>
               <span className="eyebrow">Featured projects</span>
@@ -182,6 +186,8 @@ export default function HomePage() {
             </Link>
           </div>
           {isLoading ? <Skeleton h={500} /> : <ProjectGrid projects={projects} />}
+          </>
+          )}
           <div className="grid2 transform-row">
             <div>
               <span className="eyebrow">Transformation</span>
@@ -202,6 +208,44 @@ export default function HomePage() {
               )}
             </div>
             <BeforeAfter before={s?.before_image} after={s?.after_image} />
+          </div>
+        </div>
+      </section>
+
+      {/* About teaser: heading, short intro and numbers all come from Website details. */}
+      <section className="flush">
+        <div className="wrap about">
+          <div className="stack rv-up">
+            <div className="a">
+              <Media image={s?.about_image} art="kitchen" options={{ layout: 'Straight' }} parallax />
+            </div>
+            <div className="b">
+              <Media image={s?.about_image_2} art="material" />
+            </div>
+            <div className="badge">
+              <span>
+                <b>2</b>materials
+                <br />
+                one team
+              </span>
+            </div>
+          </div>
+          <div>
+            <span className="eyebrow">About {s?.business_name || 'us'}</span>
+            <h2 className="rv-up" style={{ margin: '16px 0 22px' }}>
+              <Accent text={s?.about_title || 'A Personal Approach to *Every Home.*'} />
+            </h2>
+            {s?.about_body && <p className="lead rv-up">{s.about_body}</p>}
+            {stats.length > 0 && (
+              <div className="stats">
+                {stats.map(([v, l]) => (
+                  <Counter key={l} value={v} label={l} />
+                ))}
+              </div>
+            )}
+            <Link to="/about" className="btn btn-o" style={{ marginTop: 30 }}>
+              Our story <ArrowRight size={16} className="ar" />
+            </Link>
           </div>
         </div>
       </section>

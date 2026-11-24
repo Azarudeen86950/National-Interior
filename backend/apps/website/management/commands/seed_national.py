@@ -8,20 +8,16 @@ Safe to run again: rows are matched by slug/title and only created when missing
 """
 
 import secrets
-from datetime import date, timedelta
 
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
 from apps.accounts.models import Role, User
 from apps.website.models import (
-    BlogPost,
     Faq,
     HeroSlide,
-    InstagramReel,
     MaterialProfile,
     ProcessStep,
-    Project,
     Service,
     SiteSettings,
 )
@@ -226,131 +222,6 @@ FAQS = [
     ("PROCESS", "What warranty do you offer?", "Warranty details depend on the material and hardware chosen and will be listed in your quotation."),
 ]
 
-PROJECTS = [
-    ("L-Shaped Kitchen with Island", "KITCHEN", "UPVC", "upvc-modular-kitchens", "kitchen", {"layout": "L"}, "Sage upper cabinets, oak-finish base units and a breakfast island planned for a family of four.", True),
-    ("Four-Panel Sliding Wardrobe", "WARDROBE", "UPVC", "upvc-wardrobes-storage", "wardrobe", {}, "Floor-to-loft wardrobe with hanging zones, drawers and a dedicated accessories shelf.", True),
-    ("Living Room Casement Windows", "WINDOWS", "UPVC", "upvc-windows-doors", "windowArt", {}, "Full-height casement windows bringing garden light and cross-ventilation into the living space.", True),
-    ("2BHK Complete Interiors", "FULL_HOME", "BOTH", "full-home-interiors", "home", {}, "TV unit, wardrobes, kitchen and storage delivered as one coordinated interior.", True),
-    ("Straight Kitchen, Warm Evening Tones", "KITCHEN", "POLYWOOD", "polywood-modular-kitchens", "kitchen", {"layout": "Straight", "tone": "night", "upper": P["char"], "lower": P["walnut"]}, "A compact straight-line Polywood kitchen with charcoal uppers and walnut-finish base units.", True),
-    ("Hinged Wardrobe with Loft", "WARDROBE", "POLYWOOD", "polywood-wardrobes", "wardrobe", {"a": P["sageD"], "b": P["white"]}, "Hinged Polywood shutters in sage and white with loft storage for seasonal items.", False),
-    ("Teak-Finish TV Wall", "LIVING", "POLYWOOD", "tv-units-living-furniture", "home", {"acc": P["teak"]}, "A Polywood TV unit with display shelves and concealed wiring, finished in a warm teak laminate.", False),
-    ("Villa Living & Storage", "FULL_HOME", "BOTH", "full-home-interiors", "home", {"acc": P["navy"]}, "Living-room storage and display units coordinated with bedroom wardrobes.", False),
-    ("Parallel Kitchen for Two Cooks", "KITCHEN", "UPVC", "upvc-modular-kitchens", "kitchen", {"layout": "Parallel", "upper": P["white"], "lower": P["teak"]}, "Two working counters in ivory and teak finish with tall pantry storage.", False),
-]
-
-POSTS = [
-    {
-        "title": "UPVC vs Polywood vs plywood: what actually matters", "category": "Materials", "art": "material", "art_options": {},
-        "excerpt": "Moisture, termites, weight, finishes and cost — a plain-language look at choosing cabinet material.",
-        "body": (
-            "Choosing a cabinet material is the single biggest decision in a kitchen or wardrobe project. Here is how we explain it to every family.\n\n"
-            "## Water and humidity\n"
-            "Tamil Nadu kitchens are wet places. UPVC does not absorb water, and Polywood is a PVC-based board that is also water-resistant. Plywood depends on its grade and on how well every edge is sealed.\n\n"
-            "## Termites\n"
-            "Neither UPVC nor Polywood is a food source for termites. Plywood needs treated grades and care.\n\n"
-            "## Weight and strength\n"
-            "Polywood is lightweight, which is kind to hinges and walls. Long shelves and heavy loads need the right thickness and support in both UPVC and Polywood — we plan these areas specifically.\n\n"
-            "## So which one?\n"
-            "- UPVC: kitchens, wet areas, utility, windows and doors\n"
-            "- Polywood: kitchens, wardrobes, bathroom and utility storage, TV units\n"
-            "- Many homes use both, room by room"
-        ),
-    },
-    {
-        "title": "Planning an L-shaped kitchen for a Tamil Nadu home", "category": "Kitchens", "art": "kitchen", "art_options": {"layout": "L"},
-        "excerpt": "Work triangle, storage zones and where the grinder and cylinder should go.",
-        "body": (
-            "An L-shaped kitchen uses a corner well and leaves the rest of the room open. A few decisions make it work every day.\n\n"
-            "## Start with the work triangle\n"
-            "Keep the sink, hob and refrigerator within a few steps of each other, without a tall unit blocking the path.\n\n"
-            "## Plan the grinder and cylinder\n"
-            "Give the wet grinder its own counter space near a socket, and plan a ventilated cylinder space away from the sink.\n\n"
-            "## Use the corner\n"
-            "- Corner carousels or blind-corner pull-outs\n"
-            "- Tall pantry units at the end of a run\n"
-            "- Lofts for things you use a few times a year"
-        ),
-    },
-    {
-        "title": "Keeping UPVC and Polywood interiors looking new", "category": "Maintenance", "art": "wardrobe", "art_options": {},
-        "excerpt": "Simple cleaning routines and hardware care for kitchens and wardrobes.",
-        "body": (
-            "UPVC and Polywood are low-maintenance, but a little care keeps them looking new for years.\n\n"
-            "## Everyday cleaning\n"
-            "Wipe with a soft cloth and mild soap. Avoid steel scrubbers and harsh powders that scratch laminates.\n\n"
-            "## Around the hob\n"
-            "Neither material likes direct high heat. Use the chimney, and keep hot vessels off shutters and edges.\n\n"
-            "## Hardware\n"
-            "- Tighten hinge screws if a shutter drops\n"
-            "- Keep channels of drawers free of crumbs\n"
-            "- Do not overload long shelves"
-        ),
-    },
-]
-
-POSTS += [
-    {
-        "title": "What is Polywood? A homeowner's guide", "category": "Materials", "art": "wardrobe", "art_options": {"a": P["oak"], "b": P["white"]},
-        "excerpt": "A PVC-based board that resists water and termites while staying light — and where it works best in your home.",
-        "body": (
-            "Polywood is one of the two materials we work in. Many families haven't heard of it before their first visit, so here is a plain explanation.\n\n"
-            "## What it is\n"
-            "Polywood is a PVC-based board. Because it is made from PVC rather than wood layers, it does not soak up water and termites do not feed on it.\n\n"
-            "## Why families choose it\n"
-            "- Water-resistant — suited to kitchens, vanities and wash areas\n"
-            "- Termite-resistant — no treatment cycles\n"
-            "- Lightweight — easier on hinges, channels and walls\n"
-            "- Finished in laminates or foils, so it can look warm and furniture-like\n\n"
-            "## Where we use it\n"
-            "Kitchens, wardrobes and dressing units, TV and living-room units, bathroom vanities and utility storage, pooja units and wall panelling.\n\n"
-            "## What to keep in mind\n"
-            "Like UPVC, Polywood should not face direct high heat. Long shelves and heavy loads need the right board thickness and support — we plan these spots specifically at the design stage."
-        ),
-    },
-    {
-        "title": "Your first site visit: what to expect", "category": "Process", "art": "home", "art_options": {},
-        "excerpt": "How to prepare for the measurement visit, what we check, and what happens after we leave.",
-        "body": (
-            "The site visit is step two of our six-step process, and it shapes everything that follows. Here is how to get the most from it.\n\n"
-            "## Before we arrive\n"
-            "- Share photos of the space on WhatsApp if you can\n"
-            "- Note any appliances you plan to keep or buy — fridge, chimney, washing machine\n"
-            "- Think about what you store today and what never seems to fit\n\n"
-            "## During the visit\n"
-            "We take accurate measurements and check walls, plumbing points, electrical points and window openings. Plumbing and electrical positions are marked before design starts, so the layout works with your house rather than against it.\n\n"
-            "## After the visit\n"
-            "We prepare the layout and help you choose between UPVC and Polywood, finishes, colours and hardware. You then receive a clear, itemised quotation — work starts only after you approve it."
-        ),
-    },
-    {
-        "title": "Planning a wardrobe that actually fits your family", "category": "Wardrobes", "art": "wardrobe", "art_options": {"a": P["sageD"], "b": P["white"]},
-        "excerpt": "Sliding or hinged, loft or no loft, and how to divide the inside for sarees, uniforms and suitcases.",
-        "body": (
-            "A wardrobe should be planned around what you store, not just the size of the wall.\n\n"
-            "## Sliding or hinged?\n"
-            "Sliding shutters save space in compact bedrooms where a door swing would hit the bed. Hinged shutters give full access to the inside and suit larger rooms.\n\n"
-            "## Use the full height\n"
-            "A loft above the wardrobe holds suitcases, seasonal bedding and festival items you use a few times a year.\n\n"
-            "## Divide the inside by person\n"
-            "- Long hanging for sarees and formal wear\n"
-            "- Short hanging for shirts and school uniforms\n"
-            "- Adjustable shelves for folded clothes\n"
-            "- Drawers for innerwear and accessories\n\n"
-            "## Material\n"
-            "Both UPVC and Polywood wardrobes resist moisture and termites — useful in ground-floor rooms and homes near the coast."
-        ),
-    },
-]
-
-REELS = [
-    ("Kitchen walkthrough", "kitchen", {"layout": "L"}),
-    ("Before & after", "before", {}),
-    ("UPVC vs Polywood demo", "material", {}),
-    ("Wardrobe install", "wardrobe", {}),
-    ("Azar's tips", "home", {}),
-    ("Completed project", "windowArt", {}),
-]
-
 
 class Command(BaseCommand):
     help = "Load National Interior's starting website content and an owner account."
@@ -397,24 +268,6 @@ class Command(BaseCommand):
 
         for i, (topic, question, answer) in enumerate(FAQS):
             upsert(Faq, {"question": question}, {"answer": answer, "topic": topic, "order": i})
-
-        for i, (title, cat, line, service, art, options, summary, featured) in enumerate(PROJECTS):
-            upsert(
-                Project,
-                {"title": title},
-                {
-                    "category": cat, "business_line": line, "service": services.get(service), "art": art, "art_options": options,
-                    "summary": summary, "location": "Location to be added", "is_featured": featured, "is_sample": True, "order": i,
-                    "brief": "Describe the homeowner's requirements, the challenges of the space and why this material was chosen. Use only verified details shared with permission.",
-                    "solution": summary,
-                },
-            )
-
-        for i, post in enumerate(POSTS):
-            upsert(BlogPost, {"title": post["title"]}, {**{k: v for k, v in post.items() if k != "title"}, "published_on": date(2026, 11, 2) - timedelta(days=i * 6), "order": i})
-
-        for i, (title, art, options) in enumerate(REELS):
-            upsert(InstagramReel, {"title": title}, {"art": art, "art_options": options, "url": site.instagram_url, "order": i})
 
         email = opts["owner_email"].lower()
         if not User.objects.filter(email=email).exists():

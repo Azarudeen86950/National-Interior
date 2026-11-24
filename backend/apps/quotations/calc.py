@@ -12,6 +12,14 @@ PAISA = Decimal("0.01")
 RUPEE = Decimal("1")
 
 
+class LineDiscountError(ValueError):
+    """A line's discount is more than quantity × rate."""
+
+
+class ExtraDiscountError(ValueError):
+    """The overall discount is more than the quotation's value."""
+
+
 def q(value) -> Decimal:
     return Decimal(value or 0).quantize(PAISA, rounding=ROUND_HALF_UP)
 
@@ -43,7 +51,7 @@ def compute(items, *, tax_mode="INTRA", extra_discount=0) -> Totals:
         gross = q(Decimal(get(it, "quantity")) * Decimal(get(it, "rate")))
         disc = q(get(it, "discount"))
         if disc > gross:
-            raise ValueError("A line discount can't be more than the line amount.")
+            raise LineDiscountError("A line discount can't be more than the line amount.")
         taxable = gross - disc
         t.subtotal += gross
         t.discount_total += disc
@@ -53,7 +61,7 @@ def compute(items, *, tax_mode="INTRA", extra_discount=0) -> Totals:
     base = sum((r[0] for r in rows), ZERO)
     extra = q(extra_discount)
     if extra > base:
-        raise ValueError("The overall discount can't be more than the total.")
+        raise ExtraDiscountError("The overall discount can't be more than the total.")
     if extra and base:
         left = extra
         for i, r in enumerate(rows):

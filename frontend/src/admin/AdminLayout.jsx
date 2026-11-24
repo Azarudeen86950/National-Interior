@@ -1,13 +1,12 @@
-import { useQuery } from '@tanstack/react-query'
-import { BellRing, ExternalLink, FileText, Globe, Inbox, LayoutDashboard, LogOut, Menu, UserCircle, Users } from 'lucide-react'
+import { BarChart3, ExternalLink, Globe, Inbox, IndianRupee, LayoutDashboard, LogOut, Menu, UserCircle, Users } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 
-import { api } from '@/shared/api/client'
 import { useAuth } from '@/shared/auth/AuthContext'
 import { cx } from '@/shared/format'
 
 import { label, ROLES } from './labels'
+import { useDashboard } from './queries'
 
 export default function AdminLayout() {
   const { user, logout, hasRole } = useAuth()
@@ -16,11 +15,7 @@ export default function AdminLayout() {
   const nav = useNavigate()
   useEffect(() => setOpen(false), [pathname])
 
-  const { data: counts } = useQuery({
-    queryKey: ['admin', 'nav-counts'],
-    queryFn: () => api.get('/analytics/dashboard/').then((r) => r.data.kpis),
-    refetchInterval: 60_000,
-  })
+  const { data: counts } = useDashboard({ select: (d) => d.kpis, refetchInterval: 60_000 })
 
   return (
     <div className={cx('ad-shell', open && 'nav-open')}>
@@ -33,15 +28,19 @@ export default function AdminLayout() {
         <NavLink to="/admin" end>
           <LayoutDashboard size={17} /> Dashboard
         </NavLink>
-        <NavLink to="/admin/enquiries">
-          <Inbox size={17} /> Enquiries {counts?.new_leads > 0 && <span className="cnt">{counts.new_leads}</span>}
+        <NavLink to="/admin/analytics">
+          <BarChart3 size={17} /> Business analytics
         </NavLink>
-        <NavLink to="/admin/follow-ups">
-          <BellRing size={17} /> Follow-ups
-          {counts?.overdue_follow_ups + counts?.today_follow_ups > 0 && <span className="cnt">{counts.overdue_follow_ups + counts.today_follow_ups}</span>}
+        <NavLink to="/admin/leads" className={() => (/^\/admin\/(leads|clients|follow-ups)/.test(pathname) ? 'active' : '')}>
+          <Inbox size={17} /> Leads &amp; clients
+          {(counts?.new_leads || 0) + (counts?.overdue_follow_ups || 0) + (counts?.today_follow_ups || 0) > 0 && (
+            <span className="cnt" title={`${counts.new_leads} new leads · ${counts.overdue_follow_ups + counts.today_follow_ups} follow-ups due`}>
+              {counts.new_leads + counts.overdue_follow_ups + counts.today_follow_ups}
+            </span>
+          )}
         </NavLink>
-        <NavLink to="/admin/quotations">
-          <FileText size={17} /> Quotations
+        <NavLink to="/admin/accounts" className={() => (pathname.startsWith('/admin/accounts') ? 'active' : '')}>
+          <IndianRupee size={17} /> Accounts &amp; billing
         </NavLink>
         {hasRole('OWNER', 'MANAGER') && (
           <NavLink to="/admin/website/settings" className={() => (pathname.startsWith('/admin/website') ? 'active' : '')}>

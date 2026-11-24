@@ -4,6 +4,7 @@ import { useState } from 'react'
 
 import { api, apiErrorMessage } from '@/shared/api/client'
 import { formatDateTime } from '@/shared/format'
+import { email, maxLen, mobile, name, password, required, useValidation } from '@/shared/validate'
 
 import { Badge, Btn, Drawer, Field, Loading, PageHead, Toggle, useToast } from '../components/ui'
 import { label, ROLES } from '../labels'
@@ -14,10 +15,18 @@ const ROLE_HELP = {
   STAFF: 'Enquiries and follow-ups only.',
 }
 
+const userRules = (isNew) => ({
+  full_name: [required('Enter the name.'), name, maxLen(150)],
+  email: [required('Enter the login email.'), email, maxLen(254)],
+  phone: [mobile],
+  password: isNew ? [required('Set a password.'), password] : [password],
+})
+
 function UserForm({ initial, onClose }) {
   const qc = useQueryClient()
   const toast = useToast()
   const [f, setF] = useState(initial ? { ...initial, password: '' } : { email: '', full_name: '', phone: '', role: 'STAFF', is_active: true, password: '' })
+  const v = useValidation(userRules(!initial))
   const save = useMutation({
     mutationFn: (body) => (initial ? api.patch(`/users/${initial.id}/`, body) : api.post('/users/', body)),
     onSuccess: () => {
@@ -25,9 +34,12 @@ function UserForm({ initial, onClose }) {
       toast(initial ? 'Account updated' : 'Account created')
       onClose()
     },
-    onError: (e) => toast(apiErrorMessage(e), 'bad'),
+    onError: (e) => v.fromServer(e) || toast(apiErrorMessage(e), 'bad'),
   })
-  const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
+  const set = (k) => (e) => {
+    setF({ ...f, [k]: e.target.value })
+    v.clear(k)
+  }
   return (
     <Drawer
       title={initial ? `Edit ${initial.full_name}` : 'Add team member'}
@@ -44,22 +56,24 @@ function UserForm({ initial, onClose }) {
       <form
         id="user-form"
         className="ad-form"
+        noValidate
         onSubmit={(e) => {
           e.preventDefault()
-          const body = { email: f.email, full_name: f.full_name, phone: f.phone, role: f.role, is_active: f.is_active }
+          if (!v.check(f)) return
+          const body = { email: f.email.trim(), full_name: f.full_name.trim(), phone: (f.phone || '').trim(), role: f.role, is_active: f.is_active }
           if (f.password) body.password = f.password
           save.mutate(body)
         }}
       >
-        <Field label="Full name *">
-          <input required value={f.full_name} onChange={set('full_name')} />
+        <Field label="Full name *" error={v.errors.full_name}>
+          <input required maxLength={150} value={f.full_name} onChange={set('full_name')} />
         </Field>
         <div className="row">
-          <Field label="Email (login) *">
-            <input type="email" required value={f.email} onChange={set('email')} />
+          <Field label="Email (login) *" error={v.errors.email}>
+            <input type="email" required maxLength={254} value={f.email} onChange={set('email')} />
           </Field>
-          <Field label="Phone">
-            <input value={f.phone} onChange={set('phone')} />
+          <Field label="Mobile number" error={v.errors.phone}>
+            <input maxLength={16} inputMode="tel" value={f.phone || ''} onChange={set('phone')} placeholder="10-digit number" />
           </Field>
         </div>
         <Field label="Role" hint={ROLE_HELP[f.role]}>
@@ -71,8 +85,8 @@ function UserForm({ initial, onClose }) {
             ))}
           </select>
         </Field>
-        <Field label={initial ? 'New password (leave blank to keep)' : 'Password *'} hint="At least 8 characters, not too common.">
-          <input type="password" required={!initial} minLength={8} value={f.password} onChange={set('password')} autoComplete="new-password" />
+        <Field label={initial ? 'New password (leave blank to keep)' : 'Password *'} hint="At least 8 characters, with letters and numbers. Not a common password." error={v.errors.password}>
+          <input type="password" required={!initial} maxLength={128} value={f.password} onChange={set('password')} autoComplete="new-password" />
         </Field>
         {initial && <Toggle checked={f.is_active} onChange={(v) => setF({ ...f, is_active: v })} label="Account active (can log in)" />}
       </form>

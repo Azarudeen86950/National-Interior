@@ -71,7 +71,7 @@ export function PageHero({ crumbs = [], title, lead, children }) {
 }
 
 export function CtaBlock({ title = 'Planning Your Dream Kitchen or Home Interiors?' }) {
-  const { waUrl, settings } = useContact()
+  const { waUrl, settings, name } = useContact()
   const wa = waUrl()
   return (
     <section className="flush">
@@ -83,7 +83,7 @@ export function CtaBlock({ title = 'Planning Your Dream Kitchen or Home Interior
           <span className="eyebrow">Free consultation</span>
           <h2 style={{ marginTop: 16 }}>{title}</h2>
           <p className="lead">
-            Let&apos;s understand your space, requirements and budget. Speak with National Interior to explore the right UPVC
+            Let&apos;s understand your space, requirements and budget. Speak with {name} to explore the right UPVC
             and Polywood solutions for your home.
           </p>
           <div className="row-btns">

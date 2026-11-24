@@ -1,13 +1,17 @@
 import json
+import re
 
 from django.db import models as dj_models
 from rest_framework import serializers
 
-from apps.core.fields import IndianPhoneField, RelativeImageField, string_list
+from django.utils import timezone
+
+from apps.core.fields import IndianPhoneField, NameField, RelativeImageField, drf, string_list
+from apps.core.validators import validate_any_phone, validate_gstin, validate_whatsapp
 from apps.crm.models import Lead
 
+from .instagram import embed_url
 from .models import (
-    BlogPost,
     Faq,
     HeroSlide,
     InstagramReel,
@@ -100,12 +104,6 @@ class PublicServiceSerializer(ContentSerializer):
         ]
 
 
-class PublicServiceMiniSerializer(ContentSerializer):
-    class Meta:
-        model = Service
-        fields = ["slug", "title", "business_line", "category"]
-
-
 class PublicProjectSerializer(ContentSerializer):
     business_line_label = serializers.CharField(source="get_business_line_display", read_only=True)
     category_label = serializers.CharField(source="get_category_display", read_only=True)
@@ -116,7 +114,7 @@ class PublicProjectSerializer(ContentSerializer):
         fields = [
             "id", "slug", "title", "category", "category_label", "business_line", "business_line_label",
             "service_slug", "location", "property_type", "summary", "cover_image", "art", "art_options",
-            "completed_on", "is_featured", "is_sample",
+            "completed_on", "is_featured",
         ]
 
 
@@ -153,28 +151,22 @@ class PublicMaterialSerializer(ContentSerializer):
         fields = ["id", "name", "tagline", "is_ours", "rows", "advantages", "limitations"]
 
 
-class PublicPostListSerializer(ContentSerializer):
-    class Meta:
-        model = BlogPost
-        fields = ["id", "slug", "title", "category", "excerpt", "cover_image", "art", "art_options", "author_name", "published_on", "read_minutes"]
-
-
-class PublicPostSerializer(PublicPostListSerializer):
-    class Meta(PublicPostListSerializer.Meta):
-        fields = PublicPostListSerializer.Meta.fields + ["body", "seo_title", "seo_description"]
-
-
 class PublicReelSerializer(ContentSerializer):
+    embed_url = serializers.SerializerMethodField()
+
     class Meta:
         model = InstagramReel
-        fields = ["id", "title", "url", "thumbnail", "art", "art_options"]
+        fields = ["id", "title", "caption", "url", "embed_url", "video_url", "thumbnail", "art", "art_options", "posted_at"]
+
+    def get_embed_url(self, obj):
+        return embed_url(obj.url)
 
 
 # --- Enquiry form ------------------------------------------------------------
 
 
 class EnquirySerializer(serializers.Serializer):
-    name = serializers.CharField(max_length=120)
+    name = NameField(max_length=120)
     phone = IndianPhoneField(max_length=20)
     email = serializers.EmailField(required=False, allow_blank=True, default="")
     location = serializers.CharField(max_length=160, required=False, allow_blank=True, default="")
@@ -205,10 +197,28 @@ class EnquirySerializer(serializers.Serializer):
 
 
 class CmsSettingsSerializer(ContentSerializer):
+    owner_name = NameField(max_length=120)
+
     class Meta:
         model = SiteSettings
         exclude = ["id", "created_at"]
         read_only_fields = ["updated_at"]
+
+    validate_gstin = staticmethod(drf(validate_gstin))
+    validate_phone = staticmethod(drf(validate_any_phone))
+    validate_phone_2 = staticmethod(drf(validate_any_phone))
+    validate_whatsapp = staticmethod(drf(validate_whatsapp))
+
+    def validate_year_established(self, value):
+        if value is not None and not 1950 <= value <= timezone.now().year:
+            raise serializers.ValidationError(f"Enter a year between 1950 and {timezone.now().year}.")
+        return value
+
+    def validate_instagram_handle(self, value):
+        value = value.strip()
+        if value and not re.fullmatch(r"@?[A-Za-z0-9._]{1,30}", value):
+            raise serializers.ValidationError("Use letters, numbers, dots and underscores, e.g. @national_interior_.")
+        return value
 
 
 class CmsServiceSerializer(ContentSerializer):
@@ -235,6 +245,8 @@ class CmsProjectSerializer(ContentSerializer):
 
 
 class CmsTestimonialSerializer(ContentSerializer):
+    client_name = NameField(max_length=120)
+
     class Meta:
         model = Testimonial
         fields = "__all__"
@@ -271,14 +283,27 @@ class CmsMaterialSerializer(ContentSerializer):
         return clean
 
 
-class CmsPostSerializer(ContentSerializer):
-    class Meta:
-        model = BlogPost
-        fields = "__all__"
-        extra_kwargs = {"slug": {"required": False}}
-
-
 class CmsReelSerializer(ContentSerializer):
+    synced = serializers.SerializerMethodField()
+
     class Meta:
         model = InstagramReel
         fields = "__all__"
+        read_only_fields = ["ig_id", "video_url", "caption", "posted_at", "created_at", "updated_at"]
+
+    def get_synced(self, obj):
+        return obj.ig_id is not None
+
+    def validate_url(self, value):
+        value = value.strip()
+        if value and not embed_url(value):
+            raise serializers.ValidationError("Use the link of a single reel, e.g. https://www.instagram.com/reel/ABC123/ (not your profile link).")
+        return value
+
+    def validate(self, attrs):
+        synced = self.instance is not None and self.instance.ig_id is not None
+        if synced:
+            attrs.pop("url", None)  # synced reels always link to their Instagram post
+        elif not (attrs.get("url") if "url" in attrs else getattr(self.instance, "url", "")):
+            raise serializers.ValidationError({"url": "Paste the reel's link from Instagram."})
+        return attrs

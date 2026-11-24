@@ -23,6 +23,48 @@ def create_lead(*, user=None, **data) -> Lead:
     return lead
 
 
+# Details a returning customer can update by enquiring again. Phone is the match key, so it never changes here.
+ENQUIRY_FIELDS = [
+    "name", "email", "location", "service", "service_label", "business_line", "property_type",
+    "budget", "timeline", "message", "source", "source_page",
+]
+
+
+@transaction.atomic
+def submit_enquiry(**data) -> tuple[Lead, bool]:
+    """Website enquiry: one record per customer, matched on the normalised phone number.
+
+    A new number creates a lead. A known number updates that customer's most recent lead with only
+    the details that are filled in and different, and reopens it as New if it was Won or Lost.
+    Returns (lead, created).
+    """
+    lead = Lead.objects.select_for_update().filter(phone=data["phone"]).order_by("-created_at", "-pk").first()
+    if lead is None:
+        return create_lead(**data), True
+
+    changed = []
+    for field in ENQUIRY_FIELDS:
+        new = data.get(field)
+        if new in (None, ""):
+            continue  # a blank answer never wipes what we already know
+        if new != getattr(lead, field):
+            setattr(lead, field, new)
+            changed.append(field)
+    if changed:
+        lead.save(update_fields=[*changed, "updated_at"])
+
+    text = f"Enquired again via {Lead.Source(data.get('source') or Lead.Source.WEBSITE).label}"
+    labels = [str(Lead._meta.get_field(f).verbose_name) for f in changed if f not in ("message", "source", "source_page")]
+    text += f" · updated {', '.join(labels)}" if labels else " · no new details"
+    if "message" in changed:
+        text += f"\nMessage: {lead.message}"
+    record(lead, LeadActivity.Kind.CREATED, text)
+
+    if not lead.is_open:
+        change_status(lead, Lead.Status.NEW, note="Reopened: the customer enquired again from the website.")
+    return lead, False
+
+
 def _rupees(amount) -> str:
     """Indian digit grouping: 1234567 → ₹12,34,567."""
     s = str(int(amount))

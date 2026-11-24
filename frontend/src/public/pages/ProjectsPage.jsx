@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
-import { LINES, useProjects } from '../api'
+import { LINES, useProjects, useReels } from '../api'
 import { ProjectsProof, SubNav } from '../components/pageSections'
 import { LineSwitch, ProjectFilters, ProjectGrid } from '../components/sections'
 import { CtaBlock, PageHero, Skeleton } from '../components/ui'
@@ -12,6 +12,7 @@ const SECTIONS = [
   ['reviews', 'Reviews'],
   ['instagram', 'Instagram'],
 ]
+const SECTIONS_NO_REELS = SECTIONS.filter(([id]) => id !== 'instagram')
 
 export default function ProjectsPage() {
   useTitle('Projects')
@@ -22,7 +23,9 @@ export default function ProjectsPage() {
   const shown = projects.filter(
     (p) => (filter === 'ALL' || p.category === filter) && (line === 'ALL' || p.business_line === line || p.business_line === 'BOTH'),
   )
-  const hasSamples = projects.some((p) => p.is_sample)
+  const { data: reels = [] } = useReels()
+  // The Instagram tab only appears once there are reels to play.
+  const sections = reels.length ? SECTIONS : SECTIONS_NO_REELS
 
   return (
     <>
@@ -31,7 +34,7 @@ export default function ProjectsPage() {
         title="Real Homes. *Real Transformations.*"
         lead="Kitchens, wardrobes, windows and complete homes in UPVC and Polywood — plus customer reviews and Instagram walkthroughs."
       />
-      <SubNav items={SECTIONS} />
+      <SubNav items={sections} />
 
       <section id="gallery" className="anchor">
         <div className="wrap">
@@ -47,11 +50,14 @@ export default function ProjectsPage() {
               <LineSwitch options={[['ALL', 'All materials'], ...LINES.map(([k, l]) => [k, l.replace(' Works', '')])]} value={line} onChange={setLine} />
             </div>
           </div>
-          {isLoading ? <Skeleton h={600} /> : <ProjectGrid projects={shown} key={filter + line} />}
-          {hasSamples && (
-            <p className="ph-note" style={{ marginTop: 30 }}>
-              Projects marked “Sample layout” are illustrative and will be replaced with completed National Interior homes.
-            </p>
+          {isLoading ? (
+            <Skeleton h={600} />
+          ) : (
+            <ProjectGrid
+              projects={shown}
+              key={filter + line}
+              empty={projects.length ? 'No projects in this category yet.' : 'Our completed homes are being photographed and will appear here soon. Meanwhile, see our latest work on Instagram.'}
+            />
           )}
         </div>
       </section>

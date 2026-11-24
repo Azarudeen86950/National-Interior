@@ -34,7 +34,7 @@ INSTALLED_APPS = [
     "apps.crm",
     "apps.analytics",
     "apps.quotations",
-    "apps.demo",
+    "apps.billing",
 ]
 
 MIDDLEWARE = [

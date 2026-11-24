@@ -2,7 +2,6 @@
  * Shared page sections. Each topic has one home page that shows it in full:
  *   Services → UPVC & Polywood (materials), Our Process
  *   Projects → Customer reviews, Instagram
- *   Journal  → Articles
  * Other pages only tease a topic and link to its home.
  */
 import { ArrowRight, Camera, MessageSquareQuote } from 'lucide-react'
@@ -11,7 +10,7 @@ import { Link } from 'react-router-dom'
 
 import { cx } from '@/shared/format'
 
-import { useFaqs, useMaterials, usePosts, useProcess, useReels, useTestimonials } from '../api'
+import { useFaqs, useMaterials, useProcess, useReels, useTestimonials } from '../api'
 import { useContact } from '../hooks'
 import { InstaGrid, MaterialCompare, ProcessSteps, Reviews } from './sections'
 import { Media, Skeleton } from './ui'
@@ -214,25 +213,7 @@ export function ProcessSection() {
   )
 }
 
-/* ================= Journal articles · Projects → Reviews, Instagram ================= */
-export function PostCard({ p }) {
-  return (
-    <Link to={`/journal/${p.slug}`} className="post rv-up">
-      <div className="im">
-        <Media image={p.cover_image} art={p.art} options={p.art_options} alt={p.title} />
-      </div>
-      <small>
-        {p.category} · {p.read_minutes} min read
-      </small>
-      <h3>{p.title}</h3>
-      <p>{p.excerpt}</p>
-      <span className="link" style={{ display: 'inline-block', marginTop: 14 }}>
-        Read article →
-      </span>
-    </Link>
-  )
-}
-
+/* ================= Projects → Reviews, Instagram ================= */
 function ReviewsInvite({ instagram }) {
   return (
     <section>
@@ -264,49 +245,6 @@ function ReviewsInvite({ instagram }) {
             <span className="link">Get a free consultation →</span>
           </Link>
         </div>
-      </div>
-    </section>
-  )
-}
-
-/** The article list: a featured post, then the rest in a grid. Lives on the Journal page. */
-export function JournalList() {
-  const { data: posts = [], isLoading } = usePosts()
-  const [lead, ...rest] = posts
-
-  return (
-    <section>
-      <div className="wrap">
-        {isLoading ? (
-          <Skeleton h={400} />
-        ) : !posts.length ? (
-          <div className="empty-note">New articles are on the way.</div>
-        ) : (
-          <>
-            <Link to={`/journal/${lead.slug}`} className="feature-post rv-up">
-              <div className="im">
-                <Media image={lead.cover_image} art={lead.art} options={lead.art_options} alt={lead.title} />
-              </div>
-              <div className="tx">
-                <small>
-                  Featured · {lead.category} · {lead.read_minutes} min read
-                </small>
-                <h3>{lead.title}</h3>
-                <p>{lead.excerpt}</p>
-                <span className="btn btn-p" style={{ marginTop: 24 }}>
-                  Read the article <ArrowRight size={16} className="ar" />
-                </span>
-              </div>
-            </Link>
-            {rest.length > 0 && (
-              <div className="grid3 fill3" style={{ marginTop: 40 }}>
-                {rest.map((p) => (
-                  <PostCard key={p.slug} p={p} />
-                ))}
-              </div>
-            )}
-          </>
-        )}
       </div>
     </section>
   )

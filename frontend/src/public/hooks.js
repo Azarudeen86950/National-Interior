@@ -28,7 +28,7 @@ export function useRevealObserver(rootRef, key) {
         el.dataset.rvSeen = '1'
         const p = el.parentElement
         const stagger =
-          el.classList.contains('pj') || ['grid3', 'ig', 'svc-list', 'stagger'].some((c) => p?.classList.contains(c))
+          el.classList.contains('pj') || ['grid3', 'reels', 'svc-list', 'stagger'].some((c) => p?.classList.contains(c))
         if (stagger) el.style.transitionDelay = `${([...p.children].indexOf(el) % 4) * 0.08}s`
         io.observe(el)
       })
@@ -111,13 +111,23 @@ export function useCountUp(target, duration = 1600) {
   return [ref, value]
 }
 
+export const DEFAULT_BUSINESS_NAME = 'National Interior'
+
+/** The company name from Website details (falls back to the original name while settings load). */
+export function useBusinessName() {
+  const { data: s } = useSettings()
+  return s?.business_name?.trim() || DEFAULT_BUSINESS_NAME
+}
+
 /** Contact details from Site settings, plus a WhatsApp link builder. */
 export function useContact() {
   const { data: s } = useSettings()
   const wa = (s?.whatsapp || '').replace(/\D/g, '')
-  const defaultMsg = `Hi ${s?.business_name || 'National Interior'}, I'd like a free consultation for my home.`
+  const name = s?.business_name?.trim() || DEFAULT_BUSINESS_NAME
+  const defaultMsg = `Hi ${name}, I'd like a free consultation for my home.`
   return {
     settings: s,
+    name,
     hasWhatsapp: wa.length >= 10,
     waUrl: (msg) => (wa.length >= 10 ? `https://wa.me/${wa}?text=${encodeURIComponent(msg || defaultMsg)}` : null),
     phone: s?.phone || '',

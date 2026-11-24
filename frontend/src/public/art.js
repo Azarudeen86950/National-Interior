@@ -1,6 +1,6 @@
 /**
  * Illustrated interiors, ported from the design reference and re-tuned to the light-teak palette.
- * The site shows these until the admin uploads a real photo for a slide, service, project, post or reel.
+ * The site shows these until the admin uploads a real photo for a slide, service, project or reel.
  */
 export const P = {
   sage: '#8b9a7c', sageD: '#5F7461', oak: '#C49A6C', teak: '#A8734A', teakL: '#D9BC98', teakD: '#7E5232',

@@ -109,11 +109,13 @@ def num(v):
 class _NumberedCanvas(rl_canvas.Canvas):
     """Draws the header/footer on every page once the total page count is known."""
 
-    def __init__(self, *args, quotation=None, company=None, **kwargs):
+    def __init__(self, *args, quotation=None, company=None, label="Quotation", draft_text="DRAFT — NOT YET SENT", **kwargs):
         super().__init__(*args, **kwargs)
         self._saved = []
         self.q = quotation
         self.c = company
+        self.label = label
+        self.draft_text = draft_text
         self.contact = letterpad.contact_lines()
 
     def showPage(self):
@@ -132,19 +134,19 @@ class _NumberedCanvas(rl_canvas.Canvas):
         q = self.q
         letterpad.draw(self, contact=self.contact, **FONTS)
         # draft mark: small stamp under the header rule, so the letterpad watermark stays clean
-        if q.status == "DRAFT":
+        if q.status in ("DRAFT", "CANCELLED"):
             self.saveState()
             self.setStrokeColor(colors.HexColor("#B7791F"))
             self.setFillColor(colors.HexColor("#B7791F"))
             self.setLineWidth(0.8)
             self.roundRect(W - MARGIN - 112, H - 160, 112, 15, 3, stroke=1, fill=0)
             self.setFont(SANS_B, 7.4)
-            self.drawCentredString(W - MARGIN - 56, H - 155.5, "DRAFT — NOT YET SENT")
+            self.drawCentredString(W - MARGIN - 56, H - 155.5, "CANCELLED" if q.status == "CANCELLED" else self.draft_text)
             self.restoreState()
         # page label just above the footer band
         self.setFont(SANS, 7.2)
         self.setFillColor(MUTE)
-        self.drawRightString(W - MARGIN, 80, f"Quotation {q.number}  ·  Page {self._pageNumber} of {total}")
+        self.drawRightString(W - MARGIN, 80, f"{self.label} {q.number or '(draft)'}  ·  Page {self._pageNumber} of {total}")
 
 
 def _grid(rows, widths, extra=()):
@@ -153,24 +155,29 @@ def _grid(rows, widths, extra=()):
     return t
 
 
-def render(quotation) -> bytes:
+def render(quotation, kind="quotation") -> bytes:
+    """A4 PDF of a quotation, or of an invoice (kind="invoice": tax invoice with payments and bank details)."""
     q = quotation
+    invoice = kind == "invoice"
     c = company_block()
+    label = ("Tax invoice" if q.tax_mode != "NONE" else "Invoice") if invoice else "Quotation"
+    number = q.number or "DRAFT"
     items = list(q.items.all())
     buf = io.BytesIO()
     doc = SimpleDocTemplate(
         buf, pagesize=A4, leftMargin=MARGIN - 6, rightMargin=MARGIN - 6, topMargin=letterpad.BODY_TOP + 16, bottomMargin=letterpad.BODY_BOTTOM,
-        title=f"Quotation {q.number}", author=c["name"], subject=q.title,
+        title=f"{label} {number}", author=c["name"], subject=q.title,
     )
     inner = W - 2 * MARGIN
     story = []
 
     # --- title -------------------------------------------------------------------
-    dates = f"Date: <b>{q.date:%d %b %Y}</b>" + (f"&nbsp;&nbsp;·&nbsp;&nbsp;Valid till: <b>{q.valid_until:%d %b %Y}</b>" if q.valid_until else "")
+    second = (("Due", getattr(q, "due_date", None)) if invoice else ("Valid till", q.valid_until))
+    dates = f"Date: <b>{q.date:%d %b %Y}</b>" + (f"&nbsp;&nbsp;·&nbsp;&nbsp;{second[0]}: <b>{second[1]:%d %b %Y}</b>" if second[1] else "")
     ids = f"GSTIN {esc(c['gstin'])}" if c["gstin"] else ""
     title = _grid(
         [[
-            [Paragraph("QUOTATION", _style("qt", fontName=SERIF_B, fontSize=20, leading=23, textColor=TEAK_D)), Paragraph(f"<b>{esc(q.number)}</b>", S["body"])],
+            [Paragraph(label.upper(), _style("qt", fontName=SERIF_B, fontSize=20, leading=23, textColor=TEAK_D)), Paragraph(f"<b>{esc(number)}</b>", S["body"])],
             [Paragraph(dates, _style("qd", alignment=TA_RIGHT)), Paragraph(ids, _style("qi", fontSize=7.8, textColor=MUTE, alignment=TA_RIGHT))],
         ]],
         [inner * 0.5, inner * 0.5],
@@ -186,7 +193,9 @@ def render(quotation) -> bytes:
         bill.append(P(q.customer_email))
     if q.customer_gstin:
         bill.append(P(f"GSTIN {q.customer_gstin}", "small"))
-    site = [P("SITE / PROJECT", "label"), P(q.title, "bold")]
+    site = [P("PROJECT" if invoice else "SITE / PROJECT", "label"), P(q.title, "bold")]
+    if invoice and getattr(q, "quotation", None):
+        site.append(P(f"Ref. quotation {q.quotation.number}", "small"))
     if q.site_address:
         site.append(P(q.site_address))
     meta = " · ".join(x for x in [q.get_business_line_display() if q.business_line else "", q.property_type] if x)
@@ -265,7 +274,7 @@ def render(quotation) -> bytes:
     if q.round_off:
         tot.append(["Round off", money(q.round_off)])
     tot_rows = [[P(k, "right"), P(v, "right")] for k, v in tot]
-    tot_rows.append([Paragraph("<b>Grand total</b>", _style("gt", fontName=SANS_B, fontSize=10.5, textColor=colors.white, alignment=TA_RIGHT)),
+    tot_rows.append([Paragraph("<b>Invoice total</b>" if invoice else "<b>Grand total</b>", _style("gt", fontName=SANS_B, fontSize=10.5, textColor=colors.white, alignment=TA_RIGHT)),
                      Paragraph(f"<b>{money(q.total)}</b>", _style("gtv", fontName=SANS_B, fontSize=10.5, textColor=colors.white, alignment=TA_RIGHT))])
     tt = Table(tot_rows, colWidths=[42 * mm, 34 * mm])
     tt.setStyle(TableStyle([
@@ -277,11 +286,18 @@ def render(quotation) -> bytes:
     notes_col = []
     if q.notes:
         notes_col += [P("NOTE", "label"), P(q.notes)]
-    story.append(KeepTogether([
-        _grid([[notes_col or "", tt]], [inner - 78 * mm, 78 * mm]),
-        Spacer(1, 2 * mm),
-        P(rupees_in_words(q.total), "words"),
-    ]))
+    block = [_grid([[notes_col or "", tt]], [inner - 78 * mm, 78 * mm]), Spacer(1, 2 * mm), P(rupees_in_words(q.total), "words")]
+    if invoice and q.status == "ISSUED":
+        paid_rows = [[P("Amount paid", "right"), P(money(q.amount_paid), "right")], [P("Balance due", "rightb"), P(money(q.balance), "rightb")]]
+        pt = Table(paid_rows, colWidths=[42 * mm, 34 * mm])
+        pt.setStyle(TableStyle([("LINEABOVE", (0, -1), (-1, -1), 0.6, LINE), ("TOPPADDING", (0, 0), (-1, -1), 3), ("BOTTOMPADDING", (0, 0), (-1, -1), 3)]))
+        block += [Spacer(1, 2 * mm), _grid([["", pt]], [inner - 78 * mm, 78 * mm])]
+    story.append(KeepTogether(block))
+
+    if invoice:
+        _invoice_tail(story, q, c, inner)
+        doc.build(story, canvasmaker=lambda *a, **k: _NumberedCanvas(*a, quotation=q, company=c, label=label, draft_text="DRAFT — NOT ISSUED", **k))
+        return buf.getvalue()
 
     # --- payment schedule -----------------------------------------------------------
     schedule = [s for s in (q.payment_schedule or []) if s.get("label")]
@@ -329,4 +345,85 @@ def render(quotation) -> bytes:
     story.append(P(f"Generated on {timezone.localtime():%d %b %Y, %I:%M %p}. This is a quotation, not a tax invoice.", "small"))
 
     doc.build(story, canvasmaker=lambda *a, **k: _NumberedCanvas(*a, quotation=q, company=c, **k))
+    return buf.getvalue()
+
+
+def _invoice_tail(story, q, c, inner):
+    """Bank details, terms and signature for an invoice."""
+    from .models import QuotationProfile
+
+    p = QuotationProfile.load()
+    bank = [(k, v) for k, v in (
+        ("Account name", p.bank_account_name or c["name"] if p.bank_account_number else ""),
+        ("Bank", p.bank_name), ("Account no.", p.bank_account_number), ("IFSC", p.bank_ifsc), ("Branch", p.bank_branch), ("UPI", p.upi_id),
+    ) if v]
+    left = []
+    if bank:
+        left += [P("PAY TO", "sec")] + [Paragraph(f"<font color='#7A6E64'>{esc(k)}:</font> <b>{esc(v)}</b>", S["body"]) for k, v in bank]
+    terms = [x.strip() for x in (q.terms or "").splitlines() if x.strip()]
+    right = []
+    if terms:
+        right += [P("TERMS", "sec")] + [Paragraph(f"{k}.&nbsp;&nbsp;{esc(line)}", _style(f"it{k}", fontSize=8, leading=11, textColor=colors.HexColor("#4D4239"))) for k, line in enumerate(terms, 1)]
+    if left or right:
+        story.append(_grid([[left or "", right or ""]], [inner * 0.45, inner * 0.55]))
+    story.append(Spacer(1, 10 * mm))
+    story.append(KeepTogether([
+        _grid(
+            [["", Paragraph(f"For <b>{esc(c['name'])}</b><br/><font color='#7A6E64' size=7.8>Authorised signatory{(' · ' + esc(c['signatory'])) if c['signatory'] else ''}</font>", S["small"])]],
+            [inner * 0.55, inner * 0.45],
+            [("LINEABOVE", (1, 0), (1, 0), 0.6, MUTE), ("TOPPADDING", (0, 0), (-1, -1), 4)],
+        ),
+        Spacer(1, 4 * mm),
+        P(f"Generated on {timezone.localtime():%d %b %Y, %I:%M %p}. This is a computer-generated invoice.", "small"),
+    ]))
+
+
+def render_receipt(r) -> bytes:
+    """A one-page payment receipt on the letterpad."""
+    c = company_block()
+    buf = io.BytesIO()
+    doc = SimpleDocTemplate(
+        buf, pagesize=A4, leftMargin=MARGIN - 6, rightMargin=MARGIN - 6, topMargin=letterpad.BODY_TOP + 16, bottomMargin=letterpad.BODY_BOTTOM,
+        title=f"Receipt {r.number}", author=c["name"],
+    )
+    inner = W - 2 * MARGIN
+    story = [
+        _grid(
+            [[
+                [Paragraph("PAYMENT RECEIPT", _style("rt", fontName=SERIF_B, fontSize=20, leading=23, textColor=TEAK_D)), Paragraph(f"<b>{esc(r.number)}</b>", S["body"])],
+                [Paragraph(f"Date: <b>{r.date:%d %b %Y}</b>", _style("rd", alignment=TA_RIGHT)), Paragraph(f"GSTIN {esc(c['gstin'])}" if c["gstin"] else "", _style("ri", fontSize=7.8, textColor=MUTE, alignment=TA_RIGHT))],
+            ]],
+            [inner * 0.5, inner * 0.5],
+            [("VALIGN", (0, 0), (-1, -1), "BOTTOM"), ("LINEBELOW", (0, 0), (-1, -1), 0.6, LINE), ("BOTTOMPADDING", (0, 0), (-1, -1), 8)],
+        ),
+        Spacer(1, 10 * mm),
+        Paragraph(f"Received with thanks from <b>{esc(r.customer_name)}</b> the sum of", _style("rb", fontSize=11, leading=16)),
+        Spacer(1, 3 * mm),
+        Paragraph(f"<b>{money(r.amount)}</b>", _style("ra", fontName=SERIF_B, fontSize=26, leading=30, textColor=TEAK_D)),
+        P(rupees_in_words(r.amount), "small"),
+        Spacer(1, 8 * mm),
+    ]
+    rows = [("Payment mode", r.get_mode_display())]
+    if r.reference:
+        rows.append(("Reference", r.reference))
+    rows.append(("Towards", f"Invoice {r.invoice.number} — {r.invoice.title}" if r.invoice else "Advance payment"))
+    if r.invoice:
+        rows.append(("Invoice total", money(r.invoice.total)))
+        rows.append(("Balance after this payment", money(r.invoice.balance)))
+    if r.notes:
+        rows.append(("Note", r.notes))
+    t = Table([[P(k, "small"), P(v, "bold")] for k, v in rows], colWidths=[50 * mm, inner - 50 * mm])
+    t.setStyle(TableStyle([("LINEBELOW", (0, 0), (-1, -1), 0.4, LINE), ("TOPPADDING", (0, 0), (-1, -1), 6), ("BOTTOMPADDING", (0, 0), (-1, -1), 6), ("LEFTPADDING", (0, 0), (-1, -1), 0)]))
+    story += [t, Spacer(1, 18 * mm)]
+    story.append(_grid(
+        [["", Paragraph(f"For <b>{esc(c['name'])}</b><br/><font color='#7A6E64' size=7.8>Authorised signatory{(' · ' + esc(c['signatory'])) if c['signatory'] else ''}</font>", S["small"])]],
+        [inner * 0.55, inner * 0.45],
+        [("LINEABOVE", (1, 0), (1, 0), 0.6, MUTE), ("TOPPADDING", (0, 0), (-1, -1), 4)],
+    ))
+
+    class _R:  # the canvas only needs status and number
+        status = "PAID"
+        number = r.number
+
+    doc.build(story, canvasmaker=lambda *a, **k: _NumberedCanvas(*a, quotation=_R, company=c, label="Receipt", **k))
     return buf.getvalue()

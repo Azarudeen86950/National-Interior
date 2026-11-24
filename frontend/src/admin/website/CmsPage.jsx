@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react'
 import { Media } from '@/public/components/ui'
 import { api, apiErrorMessage, toFormData } from '@/shared/api/client'
 import { cx } from '@/shared/format'
+import { imageFileError, rulesFromFields, useValidation } from '@/shared/validate'
 
 import { Badge, Btn, Drawer, Empty, Loading, PageHead, Toggle, useToast } from '../components/ui'
 import { FormGrid, saveRecord } from './FormFields'
@@ -16,7 +17,11 @@ function Gallery({ cfg, item }) {
   const images = item.images || []
   const refresh = () => qc.invalidateQueries({ queryKey: ['admin', 'cms', cfg.endpoint] })
 
-  const upload = async (files) => {
+  const upload = async (picked) => {
+    const bad = [...picked].map(imageFileError).filter(Boolean)
+    bad.forEach((msg) => toast(msg, 'bad'))
+    const files = [...picked].filter((file) => !imageFileError(file))
+    if (!files.length) return
     setBusy(true)
     try {
       for (const [i, file] of [...files].entries()) {
@@ -56,7 +61,17 @@ function Gallery({ cfg, item }) {
         <label className="imgin" style={{ aspectRatio: '4/3', justifyContent: 'center', cursor: 'pointer', flexDirection: 'column', gap: 4 }}>
           {busy ? <span className="ad-spin" /> : <Upload size={18} />}
           <small className="muted">{busy ? 'Uploading…' : 'Add photos'}</small>
-          <input type="file" accept="image/*" multiple hidden disabled={busy} onChange={(e) => e.target.files.length && upload(e.target.files)} />
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            multiple
+            hidden
+            disabled={busy}
+            onChange={(e) => {
+              if (e.target.files.length) upload(e.target.files)
+              e.target.value = ''
+            }}
+          />
         </label>
       </div>
     </div>
@@ -68,9 +83,16 @@ function Editor({ cfg, item, fields, list, onClose }) {
   const toast = useToast()
   const [values, setValues] = useState(() => ({ ...cfg.defaults, ...(item || {}) }))
   const [saved, setSaved] = useState(item)
-  const set = (k, v) => setValues((x) => ({ ...x, [k]: v }))
+  // Some content types hide fields for certain items (e.g. a synced reel's link comes from Instagram).
+  const shown = useMemo(() => (cfg.editFields ? cfg.editFields(fields, item) : fields), [cfg, fields, item])
+  const rules = useMemo(() => rulesFromFields(shown), [shown])
+  const v = useValidation(rules)
+  const set = (k, val) => {
+    setValues((x) => ({ ...x, [k]: val }))
+    v.clear(k)
+  }
   const save = useMutation({
-    mutationFn: () => saveRecord({ endpoint: cfg.endpoint, id: saved?.id, fields, values, initial: saved || {} }),
+    mutationFn: () => saveRecord({ endpoint: cfg.endpoint, id: saved?.id, fields: shown, values, initial: saved || {} }),
     onSuccess: (data) => {
       qc.invalidateQueries({ queryKey: ['admin', 'cms', cfg.endpoint] })
       qc.invalidateQueries({ queryKey: ['site'] })
@@ -81,7 +103,7 @@ function Editor({ cfg, item, fields, list, onClose }) {
         setValues((x) => ({ ...x, ...data }))
       } else onClose()
     },
-    onError: (e) => toast(apiErrorMessage(e), 'bad'),
+    onError: (e) => (v.fromServer(e) ? toast('Please fix the highlighted fields.', 'bad') : toast(apiErrorMessage(e), 'bad')),
   })
   // Gallery images live on the list query; read the fresh copy from it.
   const live = saved ? list.find((x) => x.id === saved.id) || saved : null
@@ -102,12 +124,14 @@ function Editor({ cfg, item, fields, list, onClose }) {
       <form
         id="cms-form"
         className="ad-form"
+        noValidate
         onSubmit={(e) => {
           e.preventDefault()
-          save.mutate()
+          if (v.check(values)) save.mutate()
         }}
       >
-        <FormGrid fields={fields} values={values} set={set} />
+        {cfg.editNote?.(item) && <p className="muted small">{cfg.editNote(item)}</p>}
+        <FormGrid fields={shown} values={values} set={set} errors={v.errors} />
         {cfg.gallery &&
           (live ? (
             <Gallery cfg={cfg} item={live} />
@@ -189,6 +213,7 @@ export function CmsPage({ cfg }) {
           Add {cfg.singular}
         </Btn>
       </PageHead>
+      {cfg.Panel && <cfg.Panel />}
       {cfg.filter && (
         <div className="chips-f" style={{ marginBottom: 14 }}>
           <button className={!filter ? 'on' : ''} onClick={() => setFilter('')}>

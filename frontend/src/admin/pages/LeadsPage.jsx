@@ -5,7 +5,9 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import { api, apiErrorMessage } from '@/shared/api/client'
 import { cx, formatDateTime, formatPhone, rupees, timeAgo } from '@/shared/format'
+import { email, maxLen, mobile, name, required, useValidation } from '@/shared/validate'
 
+import { Pager } from '../components/kit'
 import { BUDGET_CHOICES, QuickChips, TIMELINE_CHOICES } from '../components/leadKit'
 import { Badge, Btn, Drawer, Empty, Field, Loading, PageHead, SearchBox, useToast } from '../components/ui'
 import { BUSINESS_LINES, LEAD_SOURCES, LEAD_STATUSES, PROPERTY_TYPES } from '../labels'
@@ -33,6 +35,16 @@ function ChoiceRow({ options, value, onChange, allowBlank = true }) {
   )
 }
 
+const LEAD_RULES = {
+  name: [required('Enter the customer’s name.'), name, maxLen(120)],
+  phone: [required('Enter a mobile number.'), mobile],
+  email: [email, maxLen(254)],
+  location: [maxLen(160)],
+  budget: [maxLen(60)],
+  timeline: [maxLen(60)],
+  message: [maxLen(3000)],
+}
+
 export function LeadForm({ initial, onSaved, onClose }) {
   const qc = useQueryClient()
   const toast = useToast()
@@ -40,8 +52,12 @@ export function LeadForm({ initial, onSaved, onClose }) {
     initial || { name: '', phone: '', email: '', location: '', service: null, service_label: '', business_line: '', property_type: '', budget: '', timeline: '', message: '', source: 'PHONE', quoted_amount: null },
   )
   const { data: services = [] } = useQuery({ queryKey: ['admin', 'services-mini'], queryFn: () => api.get('/website/services/').then((r) => r.data) })
-  const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }))
-  const put = (k) => (v) => setF((x) => ({ ...x, [k]: v }))
+  const v = useValidation(LEAD_RULES)
+  const put = (k) => (val) => {
+    setF((x) => ({ ...x, [k]: val }))
+    v.clear(k)
+  }
+  const set = (k) => (e) => put(k)(e.target.value)
   const save = useMutation({
     mutationFn: (body) => (initial ? api.patch(`/crm/leads/${initial.id}/`, body) : api.post('/crm/leads/', body)).then((r) => r.data),
     onSuccess: (lead) => {
@@ -49,7 +65,7 @@ export function LeadForm({ initial, onSaved, onClose }) {
       toast(initial ? 'Enquiry updated' : 'Enquiry added')
       onSaved?.(lead)
     },
-    onError: (e) => toast(apiErrorMessage(e), 'bad'),
+    onError: (e) => v.fromServer(e) || toast(apiErrorMessage(e), 'bad'),
   })
   const pickService = (id) => {
     const svc = services.find((s) => s.id === Number(id))
@@ -57,7 +73,8 @@ export function LeadForm({ initial, onSaved, onClose }) {
   }
   const submit = (e) => {
     e.preventDefault()
-    save.mutate({ ...f, quoted_amount: f.quoted_amount === '' ? null : f.quoted_amount })
+    if (!v.check(f)) return
+    save.mutate({ ...f, name: f.name.trim(), quoted_amount: f.quoted_amount === '' ? null : f.quoted_amount })
   }
   return (
     <Drawer
@@ -72,13 +89,13 @@ export function LeadForm({ initial, onSaved, onClose }) {
         </>
       }
     >
-      <form id="lead-form" className="ad-form" onSubmit={submit}>
+      <form id="lead-form" className="ad-form" onSubmit={submit} noValidate>
         <div className="row">
-          <Field label="Name *">
-            <input required value={f.name} onChange={set('name')} autoFocus={!initial} />
+          <Field label="Name *" error={v.errors.name}>
+            <input required maxLength={120} value={f.name} onChange={set('name')} autoFocus={!initial} />
           </Field>
-          <Field label="Mobile number *">
-            <input required value={f.phone} onChange={set('phone')} inputMode="tel" placeholder="10-digit number" />
+          <Field label="Mobile number *" error={v.errors.phone}>
+            <input required maxLength={16} value={f.phone} onChange={set('phone')} inputMode="tel" placeholder="10-digit number" />
           </Field>
         </div>
         <Field label="How did they reach us?">
@@ -106,24 +123,24 @@ export function LeadForm({ initial, onSaved, onClose }) {
         <Field label="Property type">
           <ChoiceRow options={PROPERTY_TYPES} value={f.property_type} onChange={put('property_type')} />
         </Field>
-        <Field label="Budget">
-          <input value={f.budget} onChange={set('budget')} placeholder="Tap below or type" />
+        <Field label="Budget" error={v.errors.budget}>
+          <input maxLength={60} value={f.budget} onChange={set('budget')} placeholder="Tap below or type" />
         </Field>
         <QuickChips options={BUDGET_CHOICES} value={f.budget} onPick={put('budget')} />
-        <Field label="Timeline">
-          <input value={f.timeline} onChange={set('timeline')} placeholder="Tap below or type" />
+        <Field label="Timeline" error={v.errors.timeline}>
+          <input maxLength={60} value={f.timeline} onChange={set('timeline')} placeholder="Tap below or type" />
         </Field>
         <QuickChips options={TIMELINE_CHOICES} value={f.timeline} onPick={put('timeline')} />
         <div className="row">
-          <Field label="Location">
-            <input value={f.location} onChange={set('location')} placeholder="e.g. Podanur, Coimbatore" />
+          <Field label="Location" error={v.errors.location}>
+            <input maxLength={160} value={f.location} onChange={set('location')} placeholder="e.g. Podanur, Coimbatore" />
           </Field>
-          <Field label="Email">
-            <input type="email" value={f.email} onChange={set('email')} />
+          <Field label="Email" error={v.errors.email}>
+            <input type="email" maxLength={254} value={f.email} onChange={set('email')} />
           </Field>
         </div>
-        <Field label="Requirements / notes">
-          <textarea value={f.message} onChange={set('message')} />
+        <Field label="Requirements / notes" error={v.errors.message}>
+          <textarea maxLength={3000} value={f.message} onChange={set('message')} />
         </Field>
       </form>
     </Drawer>
@@ -174,7 +191,7 @@ export default function LeadsPage() {
 
   return (
     <>
-      <PageHead title="Enquiries" sub="Every website form, assistant and manually added enquiry.">
+      <PageHead title="Leads" sub="Every enquiry — from the website form, the assistant, or added by you.">
         <div className="seg">
           <button className={cx(view === 'list' && 'on')} onClick={() => update({ view: '' })}>
             <List size={15} /> List
@@ -184,7 +201,7 @@ export default function LeadsPage() {
           </button>
         </div>
         <Btn kind="pri" icon={Plus} onClick={() => setAdding(true)}>
-          Add enquiry
+          Add lead
         </Btn>
       </PageHead>
       <div className="ad-toolbar">
@@ -228,11 +245,11 @@ export default function LeadsPage() {
           {isLoading ? (
             <Loading />
           ) : !data?.results.length ? (
-            <Empty>{filtersOn ? 'No enquiries match these filters.' : 'No enquiries yet.'}</Empty>
+            <Empty>{filtersOn ? 'No leads match these filters.' : 'No leads yet.'}</Empty>
           ) : (
             <>
               <div className="ad-table-wrap">
-                <table className="ad-table">
+                <table className="ad-table rtable">
                   <thead>
                     <tr>
                       <th>Customer</th>
@@ -246,7 +263,7 @@ export default function LeadsPage() {
                   </thead>
                   <tbody>
                     {data.results.map((l) => (
-                      <tr key={l.id} className="click" onClick={() => nav(`/admin/enquiries/${l.id}`)}>
+                      <tr key={l.id} className="click" onClick={() => nav(`/admin/leads/${l.id}`)}>
                         <td>
                           <b>{l.name}</b>
                           <div className="muted small">
@@ -254,7 +271,7 @@ export default function LeadsPage() {
                             {l.location && ` · ${l.location}`}
                           </div>
                         </td>
-                        <td>
+                        <td data-l="Looking for">
                           {l.service_label || <span className="muted">—</span>}
                           {l.business_line && (
                             <div style={{ marginTop: 4 }}>
@@ -264,15 +281,15 @@ export default function LeadsPage() {
                             </div>
                           )}
                         </td>
-                        <td>
+                        <td data-l="Status">
                           <Badge tone={l.status}>{l.status_label}</Badge>
                         </td>
-                        <td className="small">
+                        <td data-l={status === 'QUOTATION_SENT' || status === 'NEGOTIATION' || status === 'WON' ? 'Quoted' : 'Source'} className="small">
                           {status === 'QUOTATION_SENT' || status === 'NEGOTIATION' || status === 'WON' ? <b>{rupees(l.quoted_amount) || '—'}</b> : l.source_label}
                         </td>
-                        <td className="small">{l.assigned_to_name || <span className="muted">—</span>}</td>
-                        <td className="small">{l.next_follow_up ? formatDateTime(l.next_follow_up) : <span className="muted">—</span>}</td>
-                        <td className="small muted" title={formatDateTime(l.created_at)}>
+                        <td data-l="Assigned" className="small">{l.assigned_to_name || <span className="muted">—</span>}</td>
+                        <td data-l="Next follow-up" className="small">{l.next_follow_up ? formatDateTime(l.next_follow_up) : <span className="muted">—</span>}</td>
+                        <td data-l="Received" className="small muted" title={formatDateTime(l.created_at)}>
                           {timeAgo(l.created_at)}
                         </td>
                       </tr>
@@ -280,25 +297,12 @@ export default function LeadsPage() {
                   </tbody>
                 </table>
               </div>
-              <div className="ad-pager">
-                <span>
-                  {data.count} enquir{data.count === 1 ? 'y' : 'ies'}
-                </span>
-                <div className="abtns">
-                  <Btn size="sm" disabled={!data.previous} onClick={() => update({ page: page - 1 })}>
-                    ← Prev
-                  </Btn>
-                  <span>Page {page}</span>
-                  <Btn size="sm" disabled={!data.next} onClick={() => update({ page: page + 1 })}>
-                    Next →
-                  </Btn>
-                </div>
-              </div>
+              <Pager count={data.count} page={page} onPage={(p) => update({ page: p })} noun={['lead', 'leads']} />
             </>
           )}
         </>
       )}
-      {adding && <LeadForm onClose={() => setAdding(false)} onSaved={(lead) => nav(`/admin/enquiries/${lead.id}`)} />}
+      {adding && <LeadForm onClose={() => setAdding(false)} onSaved={(lead) => nav(`/admin/leads/${lead.id}`)} />}
     </>
   )
 }

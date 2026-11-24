@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 
 import { api, apiErrorMessage } from '@/shared/api/client'
+import { maxLen, number, required, useValidation } from '@/shared/validate'
 
 import { Btn, Field, Modal, useToast } from './ui'
 
@@ -108,9 +109,19 @@ export function StatusModal({ lead, target, onClose, onDone }) {
   })
   const isQuote = target.status === 'QUOTATION_SENT'
   const isLost = target.status === 'LOST'
-  const invalid = (isLost && !f.lost_reason.trim()) || (isQuote && (f.quoted_amount === '' || Number(f.quoted_amount) <= 0))
+  const v = useValidation({
+    lost_reason: isLost ? [required('Say why the enquiry was lost.'), maxLen(200)] : [],
+    quoted_amount: isQuote ? [required('Enter the quoted amount.'), number({ min: 1, max: 999999999999, integer: true, label: 'an amount in rupees' })] : [],
+    quotation_details: [maxLen(2000)],
+    note: [maxLen(2000)],
+  })
+  const put = (k, val) => {
+    setF((x) => ({ ...x, [k]: val }))
+    v.clear(k)
+  }
 
   const submit = () => {
+    if (!v.check(f)) return
     const body = { status: target.status, note: f.note }
     if (isLost) body.lost_reason = f.lost_reason
     if (isQuote) {
@@ -124,6 +135,7 @@ export function StatusModal({ lead, target, onClose, onDone }) {
           onDone?.(updated)
           onClose()
         },
+        onError: (e) => v.fromServer(e),
       },
     )
   }
@@ -135,7 +147,7 @@ export function StatusModal({ lead, target, onClose, onDone }) {
       footer={
         <>
           <Btn onClick={onClose}>Cancel</Btn>
-          <Btn kind="pri" disabled={invalid || move.isPending} onClick={submit}>
+          <Btn kind="pri" disabled={move.isPending} onClick={submit}>
             {move.isPending ? 'Saving…' : `Move to ${target.label}`}
           </Btn>
         </>
@@ -143,26 +155,26 @@ export function StatusModal({ lead, target, onClose, onDone }) {
     >
       {isQuote && (
         <>
-          <Field label="Quoted amount (₹) *">
-            <input type="number" min="0" autoFocus value={f.quoted_amount} onChange={(e) => setF({ ...f, quoted_amount: e.target.value })} placeholder="e.g. 245000" />
+          <Field label="Quoted amount (₹) *" error={v.errors.quoted_amount}>
+            <input type="number" min="1" step="1" autoFocus value={f.quoted_amount} onChange={(e) => put('quoted_amount', e.target.value)} placeholder="e.g. 245000" />
           </Field>
-          <QuickChips options={QUICK_AMOUNTS} value={f.quoted_amount} format={inr} onPick={(v) => setF({ ...f, quoted_amount: v })} />
-          <Field label="What the quotation covers">
-            <textarea rows={3} value={f.quotation_details} onChange={(e) => setF({ ...f, quotation_details: e.target.value })} placeholder="Items, finishes, validity, payment terms" />
+          <QuickChips options={QUICK_AMOUNTS} value={f.quoted_amount} format={inr} onPick={(val) => put('quoted_amount', val)} />
+          <Field label="What the quotation covers" error={v.errors.quotation_details}>
+            <textarea rows={3} maxLength={2000} value={f.quotation_details} onChange={(e) => put('quotation_details', e.target.value)} placeholder="Items, finishes, validity, payment terms" />
           </Field>
-          <QuickChips options={QUOTE_TEMPLATES} value={f.quotation_details} append onPick={(v) => setF({ ...f, quotation_details: v })} />
+          <QuickChips options={QUOTE_TEMPLATES} value={f.quotation_details} append onPick={(val) => put('quotation_details', val)} />
         </>
       )}
       {isLost && (
         <>
-          <Field label="Why was it lost? *">
-            <input autoFocus value={f.lost_reason} onChange={(e) => setF({ ...f, lost_reason: e.target.value })} placeholder="Tap a reason below or type one" />
+          <Field label="Why was it lost? *" error={v.errors.lost_reason}>
+            <input autoFocus maxLength={200} value={f.lost_reason} onChange={(e) => put('lost_reason', e.target.value)} placeholder="Tap a reason below or type one" />
           </Field>
-          <QuickChips options={LOST_REASONS} value={f.lost_reason} onPick={(v) => setF({ ...f, lost_reason: v })} />
+          <QuickChips options={LOST_REASONS} value={f.lost_reason} onPick={(val) => put('lost_reason', val)} />
         </>
       )}
-      <Field label="Note (optional)">
-        <textarea rows={2} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} />
+      <Field label="Note (optional)" error={v.errors.note}>
+        <textarea rows={2} maxLength={2000} value={f.note} onChange={(e) => put('note', e.target.value)} />
       </Field>
     </Modal>
   )

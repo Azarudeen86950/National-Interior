@@ -44,7 +44,7 @@ export default function ServiceDetailPage() {
   const { data: s, isLoading, isError } = useService(slug)
   const { data: projects = [] } = useProjects()
   const { data: faqs = [] } = useFaqs(s ? { topic: s.business_line } : undefined)
-  const { waUrl } = useContact()
+  const { waUrl, name } = useContact()
   const [lb, setLb] = useState(null)
   useTitle(s?.title)
 
@@ -60,7 +60,7 @@ export default function ServiceDetailPage() {
   const related = projects.filter((p) => p.service_slug === s.slug || p.category === s.category).slice(0, 5)
   const gallery = [{ image: s.cover_image, art: s.art, caption: s.title }, ...s.images.map((im) => ({ image: im.image, caption: im.caption || s.title }))]
   const line = s.business_line === 'POLYWOOD' ? 'Polywood' : 'UPVC'
-  const wa = waUrl(`Hi National Interior, I'm interested in ${s.title}.`)
+  const wa = waUrl(`Hi ${name}, I'm interested in ${s.title}.`)
   const [title, ...rest] = s.title.split(' ')
 
   return (
@@ -146,7 +146,7 @@ export default function ServiceDetailPage() {
           <section className="flush">
             <div className="wrap">
               <span className="eyebrow">Tap the hotspots</span>
-              <h2 style={{ margin: '16px 0 40px' }}>Inside a National Interior wardrobe.</h2>
+              <h2 style={{ margin: '16px 0 40px' }}>Inside a {name} wardrobe.</h2>
               <WardrobeHotspots image={s.images[0]?.image} />
             </div>
           </section>
@@ -241,7 +241,7 @@ export default function ServiceDetailPage() {
               </div>
             )}
           </div>
-          <div className="box" style={{ padding: 34 }}>
+          <div className="box pad-l">
             <EnquiryForm defaultService={s.slug} />
           </div>
         </div>

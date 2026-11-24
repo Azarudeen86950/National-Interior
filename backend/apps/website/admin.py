@@ -34,5 +34,5 @@ class ProjectAdmin(admin.ModelAdmin):
     inlines = [ProjectImageInline]
 
 
-for m in (models.HeroSlide, models.Testimonial, models.Faq, models.ProcessStep, models.MaterialProfile, models.BlogPost, models.InstagramReel):
+for m in (models.HeroSlide, models.Testimonial, models.Faq, models.ProcessStep, models.MaterialProfile, models.InstagramReel, models.InstagramConnection):
     admin.site.register(m)

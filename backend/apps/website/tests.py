@@ -56,6 +56,44 @@ def test_enquiry_creates_lead_with_timeline(seeded, client):
 
 
 @pytest.mark.django_db
+def test_repeat_enquiry_updates_existing_customer_instead_of_duplicating(seeded, client):
+    url = "/api/v1/website/enquiry/"
+    first = client.post(url, {"name": "Priya", "phone": "98765 43210", "location": "Podanur", "budget": "2L"}, format="json")
+    # Same number written differently; new email and timeline, blank location must not wipe the old one.
+    again = client.post(
+        url,
+        {"name": "Priya", "phone": "+91 9876543210", "email": "priya@example.com", "location": "", "timeline": "Next month",
+         "message": "Also need a wardrobe"},
+        format="json",
+    )
+    assert again.status_code == 201, again.data
+    assert again.data["reference"] == first.data["reference"]
+    lead = Lead.objects.get()
+    assert (lead.email, lead.location, lead.budget, lead.timeline) == ("priya@example.com", "Podanur", "2L", "Next month")
+    assert lead.message == "Also need a wardrobe"
+    note = lead.activities.filter(kind=LeadActivity.Kind.CREATED).first().text
+    assert note.startswith("Enquired again") and "email" in note and "timeline" in note and "location" not in note
+
+
+@pytest.mark.django_db
+def test_repeat_enquiry_reopens_closed_lead(seeded, client):
+    url = "/api/v1/website/enquiry/"
+    client.post(url, {"name": "Arun", "phone": "9876500000"}, format="json")
+    Lead.objects.update(status=Lead.Status.LOST, lost_reason="Budget")
+    client.post(url, {"name": "Arun", "phone": "9876500000"}, format="json")
+    lead = Lead.objects.get()
+    assert lead.status == Lead.Status.NEW and lead.lost_reason == ""
+    assert lead.activities.filter(kind=LeadActivity.Kind.STATUS, text__startswith="Lost → New").exists()
+
+
+@pytest.mark.django_db
+def test_different_numbers_create_separate_leads(seeded, client):
+    client.post("/api/v1/website/enquiry/", {"name": "Anitha", "phone": "9876500001"}, format="json")
+    client.post("/api/v1/website/enquiry/", {"name": "Bala", "phone": "9876500002"}, format="json")
+    assert Lead.objects.count() == 2
+
+
+@pytest.mark.django_db
 def test_enquiry_rejects_bad_phone_and_ignores_honeypot(seeded, client):
     assert client.post("/api/v1/website/enquiry/", {"name": "X", "phone": "123"}, format="json").status_code == 400
     res = client.post("/api/v1/website/enquiry/", {"name": "Bot", "phone": "9876543210", "website": "spam"}, format="json")
@@ -114,7 +152,7 @@ def test_cms_service_update_accepts_multipart_lists(seeded, client):
 @pytest.mark.django_db
 def test_quotation_status_requires_amount_and_records_it(seeded, client):
     login(client, "owner@test.in", "Owner-pass-123")
-    lead_id = client.post("/api/v1/crm/leads/", {"name": "Q", "phone": "9876500001", "source": "PHONE"}, format="json").data["id"]
+    lead_id = client.post("/api/v1/crm/leads/", {"name": "Queenie", "phone": "9876500001", "source": "PHONE"}, format="json").data["id"]
     res = client.post(f"/api/v1/crm/leads/{lead_id}/status/", {"status": "QUOTATION_SENT"}, format="json")
     assert res.status_code == 400 and "quoted_amount" in res.data
     res = client.post(
@@ -141,3 +179,28 @@ def test_status_counts_match_each_filter(seeded, client):
         listed = client.get(f"/api/v1/crm/leads/?status={status}").data["count"]
         assert listed == counts[status]
     assert client.get("/api/v1/crm/leads/?open=true").data["count"] == counts["open"]
+
+
+@pytest.mark.django_db
+def test_enquiry_name_validation(seeded, client):
+    url = "/api/v1/website/enquiry/"
+    for bad in ["A", "12345", "<script>alert(1)</script>"]:
+        res = client.post(url, {"name": bad, "phone": "9876543210"}, format="json")
+        assert res.status_code == 400 and "name" in res.data, bad
+    for good in ["ப்ரியா", "D'Souza", "  Arun   Kumar "]:
+        assert client.post(url, {"name": good, "phone": "9876543210"}, format="json").status_code == 201, good
+    assert Lead.objects.get().name == "Arun Kumar"  # trimmed and collapsed
+
+
+@pytest.mark.django_db
+def test_admin_form_validation(seeded, client):
+    login(client, "owner@test.in", "Owner-pass-123")
+    res = client.post("/api/v1/users/", {"email": "s@test.in", "full_name": "Sam", "phone": "12345", "role": "STAFF", "password": "Strong-pass-9"}, format="json")
+    assert res.status_code == 400 and "phone" in res.data
+    res = client.patch("/api/v1/cms/settings/", {"gstin": "nope", "whatsapp": "98765", "year_established": 1900, "phone": "abc"}, format="json")
+    assert res.status_code == 400 and {"gstin", "whatsapp", "year_established", "phone"} <= set(res.data)
+    res = client.post("/api/v1/auth/change-password/", {"current_password": "Owner-pass-123", "new_password": "Owner-pass-123"}, format="json")
+    assert res.status_code == 400 and "new_password" in res.data
+    lead_id = client.post("/api/v1/crm/leads/", {"name": "Karthik", "phone": "9876500000", "source": "PHONE"}, format="json").data["id"]
+    res = client.post(f"/api/v1/crm/leads/{lead_id}/follow-ups/", {"due_at": "2020-01-01T10:00:00+05:30", "kind": "CALL"}, format="json")
+    assert res.status_code == 400 and "due_at" in res.data

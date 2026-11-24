@@ -1,6 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CheckCircle2, Copy, Download, Eye, FileText, Pencil, Plus, Send, Settings, Trash2, XCircle } from 'lucide-react'
-import { useState } from 'react'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { CheckCircle2, Copy, Download, Eye, FilePlus2, FileText, Pencil, Plus, Send, Settings, Trash2, XCircle } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 
 import { api, apiErrorMessage } from '@/shared/api/client'
@@ -10,7 +9,7 @@ import { formatDate } from '@/shared/format'
 import { Badge, Btn, Empty, Loading, useToast } from '../components/ui'
 import { downloadPdf, openPdf, QUOTE_STATUS_TONE } from './api'
 import { inr } from './calc'
-import QuotationSettings from './QuotationSettings'
+import { useLeadQuotations } from '../queries'
 
 export function useQuoteActions() {
   const qc = useQueryClient()
@@ -74,14 +73,14 @@ export function QuoteCard({ q, showLead = false }) {
         <Btn size="sm" icon={Download} onClick={() => a.pdf(q, true)}>
           Download
         </Btn>
-        <Btn size="sm" icon={Pencil} onClick={() => nav(`/admin/quotations/${q.id}`)}>
+        <Btn size="sm" icon={Pencil} onClick={() => nav(`/admin/accounts/quotations/${q.id}`)}>
           Edit
         </Btn>
         <Btn
           size="sm"
           icon={Copy}
           disabled={a.duplicate.isPending}
-          onClick={() => a.duplicate.mutate(q, { onSuccess: (copy) => nav(`/admin/quotations/${copy.id}`) })}
+          onClick={() => a.duplicate.mutate(q, { onSuccess: (copy) => nav(`/admin/accounts/quotations/${copy.id}`) })}
           title="Copy into a new draft with a new number"
         >
           Make a revision
@@ -94,13 +93,18 @@ export function QuoteCard({ q, showLead = false }) {
         )}
         {['DRAFT', 'SENT'].includes(q.status) && (
           <>
-            <Btn size="sm" icon={CheckCircle2} onClick={() => window.confirm('Mark this quotation as accepted? The enquiry will move to Won.') && a.mark.mutate({ q, status: 'ACCEPTED' })}>
+            <Btn size="sm" icon={CheckCircle2} onClick={() => window.confirm('Mark this quotation as accepted? The lead will move to Won.') && a.mark.mutate({ q, status: 'ACCEPTED' })}>
               Accepted
             </Btn>
             <Btn size="sm" icon={XCircle} onClick={() => a.mark.mutate({ q, status: 'REJECTED' })}>
               Rejected
             </Btn>
           </>
+        )}
+        {hasRole('OWNER', 'MANAGER') && ['SENT', 'ACCEPTED'].includes(q.status) && (
+          <Btn size="sm" kind={q.status === 'ACCEPTED' ? 'teak' : 'sec'} icon={FilePlus2} onClick={() => nav(`/admin/accounts/invoices/new?quotation=${q.id}`)} title="Start an invoice with this quotation's items">
+            Create invoice
+          </Btn>
         )}
         {hasRole('OWNER', 'MANAGER') && (
           <Btn size="sm" kind="ghost" icon={Trash2} title="Delete" onClick={() => window.confirm(`Delete quotation ${q.number}?`) && a.remove.mutate(q)} />
@@ -110,15 +114,11 @@ export function QuoteCard({ q, showLead = false }) {
   )
 }
 
-/** The Quotations tab on an enquiry. */
+/** The Quotations tab on a lead. */
 export default function QuotationsTab({ lead }) {
   const nav = useNavigate()
   const { hasRole } = useAuth()
-  const [settings, setSettings] = useState(false)
-  const { data, isLoading } = useQuery({
-    queryKey: ['admin', 'quotations', { lead: lead.id }],
-    queryFn: () => api.get('/quotations/', { params: { lead: lead.id, page_size: 100 } }).then((r) => r.data),
-  })
+  const { data, isLoading } = useLeadQuotations(lead.id)
   const list = data?.results || []
 
   return (
@@ -127,16 +127,16 @@ export default function QuotationsTab({ lead }) {
         <div>
           <h2>Quotations for {lead.name}</h2>
           <p className="muted small">
-            Build a detailed, room-by-room quotation and download it as a PDF. Marking one as <b>sent</b> moves the enquiry to Quotation sent with its total; <b>accepted</b> moves it to Won.
+            Build a detailed, room-by-room quotation and download it as a PDF. Marking one as <b>sent</b> moves the lead to Quotation sent with its total; <b>accepted</b> moves it to Won.
           </p>
         </div>
         <div className="abtns">
           {hasRole('OWNER', 'MANAGER') && (
-            <Btn icon={Settings} onClick={() => setSettings(true)}>
-              Quotation settings
+            <Btn icon={Settings} onClick={() => nav('/admin/accounts/settings')}>
+              Settings
             </Btn>
           )}
-          <Btn kind="pri" icon={Plus} onClick={() => nav(`/admin/enquiries/${lead.id}/quotations/new`)}>
+          <Btn kind="pri" icon={Plus} onClick={() => nav(`/admin/leads/${lead.id}/quotations/new`)}>
             New quotation
           </Btn>
         </div>
@@ -151,13 +151,12 @@ export default function QuotationsTab({ lead }) {
         </div>
       ) : (
         <Empty>
-          No quotation yet for this enquiry.{' '}
-          <Link to={`/admin/enquiries/${lead.id}/quotations/new`} style={{ color: 'var(--teak)', fontWeight: 700 }}>
+          No quotation yet for this lead.{' '}
+          <Link to={`/admin/leads/${lead.id}/quotations/new`} style={{ color: 'var(--teak)', fontWeight: 700 }}>
             Create the first one →
           </Link>
         </Empty>
       )}
-      {settings && <QuotationSettings onClose={() => setSettings(false)} />}
     </div>
   )
 }

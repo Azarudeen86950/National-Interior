@@ -22,6 +22,11 @@ Site must be ready and accessible for installation on the agreed date.
 Material colours may vary slightly from shade cards and samples.
 Avoid direct high heat on UPVC and Polywood surfaces; heavy loads need proper support."""
 
+DEFAULT_INVOICE_TERMS = """Payment is due by the due date shown above.
+Please quote the invoice number when paying by bank transfer or UPI.
+Goods once installed are covered by the warranty stated in the quotation.
+Subject to Coimbatore jurisdiction."""
+
 DEFAULT_PAYMENT_SCHEDULE = [
     {"label": "Advance on order confirmation", "percent": 50},
     {"label": "Before installation (material ready)", "percent": 40},
@@ -47,6 +52,18 @@ class QuotationProfile(TimeStampedModel):
     default_terms = models.TextField(default=DEFAULT_TERMS)
     default_payment_schedule = models.JSONField(default=list, blank=True)
 
+    # Invoices & receipts (Accounts & billing → Settings)
+    invoice_prefix = models.CharField(max_length=8, default="NI-INV")
+    receipt_prefix = models.CharField(max_length=8, default="NI-RC")
+    invoice_due_days = models.PositiveSmallIntegerField(default=7)
+    invoice_terms = models.TextField(default=DEFAULT_INVOICE_TERMS)
+    bank_account_name = models.CharField(max_length=120, blank=True)
+    bank_name = models.CharField(max_length=120, blank=True)
+    bank_account_number = models.CharField(max_length=30, blank=True)
+    bank_ifsc = models.CharField("IFSC", max_length=11, blank=True)
+    bank_branch = models.CharField(max_length=120, blank=True)
+    upi_id = models.CharField("UPI ID", max_length=60, blank=True)
+
     def save(self, *args, **kwargs):
         self.pk = 1
         if not self.default_payment_schedule:
@@ -59,7 +76,7 @@ class QuotationProfile(TimeStampedModel):
         return obj
 
     def __str__(self):
-        return "Quotation settings"
+        return "Accounts settings"
 
 
 class QuotationSequence(models.Model):

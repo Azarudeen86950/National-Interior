@@ -1,8 +1,9 @@
 import { ArrowRight } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { Children, cloneElement, useEffect, useId, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 
 import { apiErrorMessage } from '@/shared/api/client'
+import { email, maxLen, mobile, name, required, useValidation } from '@/shared/validate'
 
 import { submitEnquiry, useServices } from '../api'
 import { useContact } from '../hooks'
@@ -14,11 +15,35 @@ const PROPERTY = [
   ['COMMERCIAL', 'Commercial / office'],
 ]
 const BUDGETS = ['Under ₹1 lakh', '₹1–3 lakh', '₹3–6 lakh', '₹6 lakh+', 'Not sure yet']
-const PHONE_RE = /^(?:\+?91[\s-]?)?0?[6-9]\d{4}[\s-]?\d{5}$/
+const ENQUIRY_RULES = {
+  name: [required('Please enter your name.'), name, maxLen(120)],
+  phone: [required('Please enter your mobile number.'), mobile],
+  location: [required('Please tell us where the work is.'), maxLen(160)],
+  email: [email, maxLen(254)],
+  message: [maxLen(3000)],
+}
+const CALLBACK_RULES = { name: ENQUIRY_RULES.name, phone: ENQUIRY_RULES.phone }
 
-function waSummary(d, serviceTitle) {
+/** A labelled input with its error message underneath; marks the input aria-invalid. */
+function PField({ label, error, className, children }) {
+  const id = useId()
+  const input = cloneElement(Children.only(children), { 'aria-invalid': error ? 'true' : undefined, 'aria-describedby': error ? id : undefined })
+  return (
+    <label className={className}>
+      {label}
+      {input}
+      {error && (
+        <span className="ferr" id={id} role="alert">
+          {error}
+        </span>
+      )}
+    </label>
+  )
+}
+
+function waSummary(d, serviceTitle, business) {
   return [
-    "Hi National Interior, I'd like a free consultation.",
+    `Hi ${business}, I'd like a free consultation.`,
     `Name: ${d.name}`,
     `Phone: ${d.phone}`,
     d.location && `Location: ${d.location}`,
@@ -50,25 +75,27 @@ const NEXT_STEPS = ['We call you within working hours', 'Free site visit and mea
 
 export function EnquiryForm({ defaultService = '' }) {
   const { data: services = [] } = useServices()
-  const { waUrl } = useContact()
+  const { waUrl, name } = useContact()
   const location = useLocation()
   const [form, setForm] = useState({ name: '', phone: '', email: '', location: '', service: defaultService, property_type: 'APARTMENT', budget: '', message: '', website: '' })
   const [state, setState] = useState({ busy: false, error: '', done: null })
   const okRef = useRef(null)
-  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
+  const v = useValidation(ENQUIRY_RULES)
+  const set = (k) => (e) => {
+    setForm((f) => ({ ...f, [k]: e.target.value }))
+    v.clear(k)
+  }
 
   const submit = async (e) => {
     e.preventDefault()
-    if (!PHONE_RE.test(form.phone.trim())) {
-      setState((s) => ({ ...s, error: 'Please enter a valid 10-digit mobile number.' }))
-      return
-    }
+    setState((s) => ({ ...s, error: '' }))
+    if (!v.check(form)) return
     setState({ busy: true, error: '', done: null })
     try {
-      const res = await submitEnquiry({ ...form, service: form.service || null, source: 'WEBSITE', source_page: location.pathname })
+      const res = await submitEnquiry({ ...form, name: form.name.trim(), service: form.service || null, source: 'WEBSITE', source_page: location.pathname })
       setState({ busy: false, error: '', done: res.reference })
     } catch (err) {
-      setState({ busy: false, error: apiErrorMessage(err), done: null })
+      setState({ busy: false, error: v.fromServer(err) ? '' : apiErrorMessage(err), done: null })
     }
   }
 
@@ -84,7 +111,7 @@ export function EnquiryForm({ defaultService = '' }) {
 
   const serviceTitle = services.find((s) => s.slug === form.service)?.title
   if (state.done) {
-    const wa = waUrl(waSummary(form, serviceTitle))
+    const wa = waUrl(waSummary(form, serviceTitle, name))
     return (
       <div className="ok" role="status" ref={okRef}>
         <SentMark />
@@ -109,19 +136,16 @@ export function EnquiryForm({ defaultService = '' }) {
   }
 
   return (
-    <form className="form" onSubmit={submit} noValidate={false}>
-      <label>
-        Your name
-        <input required value={form.name} onChange={set('name')} placeholder="Full name" autoComplete="name" />
-      </label>
-      <label>
-        Mobile / WhatsApp number
-        <input required value={form.phone} onChange={set('phone')} inputMode="tel" placeholder="10-digit number" autoComplete="tel" />
-      </label>
-      <label>
-        Location
-        <input required value={form.location} onChange={set('location')} placeholder="e.g. Podanur, Coimbatore" />
-      </label>
+    <form className="form" onSubmit={submit} noValidate>
+      <PField label="Your name" error={v.errors.name}>
+        <input required maxLength={120} value={form.name} onChange={set('name')} placeholder="Full name" autoComplete="name" />
+      </PField>
+      <PField label="Mobile / WhatsApp number" error={v.errors.phone}>
+        <input required maxLength={16} value={form.phone} onChange={set('phone')} inputMode="tel" placeholder="10-digit number" autoComplete="tel" />
+      </PField>
+      <PField label="Location" error={v.errors.location}>
+        <input required maxLength={160} value={form.location} onChange={set('location')} placeholder="e.g. Podanur, Coimbatore" />
+      </PField>
       <label>
         Service required
         <select value={form.service} onChange={set('service')}>
@@ -158,14 +182,12 @@ export function EnquiryForm({ defaultService = '' }) {
           ))}
         </select>
       </label>
-      <label className="full">
-        Email (optional)
-        <input type="email" value={form.email} onChange={set('email')} placeholder="you@example.com" autoComplete="email" />
-      </label>
-      <label className="full">
-        Requirements
-        <textarea value={form.message} onChange={set('message')} placeholder="Tell us about your space — rooms, size, what you'd like done" />
-      </label>
+      <PField className="full" label="Email (optional)" error={v.errors.email}>
+        <input type="email" maxLength={254} value={form.email} onChange={set('email')} placeholder="you@example.com" autoComplete="email" />
+      </PField>
+      <PField className="full" label="Requirements" error={v.errors.message}>
+        <textarea maxLength={3000} value={form.message} onChange={set('message')} placeholder="Tell us about your space — rooms, size, what you'd like done" />
+      </PField>
       <label className="hp" aria-hidden="true">
         Website
         <input tabIndex={-1} autoComplete="off" value={form.website} onChange={set('website')} />
@@ -192,11 +214,16 @@ const LINE_KEY = { UPVC: 'UPVC', Polywood: 'POLYWOOD' }
 
 /** Four quick taps, then name + number. Saved as an 'Website assistant' lead, with a WhatsApp option. */
 export function Assistant() {
-  const { waUrl } = useContact()
+  const { waUrl, name } = useContact()
   const location = useLocation()
   const [ans, setAns] = useState([])
   const [who, setWho] = useState({ name: '', phone: '' })
   const [state, setState] = useState({ busy: false, error: '', done: null })
+  const v = useValidation(CALLBACK_RULES)
+  const setWhoField = (k) => (e) => {
+    setWho((w) => ({ ...w, [k]: e.target.value }))
+    v.clear(k)
+  }
   const step = ans.length
   const total = QUESTIONS.length + 1
   const message = `Interested in: ${ans[0]}. Material: ${ans[1]}. Property: ${ans[2]}. Timeline: ${ans[3]}.`
@@ -208,14 +235,12 @@ export function Assistant() {
 
   const send = async (e) => {
     e.preventDefault()
-    if (!PHONE_RE.test(who.phone.trim())) {
-      setState((s) => ({ ...s, error: 'Please enter a valid 10-digit mobile number.' }))
-      return
-    }
+    setState((s) => ({ ...s, error: '' }))
+    if (!v.check(who)) return
     setState({ busy: true, error: '', done: null })
     try {
       const res = await submitEnquiry({
-        name: who.name,
+        name: who.name.trim(),
         phone: who.phone,
         service_label: ans[0],
         business_line: LINE_KEY[ans[1]] || '',
@@ -227,11 +252,11 @@ export function Assistant() {
       })
       setState({ busy: false, error: '', done: res.reference })
     } catch (err) {
-      setState({ busy: false, error: apiErrorMessage(err), done: null })
+      setState({ busy: false, error: v.fromServer(err) ? '' : apiErrorMessage(err), done: null })
     }
   }
 
-  const wa = waUrl(`Hi National Interior! ${message}${who.name ? ` — ${who.name}` : ''}`)
+  const wa = waUrl(`Hi ${name}! ${message}${who.name ? ` — ${who.name}` : ''}`)
   return (
     <div className="asst">
       <span className="eyebrow">Project enquiry assistant</span>
@@ -268,7 +293,7 @@ export function Assistant() {
           </div>
         </>
       ) : (
-        <form onSubmit={send}>
+        <form onSubmit={send} noValidate>
           <div className="q">Great — where can we reach you?</div>
           <div className="summary">
             {ans.map((a) => (
@@ -278,14 +303,12 @@ export function Assistant() {
             ))}
           </div>
           <div className="form">
-            <label>
-              Name
-              <input required value={who.name} onChange={(e) => setWho((w) => ({ ...w, name: e.target.value }))} placeholder="Your name" />
-            </label>
-            <label>
-              Mobile number
-              <input required inputMode="tel" value={who.phone} onChange={(e) => setWho((w) => ({ ...w, phone: e.target.value }))} placeholder="10-digit number" />
-            </label>
+            <PField label="Name" error={v.errors.name}>
+              <input required maxLength={120} value={who.name} onChange={setWhoField('name')} placeholder="Your name" autoComplete="name" />
+            </PField>
+            <PField label="Mobile number" error={v.errors.phone}>
+              <input required maxLength={16} inputMode="tel" value={who.phone} onChange={setWhoField('phone')} placeholder="10-digit number" autoComplete="tel" />
+            </PField>
             {state.error && <p className="err full">{state.error}</p>}
             <div className="full chips">
               <button type="submit" className="btn btn-p" disabled={state.busy} style={{ animation: 'none' }}>

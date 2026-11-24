@@ -38,7 +38,6 @@ export default function ProjectDetailPage() {
     ['Location', p.location || 'Tamil Nadu'],
     p.property_type && ['Property', p.property_type],
     p.completed_on && ['Completed', formatDate(p.completed_on, { month: 'long', year: 'numeric' })],
-    p.is_sample && ['Status', 'Sample layout'],
   ].filter(Boolean)
 
   return (

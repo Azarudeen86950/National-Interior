@@ -1,17 +1,28 @@
 import '@/styles/admin.css'
 
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useParams } from 'react-router-dom'
 
-import { AuthProvider, RequireAuth } from '@/shared/auth/AuthContext'
+import { AuthProvider, RequireAuth, useAuth } from '@/shared/auth/AuthContext'
 
 import AdminLayout from './AdminLayout'
 import { ToastProvider } from './components/ui'
+import AnalyticsPage from './pages/AnalyticsPage'
 import DashboardPage from './pages/DashboardPage'
 import FollowUpsPage from './pages/FollowUpsPage'
 import LeadDetailPage from './pages/LeadDetailPage'
 import LeadsPage from './pages/LeadsPage'
 import LoginPage from './pages/LoginPage'
 import ProfilePage from './pages/ProfilePage'
+import AccountsLayout from './accounts/AccountsLayout'
+import AccountsSettings from './accounts/AccountsSettings'
+import ExpensesPage from './accounts/ExpensesPage'
+import InvoicesPage from './accounts/InvoicesPage'
+import InvoiceView from './accounts/InvoiceView'
+import LedgerPage from './accounts/LedgerPage'
+import ReceiptsPage from './accounts/ReceiptsPage'
+import ReportsPage from './accounts/ReportsPage'
+import ClientsPage from './pages/ClientsPage'
+import LeadsLayout from './pages/LeadsLayout'
 import QuotationEditor from './quotes/QuotationEditor'
 import QuotationsPage from './quotes/QuotationsPage'
 import UsersPage from './pages/UsersPage'
@@ -21,6 +32,14 @@ import SettingsPage from './website/SettingsPage'
 import WebsiteLayout from './website/WebsiteLayout'
 
 const CONTENT = ['OWNER', 'MANAGER']
+const ACCOUNTS = ['OWNER', 'MANAGER']
+
+function AccountsHome() {
+  const { hasRole } = useAuth()
+  return <Navigate to={hasRole(...ACCOUNTS) ? 'invoices' : 'quotations'} replace />
+}
+const OldLead = () => <Navigate to={`/admin/leads/${useParams().id}`} replace />
+const OldQuote = () => <Navigate to={`/admin/accounts/quotations/${useParams().qid}`} replace />
 
 export default function AdminApp() {
   return (
@@ -37,12 +56,33 @@ export default function AdminApp() {
               }
             >
               <Route index element={<DashboardPage />} />
-              <Route path="enquiries" element={<LeadsPage />} />
-              <Route path="enquiries/:id" element={<LeadDetailPage />} />
-              <Route path="follow-ups" element={<FollowUpsPage />} />
-              <Route path="enquiries/:id/quotations/new" element={<QuotationEditor />} />
-              <Route path="quotations" element={<QuotationsPage />} />
-              <Route path="quotations/:qid" element={<QuotationEditor />} />
+              <Route path="analytics" element={<AnalyticsPage />} />
+              <Route element={<LeadsLayout />}>
+                <Route path="leads" element={<LeadsPage />} />
+                <Route path="clients" element={<ClientsPage />} />
+                <Route path="follow-ups" element={<FollowUpsPage />} />
+              </Route>
+              <Route path="leads/:id" element={<LeadDetailPage />} />
+              <Route path="leads/:id/quotations/new" element={<QuotationEditor key="new-quote" />} />
+              <Route path="accounts" element={<AccountsLayout />}>
+                <Route index element={<AccountsHome />} />
+                <Route path="quotations" element={<QuotationsPage />} />
+                <Route path="invoices" element={<RequireAuth roles={ACCOUNTS}><InvoicesPage /></RequireAuth>} />
+                <Route path="receipts" element={<RequireAuth roles={ACCOUNTS}><ReceiptsPage /></RequireAuth>} />
+                <Route path="expenses" element={<RequireAuth roles={ACCOUNTS}><ExpensesPage /></RequireAuth>} />
+                <Route path="ledger" element={<RequireAuth roles={ACCOUNTS}><LedgerPage /></RequireAuth>} />
+                <Route path="reports" element={<RequireAuth roles={ACCOUNTS}><ReportsPage /></RequireAuth>} />
+                <Route path="settings" element={<RequireAuth roles={ACCOUNTS}><AccountsSettings /></RequireAuth>} />
+              </Route>
+              <Route path="accounts/quotations/:qid" element={<QuotationEditor key="quote" />} />
+              <Route path="accounts/invoices/new" element={<RequireAuth roles={ACCOUNTS}><QuotationEditor key="new-invoice" kind="invoice" /></RequireAuth>} />
+              <Route path="accounts/invoices/:iid" element={<RequireAuth roles={ACCOUNTS}><InvoiceView /></RequireAuth>} />
+              <Route path="accounts/invoices/:iid/edit" element={<RequireAuth roles={ACCOUNTS}><QuotationEditor key="invoice" kind="invoice" /></RequireAuth>} />
+              {/* Old addresses (bookmarks, links in messages) */}
+              <Route path="enquiries" element={<Navigate to="/admin/leads" replace />} />
+              <Route path="enquiries/:id" element={<OldLead />} />
+              <Route path="quotations" element={<Navigate to="/admin/accounts/quotations" replace />} />
+              <Route path="quotations/:qid" element={<OldQuote />} />
               <Route path="profile" element={<ProfilePage />} />
               <Route
                 path="team"

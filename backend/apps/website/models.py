@@ -171,7 +171,6 @@ class Project(SlugModel, SeoFields, PublishableModel):
     art_options = models.JSONField(default=dict, blank=True)
     completed_on = models.DateField(null=True, blank=True)
     is_featured = models.BooleanField(default=False, help_text="Show on the home page")
-    is_sample = models.BooleanField(default=False, help_text="Illustrative sample, not a real client project")
 
     class Meta:
         ordering = ["order", "-completed_on", "-created_at"]
@@ -255,34 +254,49 @@ class MaterialProfile(PublishableModel):
         return self.name
 
 
-class BlogPost(SlugModel, SeoFields, PublishableModel):
-    title = models.CharField(max_length=160)
-    category = models.CharField(max_length=60, default="Guides")
-    excerpt = models.CharField(max_length=300)
-    body = models.TextField(help_text="Blank line = new paragraph. Start a line with '## ' for a heading, '- ' for a bullet.")
-    cover_image = _image("journal/")
-    art = models.CharField(max_length=20, choices=Artwork.choices, default=Artwork.MATERIAL)
-    art_options = models.JSONField(default=dict, blank=True)
-    author_name = models.CharField(max_length=120, default="Azar S")
-    published_on = models.DateField(null=True, blank=True)
-    read_minutes = models.PositiveSmallIntegerField(default=4)
-
-    class Meta:
-        ordering = ["-published_on", "order", "-created_at"]
-
-    def __str__(self):
-        return self.title
-
-
 class InstagramReel(PublishableModel):
+    """A reel shown in the "See our work in action" strip.
+
+    Reels pulled from the connected Instagram account have `ig_id` and a playable `video_url`
+    (kept fresh by apps.website.instagram.sync). Reels added by hand only need a reel link;
+    the site plays those with Instagram's own embedded player.
+    """
+
     title = models.CharField(max_length=80)
-    url = models.URLField(blank=True, help_text="Link to the reel; blank = profile link")
+    url = models.URLField(max_length=500, blank=True, help_text="Link to the reel on Instagram")
     thumbnail = _image("reels/")
     art = models.CharField(max_length=20, choices=Artwork.choices, default=Artwork.KITCHEN)
     art_options = models.JSONField(default=dict, blank=True)
+    ig_id = models.CharField("Instagram media id", max_length=40, unique=True, null=True, blank=True, editable=False)
+    video_url = models.URLField(max_length=2000, blank=True, editable=False)
+    caption = models.TextField(blank=True, editable=False)
+    posted_at = models.DateTimeField(null=True, blank=True, editable=False)
 
     class Meta:
-        ordering = ["order", "id"]
+        # Synced reels newest first (as on Instagram), then hand-added ones in their dragged order.
+        ordering = [models.F("posted_at").desc(nulls_last=True), "order", "id"]
 
     def __str__(self):
         return self.title
+
+
+class InstagramConnection(TimeStampedModel):
+    """The access token that lets the site read the business's own Instagram reels. Admin only; never sent to the website."""
+
+    access_token = models.TextField(blank=True)
+    user_id = models.CharField(max_length=40, blank=True)
+    username = models.CharField(max_length=60, blank=True)
+    token_expires_at = models.DateTimeField(null=True, blank=True)
+    token_refreshed_at = models.DateTimeField(null=True, blank=True)
+    last_attempt_at = models.DateTimeField(null=True, blank=True)
+    last_synced_at = models.DateTimeField(null=True, blank=True)
+    last_error = models.CharField(max_length=300, blank=True)
+    reel_limit = models.PositiveSmallIntegerField(default=12)
+
+    @classmethod
+    def load(cls):
+        obj, _ = cls.objects.get_or_create(pk=1)
+        return obj
+
+    def __str__(self):
+        return f"Instagram @{self.username}" if self.username else "Instagram (not connected)"

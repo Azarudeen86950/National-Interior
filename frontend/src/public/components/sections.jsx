@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight, Pause, Play, Star } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Link, useNavigate } from 'react-router-dom'
 
 import { cx, pad2 } from '@/shared/format'
@@ -198,7 +199,6 @@ export function ProjectCard({ p }) {
           </h3>
           <small>
             {p.location || 'Tamil Nadu'}
-            {p.is_sample ? ' · Sample layout' : ''}
           </small>
         </div>
         <span className="tag">{p.category_label}</span>
@@ -220,14 +220,46 @@ export function ProjectFilters({ value, onChange, projects }) {
   )
 }
 
-export function ProjectGrid({ projects }) {
-  if (!projects.length) return <div className="empty-note">No projects in this category yet.</div>
+const PROJECTS_PER_PAGE = 9
+
+/** Project cards, nine to a page, with numbered pages underneath. */
+export function ProjectGrid({ projects, empty = 'No projects in this category yet.' }) {
+  const [page, setPage] = useState(1)
+  const top = useRef(null)
+  if (!projects.length) return <div className="empty-note">{empty}</div>
+  const pages = Math.ceil(projects.length / PROJECTS_PER_PAGE)
+  const shown = projects.slice((page - 1) * PROJECTS_PER_PAGE, page * PROJECTS_PER_PAGE)
+  const go = (p) => {
+    setPage(p)
+    const y = top.current.getBoundingClientRect().top + scrollY - 140
+    scrollTo({ top: y, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  }
   return (
-    <div className="pgrid">
-      {projects.map((p) => (
-        <ProjectCard key={p.slug} p={p} />
-      ))}
-    </div>
+    <>
+      <div className="pgrid" ref={top} key={page}>
+        {shown.map((p) => (
+          <ProjectCard key={p.slug} p={p} />
+        ))}
+      </div>
+      {pages > 1 && (
+        <nav className="spager" aria-label="Project pages">
+          <button type="button" disabled={page === 1} onClick={() => go(page - 1)} aria-label="Previous page">
+            <ArrowLeft size={16} />
+          </button>
+          {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
+            <button type="button" key={n} className={cx(n === page && 'on')} aria-current={n === page ? 'page' : undefined} onClick={() => go(n)}>
+              {n}
+            </button>
+          ))}
+          <button type="button" disabled={page === pages} onClick={() => go(page + 1)} aria-label="Next page">
+            <ArrowRight size={16} />
+          </button>
+          <span className="spager-info">
+            {(page - 1) * PROJECTS_PER_PAGE + 1}–{Math.min(page * PROJECTS_PER_PAGE, projects.length)} of {projects.length}
+          </span>
+        </nav>
+      )}
+    </>
   )
 }
 
@@ -399,8 +431,122 @@ export function Reviews({ items }) {
 }
 
 /* ---------------- Instagram reels ---------------- */
+const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/** One reel card. Synced reels play silently on the page while in view; the rest show their cover. */
+function ReelCard({ reel, onOpen, broken, onBroken }) {
+  const ref = useRef(null)
+  const playable = reel.video_url && !broken
+  useEffect(() => {
+    const v = ref.current
+    if (!v || !playable || reducedMotion()) return undefined
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) v.play().catch(() => {})
+        else v.pause()
+      },
+      { threshold: 0.6 },
+    )
+    io.observe(v)
+    return () => io.disconnect()
+  }, [playable])
+  return (
+    <button type="button" className="reel rv-up" onClick={onOpen} aria-label={`Play reel: ${reel.title}`}>
+      {playable ? (
+        <video
+          ref={ref}
+          src={reel.video_url}
+          poster={reel.thumbnail || undefined}
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          onError={onBroken}
+          aria-hidden="true"
+          tabIndex={-1}
+        />
+      ) : (
+        <Media image={reel.thumbnail} art={reel.art} options={reel.art_options} alt="" />
+      )}
+      <i className="play">
+        <Play size={18} fill="#fff" color="#fff" />
+      </i>
+      <span className="cap">{reel.title}</span>
+    </button>
+  )
+}
+
+/** Full-screen player: the reel itself with sound (or Instagram's own player for hand-added reels). */
+function ReelPlayer({ reels, index, broken, onIndex, onClose }) {
+  const r = reels[index]
+  const n = reels.length
+  useEffect(() => {
+    const key = (e) => {
+      if (e.key === 'Escape') onClose()
+      if (e.key === 'ArrowRight' && n > 1) onIndex((index + 1) % n)
+      if (e.key === 'ArrowLeft' && n > 1) onIndex((index - 1 + n) % n)
+    }
+    addEventListener('keydown', key)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      removeEventListener('keydown', key)
+      document.body.style.overflow = ''
+    }
+  }, [index, n, onClose, onIndex])
+  if (!r) return null
+  const video = r.video_url && !broken[r.id]
+  // Portal to <body>: the page wrapper is transformed by its entrance animation, which would trap a fixed overlay.
+  return createPortal(
+    <div className="reelbox" role="dialog" aria-modal="true" aria-label={r.title} onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <button className="x" aria-label="Close" onClick={onClose}>
+        ✕
+      </button>
+      {n > 1 && (
+        <button className="pv" aria-label="Previous reel" onClick={() => onIndex((index - 1 + n) % n)}>
+          <ArrowLeft size={20} />
+        </button>
+      )}
+      <div className="reelbox-in">
+        <div className={cx('reelbox-media', !video && 'embed')}>
+          {video ? (
+            <video key={r.id} src={r.video_url} poster={r.thumbnail || undefined} controls autoPlay playsInline />
+          ) : r.embed_url ? (
+            <iframe key={r.id} src={r.embed_url} title={r.title} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen loading="lazy" />
+          ) : (
+            <Media image={r.thumbnail} art={r.art} options={r.art_options} alt={r.title} />
+          )}
+        </div>
+        <div className="reelbox-tx">
+          <small>
+            {n > 1 ? `${pad2(index + 1)} / ${pad2(n)}` : 'Reel'}
+            {r.posted_at && ` · ${new Date(r.posted_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}`}
+          </small>
+          <h3>{r.title}</h3>
+          {r.caption && <p>{r.caption}</p>}
+          {r.url && (
+            <a className="btn btn-o" href={r.url} target="_blank" rel="noopener noreferrer">
+              Watch on Instagram <ArrowRight size={16} className="ar" />
+            </a>
+          )}
+        </div>
+      </div>
+      {n > 1 && (
+        <button className="nx" aria-label="Next reel" onClick={() => onIndex((index + 1) % n)}>
+          <ArrowRight size={20} />
+        </button>
+      )}
+    </div>,
+    document.body,
+  )
+}
+
 export function InstaGrid({ reels, handle, url }) {
+  const [open, setOpen] = useState(null)
+  const [broken, setBroken] = useState({})
+  const railRef = useRef(null)
+  const close = useCallback(() => setOpen(null), [])
   if (!reels.length) return null
+  const scroll = (d) => railRef.current?.scrollBy({ left: d * railRef.current.clientWidth * 0.8, behavior: reducedMotion() ? 'auto' : 'smooth' })
   return (
     <section className="flush">
       <div className="wrap">
@@ -411,22 +557,29 @@ export function InstaGrid({ reels, handle, url }) {
               See Our Work <em>in Action.</em>
             </h2>
           </div>
-          <a className="btn btn-o" href={url} target="_blank" rel="noopener noreferrer">
-            Follow on Instagram <ArrowRight size={16} className="ar" />
-          </a>
-        </div>
-        <div className="ig">
-          {reels.map((r) => (
-            <a key={r.id} href={r.url || url} target="_blank" rel="noopener noreferrer" className="rv-up">
-              <Media image={r.thumbnail} art={r.art} options={r.art_options} alt={r.title} />
-              <i className="play">
-                <Play size={12} fill="#fff" color="#fff" />
-              </i>
-              <span>{r.title}</span>
+          <div className="reel-head-actions">
+            {reels.length > 4 && (
+              <div className="ctrl">
+                <button aria-label="Scroll reels left" onClick={() => scroll(-1)}>
+                  <ArrowLeft size={18} />
+                </button>
+                <button aria-label="Scroll reels right" onClick={() => scroll(1)}>
+                  <ArrowRight size={18} />
+                </button>
+              </div>
+            )}
+            <a className="btn btn-o" href={url} target="_blank" rel="noopener noreferrer">
+              Follow on Instagram <ArrowRight size={16} className="ar" />
             </a>
+          </div>
+        </div>
+        <div className="reels" ref={railRef}>
+          {reels.map((r, i) => (
+            <ReelCard key={r.id} reel={r} broken={broken[r.id]} onBroken={() => setBroken((b) => ({ ...b, [r.id]: true }))} onOpen={() => setOpen(i)} />
           ))}
         </div>
       </div>
+      {open != null && <ReelPlayer reels={reels} index={open} broken={broken} onIndex={setOpen} onClose={close} />}
     </section>
   )
 }
@@ -449,7 +602,7 @@ export function Lightbox({ items, index, onClose, onIndex }) {
   }, [index, items.length, onClose, onIndex])
   if (index == null || !items[index]) return null
   const it = items[index]
-  return (
+  return createPortal(
     <div className="lbx" onClick={(e) => e.target === e.currentTarget && onClose()} role="dialog" aria-modal="true">
       <button className="x" aria-label="Close" onClick={onClose}>
         ✕
@@ -470,6 +623,7 @@ export function Lightbox({ items, index, onClose, onIndex }) {
       <div className="cap">
         {it.caption} · {index + 1}/{items.length}
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

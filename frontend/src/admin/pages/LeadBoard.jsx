@@ -83,7 +83,7 @@ export default function LeadBoard({ leads, queryKey }) {
                       setDragId(null)
                       setOver(null)
                     }}
-                    onClick={() => nav(`/admin/enquiries/${l.id}`)}
+                    onClick={() => nav(`/admin/leads/${l.id}`)}
                   >
                     <div className="top">
                       <GripVertical size={14} className="grip" />

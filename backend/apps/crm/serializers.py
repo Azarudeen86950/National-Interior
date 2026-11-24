@@ -1,9 +1,10 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 
+from django.utils import timezone
 from rest_framework import serializers
 
 from apps.accounts.models import User
-from apps.core.fields import IndianPhoneField
+from apps.core.fields import IndianPhoneField, NameField
 
 from .models import FollowUp, Lead, LeadActivity
 
@@ -59,6 +60,7 @@ class LeadListSerializer(serializers.ModelSerializer):
 class LeadSerializer(serializers.ModelSerializer):
     """Full lead for the detail page and for create/edit by staff."""
 
+    name = NameField(max_length=120)
     phone = IndianPhoneField()
     status_label = serializers.CharField(source="get_status_display", read_only=True)
     source_label = serializers.CharField(source="get_source_display", read_only=True)
@@ -81,13 +83,14 @@ class LeadSerializer(serializers.ModelSerializer):
             "created_at", "updated_at", "activities", "follow_ups",
         ]
         read_only_fields = ["status", "status_changed_at", "lost_reason", "source_page"]
+        extra_kwargs = {"message": {"max_length": 3000}, "quotation_details": {"max_length": 2000}}
 
 
 class StatusChangeSerializer(serializers.Serializer):
     status = serializers.ChoiceField(choices=Lead.Status.choices)
-    lost_reason = serializers.CharField(required=False, allow_blank=True, default="")
-    note = serializers.CharField(required=False, allow_blank=True, default="")
-    quoted_amount = serializers.DecimalField(max_digits=12, decimal_places=0, min_value=0, required=False, allow_null=True, default=None)
+    lost_reason = serializers.CharField(max_length=200, required=False, allow_blank=True, default="")
+    note = serializers.CharField(max_length=2000, required=False, allow_blank=True, default="")
+    quoted_amount = serializers.DecimalField(max_digits=12, decimal_places=0, min_value=1, required=False, allow_null=True, default=None)
     quotation_details = serializers.CharField(required=False, allow_blank=True, default=None, allow_null=True)
 
 
@@ -97,15 +100,21 @@ class AssignSerializer(serializers.Serializer):
 
 class ActivityCreateSerializer(serializers.Serializer):
     kind = serializers.ChoiceField(choices=[(k, LeadActivity.Kind(k).label) for k in LeadActivity.MANUAL_KINDS])
-    text = serializers.CharField()
+    text = serializers.CharField(max_length=2000)
 
 
 class FollowUpCreateSerializer(serializers.Serializer):
     due_at = serializers.DateTimeField()
     kind = serializers.ChoiceField(choices=FollowUp.Kind.choices, default=FollowUp.Kind.CALL)
-    notes = serializers.CharField(required=False, allow_blank=True, default="")
+    notes = serializers.CharField(max_length=300, required=False, allow_blank=True, default="")
     assigned_to = serializers.PrimaryKeyRelatedField(queryset=User.objects.filter(is_active=True), allow_null=True, required=False)
+
+    def validate_due_at(self, value):
+        # A few minutes' grace so "now" picked on a slow form still saves.
+        if value < timezone.now() - timedelta(minutes=5):
+            raise serializers.ValidationError("Pick a time in the future.")
+        return value
 
 
 class CompleteFollowUpSerializer(serializers.Serializer):
-    outcome = serializers.CharField(required=False, allow_blank=True, default="")
+    outcome = serializers.CharField(max_length=300, required=False, allow_blank=True, default="")

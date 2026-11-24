@@ -7,7 +7,6 @@ public = DefaultRouter()
 public.include_root_view = False
 public.register("website/services", views.PublicServiceViewSet, basename="public-service")
 public.register("website/projects", views.PublicProjectViewSet, basename="public-project")
-public.register("website/posts", views.PublicPostViewSet, basename="public-post")
 public.register("website/testimonials", views.PublicTestimonialViewSet, basename="public-testimonial")
 public.register("website/faqs", views.PublicFaqViewSet, basename="public-faq")
 public.register("website/process", views.PublicProcessViewSet, basename="public-process")
@@ -25,7 +24,6 @@ cms.register("cms/testimonials", views.CmsTestimonialViewSet, basename="cms-test
 cms.register("cms/faqs", views.CmsFaqViewSet, basename="cms-faq")
 cms.register("cms/process", views.CmsProcessViewSet, basename="cms-process")
 cms.register("cms/materials", views.CmsMaterialViewSet, basename="cms-material")
-cms.register("cms/posts", views.CmsPostViewSet, basename="cms-post")
 cms.register("cms/reels", views.CmsReelViewSet, basename="cms-reel")
 
 urlpatterns = [
@@ -33,6 +31,8 @@ urlpatterns = [
     path("website/home/", views.HomeView.as_view(), name="public-home"),
     path("website/enquiry/", views.EnquiryView.as_view(), name="public-enquiry"),
     path("cms/settings/", views.CmsSettingsView.as_view(), name="cms-settings"),
+    path("cms/instagram/", views.CmsInstagramView.as_view(), name="cms-instagram"),
+    path("cms/instagram/sync/", views.CmsInstagramSyncView.as_view(), name="cms-instagram-sync"),
     *public.urls,
     *cms.urls,
 ]

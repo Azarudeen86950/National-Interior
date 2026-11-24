@@ -1,11 +1,11 @@
 """Common rooms and items for interior quotations — offered as tap-to-add choices in the editor.
 
-Rates are left for the team to fill in (they depend on the site), except in demo data.
+Typical rates are a starting point; the team adjusts them per site.
 """
 
 ROOMS = ["Kitchen", "Master bedroom", "Bedroom 2", "Kids bedroom", "Living room", "Dining", "Pooja room", "Utility", "Bathroom", "Windows & doors", "Office"]
 
-# (description, specification, unit, typical rate used only for demo data)
+# (description, specification, unit, typical rate)
 ITEMS = {
     "Kitchen": [
         ("Base cabinets", "UPVC carcass, laminate shutters, soft-close hinges", "rft", 1850),

@@ -1,22 +1,24 @@
 import logging
+import re
 
+from django.db.models import Q
+from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema, inline_serializer
-from rest_framework import serializers
-
 from rest_framework import generics, mixins, status, viewsets
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
+from rest_framework import serializers
 from rest_framework.views import APIView
 
 from apps.accounts.models import Role
 from apps.core.mixins import DeleteFilesMixin, ReorderMixin
 from apps.core.permissions import RoleAccess
-from apps.crm.services import create_lead
+from apps.crm.services import submit_enquiry
 
+from . import instagram
 from . import serializers as s
 from .models import (
-    BlogPost,
     Faq,
     HeroSlide,
     InstagramReel,
@@ -56,7 +58,6 @@ class HomeView(PublicMixin, APIView):
         "hero_slides": s.HeroSlideSerializer(many=True), "services": s.PublicServiceSerializer(many=True),
         "projects": s.PublicProjectSerializer(many=True), "testimonials": s.PublicTestimonialSerializer(many=True),
         "process": s.PublicProcessStepSerializer(many=True), "materials": s.PublicMaterialSerializer(many=True),
-        "reels": s.PublicReelSerializer(many=True), "posts": s.PublicPostListSerializer(many=True),
     }))
     def get(self, request):
         published = {"is_published": True}
@@ -74,8 +75,6 @@ class HomeView(PublicMixin, APIView):
                 ).data,
                 "process": s.PublicProcessStepSerializer(ProcessStep.objects.filter(**published), many=True).data,
                 "materials": s.PublicMaterialSerializer(MaterialProfile.objects.filter(**published), many=True).data,
-                "reels": s.PublicReelSerializer(InstagramReel.objects.filter(**published)[:6], many=True).data,
-                "posts": s.PublicPostListSerializer(BlogPost.objects.filter(**published)[:3], many=True).data,
             }
         )
 
@@ -96,15 +95,6 @@ class PublicProjectViewSet(PublicMixin, viewsets.ReadOnlyModelViewSet):
         return s.PublicProjectDetailSerializer if self.action == "retrieve" else s.PublicProjectSerializer
 
 
-class PublicPostViewSet(PublicMixin, viewsets.ReadOnlyModelViewSet):
-    queryset = BlogPost.objects.filter(is_published=True)
-    lookup_field = "slug"
-    filterset_fields = ["category"]
-
-    def get_serializer_class(self):
-        return s.PublicPostSerializer if self.action == "retrieve" else s.PublicPostListSerializer
-
-
 def _public_list(model, serializer, filter_fields=()):
     return type(
         f"Public{model.__name__}ViewSet",
@@ -117,11 +107,29 @@ PublicTestimonialViewSet = _public_list(Testimonial, s.PublicTestimonialSerializ
 PublicFaqViewSet = _public_list(Faq, s.PublicFaqSerializer, ["topic"])
 PublicProcessViewSet = _public_list(ProcessStep, s.PublicProcessStepSerializer)
 PublicMaterialViewSet = _public_list(MaterialProfile, s.PublicMaterialSerializer)
-PublicReelViewSet = _public_list(InstagramReel, s.PublicReelSerializer)
+
+
+class PublicReelViewSet(PublicMixin, mixins.ListModelMixin, viewsets.GenericViewSet):
+    """Reels the site can actually play: synced from Instagram, or hand-added with a reel link."""
+
+    serializer_class = s.PublicReelSerializer
+    pagination_class = None
+
+    def get_queryset(self):
+        return InstagramReel.objects.filter(is_published=True).filter(
+            Q(ig_id__isnull=False) & ~Q(video_url="") | Q(ig_id__isnull=True, url__iregex=instagram.REEL_LINK.pattern)
+        )
+
+    def list(self, request, *args, **kwargs):
+        try:
+            instagram.sync_in_background()
+        except Exception:  # noqa: BLE001 — Instagram trouble must never break the page
+            logger.exception("Instagram sync check failed")
+        return super().list(request, *args, **kwargs)
 
 
 class EnquiryView(PublicMixin, APIView):
-    """Website contact form and enquiry assistant. Every submission becomes a Lead in the CRM."""
+    """Website contact form and enquiry assistant. A new phone number becomes a Lead; a known one updates that customer's lead."""
 
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "public_form"
@@ -134,7 +142,7 @@ class EnquiryView(PublicMixin, APIView):
         if data.pop("website", ""):
             logger.info("Enquiry honeypot triggered from %s", request.META.get("REMOTE_ADDR"))
             return Response({"ok": True}, status=status.HTTP_201_CREATED)
-        lead = create_lead(**data)
+        lead, _created = submit_enquiry(**data)
         return Response({"ok": True, "reference": f"NI-{lead.pk:05d}"}, status=status.HTTP_201_CREATED)
 
 
@@ -194,5 +202,37 @@ CmsTestimonialViewSet = _cms(Testimonial, s.CmsTestimonialSerializer, files=("ph
 CmsFaqViewSet = _cms(Faq, s.CmsFaqSerializer, files=(), filter_fields=("topic",))
 CmsProcessViewSet = _cms(ProcessStep, s.CmsProcessStepSerializer, files=())
 CmsMaterialViewSet = _cms(MaterialProfile, s.CmsMaterialSerializer, files=())
-CmsPostViewSet = _cms(BlogPost, s.CmsPostSerializer, files=("cover_image",), search=("title", "excerpt"))
 CmsReelViewSet = _cms(InstagramReel, s.CmsReelSerializer, files=("thumbnail",))
+
+
+class CmsInstagramView(CmsMixin, APIView):
+    """GET connection status · PATCH {"access_token"} connect (checks it, then pulls the reels) · DELETE disconnect."""
+
+    http_method_names = ["get", "patch", "delete", "head", "options"]
+
+    @extend_schema(responses={200: OpenApiTypes.OBJECT})
+    def get(self, request):
+        return Response(instagram.status())
+
+    @extend_schema(request=inline_serializer("InstagramToken", {"access_token": serializers.CharField()}), responses={200: OpenApiTypes.OBJECT})
+    def patch(self, request):
+        token = str(request.data.get("access_token", "")).strip()
+        if len(token) > 1000 or not re.fullmatch(r"[A-Za-z0-9_\-.|]+", token or "-"):
+            return Response({"access_token": ["That doesn't look like an Instagram access token."]}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            return Response(instagram.connect(token))
+        except instagram.InstagramError as exc:
+            return Response({"access_token": [f"Instagram didn't accept this token: {exc}"]}, status=status.HTTP_400_BAD_REQUEST)
+
+    @extend_schema(responses={204: None})
+    def delete(self, request):
+        instagram.disconnect()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class CmsInstagramSyncView(CmsMixin, APIView):
+    """POST: pull the latest reels from Instagram now."""
+
+    @extend_schema(request=None, responses={200: OpenApiTypes.OBJECT})
+    def post(self, request):
+        return Response(instagram.sync(force=True))

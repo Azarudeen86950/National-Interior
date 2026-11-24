@@ -6,7 +6,6 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import AboutPage from '@/public/pages/AboutPage'
 import ContactPage from '@/public/pages/ContactPage'
 import HomePage from '@/public/pages/HomePage'
-import JournalPage, { PostPage } from '@/public/pages/JournalPage'
 import NotFoundPage from '@/public/pages/NotFoundPage'
 import ProjectDetailPage from '@/public/pages/ProjectDetailPage'
 import ProjectsPage from '@/public/pages/ProjectsPage'
@@ -43,8 +42,6 @@ createRoot(document.getElementById('root')).render(
           {/* These used to be separate pages; their content now lives inside Services and Projects. */}
           <Route path="materials" element={<Navigate to={{ pathname: '/services', hash: '#materials' }} replace />} />
           <Route path="process" element={<Navigate to={{ pathname: '/services', hash: '#process' }} replace />} />
-          <Route path="journal" element={<JournalPage />} />
-          <Route path="journal/:slug" element={<PostPage />} />
           <Route path="contact" element={<ContactPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>

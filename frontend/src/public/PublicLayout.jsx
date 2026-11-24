@@ -6,9 +6,9 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 
 import { formatPhone } from '@/shared/format'
 
-import { useServices } from './api'
+import { useServices, useSettings } from './api'
 import { WhatsAppIcon } from './components/ui'
-import { useContact, useRevealObserver } from './hooks'
+import { DEFAULT_BUSINESS_NAME, useContact, useRevealObserver } from './hooks'
 import { claimIntro } from './intro'
 
 const MENU = [
@@ -16,7 +16,6 @@ const MENU = [
   ['/about', 'About'],
   ['/services', 'Services'],
   ['/projects', 'Projects'],
-  ['/journal', 'Journal'],
   ['/contact', 'Contact'],
 ]
 
@@ -28,7 +27,6 @@ const EXPLORE = [
   ['/services#process', 'Our Process'],
   ['/projects', 'Projects'],
   ['/projects#reviews', 'Reviews'],
-  ['/journal', 'Journal'],
   ['/contact', 'Contact'],
 ]
 
@@ -87,14 +85,14 @@ export default function PublicLayout() {
   }, [])
 
   const wa = waUrl()
-  const name = settings?.business_name || 'National Interior'
+  const name = settings?.business_name?.trim() || DEFAULT_BUSINESS_NAME
 
   return (
     <div className="site">
       {curtain && (
         <div className="curtain" aria-hidden="true">
           <div className="mark">
-            <img src="/brand/logo-light.png" alt="National Interior" />
+            <img src="/brand/logo-light.png" alt={name} />
           </div>
           <div className="bar" />
         </div>
@@ -103,7 +101,7 @@ export default function PublicLayout() {
       <header className={`nav ${solid ? 'solid' : ''} ${isHome ? 'hero-mode' : ''} ${hidden && !open ? 'hidden' : ''}`}>
         <div className="wrap">
           <Link to="/" className="logo" aria-label={`${name} home`}>
-            <img className="dk" src="/brand/logo.png" alt="National Interior — UPVC Interior Work" />
+            <img className="dk" src="/brand/logo.png" alt={name} />
             <img className="lt" src="/brand/logo-light.png" alt="" aria-hidden="true" />
           </Link>
           <nav className="menu" aria-label="Main">
@@ -153,10 +151,10 @@ export default function PublicLayout() {
           <div className="fgrid">
             <div>
               <Link to="/" className="logo foot-logo" aria-label={`${name} home`}>
-                <img src="/brand/logo-light.png" alt="National Interior — UPVC Interior Work" />
+                <img src="/brand/logo-light.png" alt={name} />
               </Link>
               <p style={{ marginTop: 18, maxWidth: '36ch', fontSize: '.93rem' }}>
-                {settings?.tagline || 'UPVC and Polywood interiors designed for modern Tamil Nadu homes.'} Based in Podanur, Coimbatore.
+                {settings?.tagline || 'UPVC and Polywood interiors designed for modern Tamil Nadu homes.'} Based in {settings?.area || 'Podanur, Coimbatore'}.
               </p>
             </div>
             <div>
@@ -199,6 +197,20 @@ export default function PublicLayout() {
                     Instagram {settings?.instagram_handle}
                   </a>
                 </li>
+                {settings?.facebook_url && (
+                  <li>
+                    <a href={settings.facebook_url} target="_blank" rel="noopener noreferrer">
+                      Facebook
+                    </a>
+                  </li>
+                )}
+                {settings?.youtube_url && (
+                  <li>
+                    <a href={settings.youtube_url} target="_blank" rel="noopener noreferrer">
+                      YouTube
+                    </a>
+                  </li>
+                )}
                 {wa && (
                   <li>
                     <a href={wa} target="_blank" rel="noopener noreferrer">
@@ -210,7 +222,7 @@ export default function PublicLayout() {
             </div>
           </div>
           <div className="big" aria-hidden="true">
-            {'National Interior'.split('').map((c, i) => (
+            {name.split('').map((c, i) => (
               <span key={i} style={{ transitionDelay: `${i * 0.02}s` }}>
                 {c === ' ' ? ' ' : c}
               </span>
@@ -218,7 +230,11 @@ export default function PublicLayout() {
           </div>
           <div className="fbot">
             <span>
-              © {new Date().getFullYear()} {name}. All rights reserved.
+              © {new Date().getFullYear()}{' '}
+              <a href="https://haizotech.com/" target="_blank" rel="noopener noreferrer">
+                HaizoTech
+              </a>
+              . All rights reserved.
             </span>
             <span>Serving homes across {settings?.service_area?.replace(/^All of /, '') || 'Tamil Nadu'}</span>
           </div>
@@ -228,8 +244,23 @@ export default function PublicLayout() {
   )
 }
 
+const setMeta = (selector, content) => {
+  const el = document.head.querySelector(selector)
+  if (el && content) el.setAttribute('content', content)
+}
+
+/**
+ * Browser-tab title and search description, from Website details: the business name in every title,
+ * and "Site description for Google" as the page's meta description.
+ */
 export function useTitle(title) {
+  const { data: s } = useSettings()
+  const name = s?.business_name?.trim() || DEFAULT_BUSINESS_NAME
   useEffect(() => {
-    document.title = title ? `${title} — National Interior` : 'National Interior — UPVC & Polywood Interiors, Coimbatore'
-  }, [title])
+    const full = title ? `${title} — ${name}` : `${name} — UPVC & Polywood Interiors, Coimbatore`
+    document.title = full
+    setMeta('meta[property="og:title"]', full)
+    setMeta('meta[name="description"]', s?.seo_description)
+    setMeta('meta[property="og:description"]', s?.seo_description)
+  }, [title, name, s?.seo_description])
 }

@@ -1,8 +1,7 @@
 from django.core.exceptions import ValidationError as DjangoValidationError
-from django.db import models as dj_models
 from rest_framework import serializers
 
-from .validators import normalize_indian_phone
+from .validators import normalize_indian_phone, validate_name
 
 
 class RelativeImageField(serializers.ImageField):
@@ -10,15 +9,6 @@ class RelativeImageField(serializers.ImageField):
 
     def to_representation(self, value):
         return value.url if value else None
-
-
-class ImageFieldsMixin:
-    """Every model ImageField on the serializer is exposed as a relative URL."""
-
-    serializer_field_mapping = {
-        **serializers.ModelSerializer.serializer_field_mapping,
-        dj_models.ImageField: RelativeImageField,
-    }
 
 
 class IndianPhoneField(serializers.CharField):
@@ -40,3 +30,26 @@ def string_list(value):
     if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
         raise serializers.ValidationError("Must be a list of text items.")
     return [v.strip() for v in value if v.strip()]
+
+
+class NameField(serializers.CharField):
+    """Trims and checks a person's or firm's name."""
+
+    def to_internal_value(self, data):
+        value = super().to_internal_value(data)
+        try:
+            return validate_name(value)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError(exc.messages[0])
+
+
+def drf(validator):
+    """Wraps a Django-style validator that returns the cleaned value, for use in validate_<field>."""
+
+    def run(value):
+        try:
+            return validator(value)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError(exc.messages[0])
+
+    return run

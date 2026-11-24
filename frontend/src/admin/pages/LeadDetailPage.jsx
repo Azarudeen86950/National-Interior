@@ -1,18 +1,25 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Bell, Check, Eye, FileText, Plus, Flag, MapPin, MessageCircle, Pencil, Phone, PhoneCall, StickyNote, Trash2, UserCheck } from 'lucide-react'
+import { ArrowLeft, Bell, IndianRupee, Check, Eye, FileText, Plus, Flag, MapPin, MessageCircle, Pencil, Phone, PhoneCall, StickyNote, Trash2, UserCheck } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 
 import { api, apiErrorMessage } from '@/shared/api/client'
 import { useAuth } from '@/shared/auth/AuthContext'
 import { cx, formatDate, formatDateTime, formatPhone, rupees } from '@/shared/format'
+import { future, maxLen, required, useValidation } from '@/shared/validate'
 
-import { followUpPresets, NEEDS_DETAILS, NOTE_TEMPLATES, QuickChips, StatusModal, useMoveLead } from '../components/leadKit'
+import { followUpPresets, NEEDS_DETAILS, NOTE_TEMPLATES, QuickChips, StatusModal, toLocalInput, useMoveLead } from '../components/leadKit'
 import { openPdf } from '../quotes/api'
 import QuotationsTab from '../quotes/QuotationsTab'
+import LeadAccountsTab from '../accounts/LeadAccountsTab'
 import { Badge, Btn, Empty, Field, Loading, Modal, PageHead, useToast } from '../components/ui'
 import { ACTIVITY_KINDS, FOLLOW_UP_KINDS, LEAD_STATUSES } from '../labels'
 import { LeadForm } from './LeadsPage'
+import { useLeadQuotations } from '../queries'
+
+const NOTE_RULES = { text: [required('Write a note first.'), maxLen(2000)] }
+const FOLLOW_UP_RULES = { due_at: [required('Pick a date and time.'), future()], notes: [maxLen(300)] }
+const OUTCOME_RULES = { outcome: [maxLen(300)] }
 
 const KIND_ICON = { CREATED: Flag, STATUS: Check, ASSIGNED: UserCheck, NOTE: StickyNote, CALL: PhoneCall, WHATSAPP: MessageCircle, VISIT: MapPin, FOLLOW_UP: Bell }
 const PIPELINE = LEAD_STATUSES.filter(([k]) => k !== 'LOST')
@@ -32,14 +39,14 @@ export default function LeadDetailPage() {
   const [note, setNote] = useState({ kind: 'CALL', text: '' })
   const [fu, setFu] = useState({ due_at: presets[1][1], kind: 'CALL', notes: '' })
   const [completing, setCompleting] = useState(null)
+  const nv = useValidation(NOTE_RULES)
+  const fv = useValidation(FOLLOW_UP_RULES)
+  const ov = useValidation(OUTCOME_RULES)
   const move = useMoveLead()
   const [params, setParams] = useSearchParams()
-  const tab = params.get('tab') === 'quotations' ? 'quotations' : 'overview'
+  const tab = ['quotations', 'accounts'].includes(params.get('tab')) ? params.get('tab') : 'overview'
   const setTab = (t) => setParams(t === 'overview' ? {} : { tab: t }, { replace: true })
-  const { data: quoteData } = useQuery({
-    queryKey: ['admin', 'quotations', { lead: Number(id) }],
-    queryFn: () => api.get('/quotations/', { params: { lead: id, page_size: 100 } }).then((r) => r.data),
-  })
+  const { data: quoteData } = useLeadQuotations(id)
   const quotes = quoteData?.results || []
   const latest = quotes[0]
 
@@ -50,7 +57,7 @@ export default function LeadDetailPage() {
       qc.invalidateQueries({ queryKey: ['admin'], predicate: (q) => q.queryKey[1] !== 'lead' })
       toast(vars.msg || 'Saved')
     },
-    onError: (e) => toast(apiErrorMessage(e), 'bad'),
+    onError: (e, vars) => (vars.path === 'follow-ups' ? fv : nv).fromServer(e) || toast(apiErrorMessage(e), 'bad'),
   })
   const complete = useMutation({
     mutationFn: ({ fid, outcome }) => api.post(`/crm/follow-ups/${fid}/complete/`, { outcome }),
@@ -59,20 +66,20 @@ export default function LeadDetailPage() {
       setCompleting(null)
       toast('Follow-up done')
     },
-    onError: (e) => toast(apiErrorMessage(e), 'bad'),
+    onError: (e) => ov.fromServer(e) || toast(apiErrorMessage(e), 'bad'),
   })
   const del = useMutation({
     mutationFn: () => api.delete(`/crm/leads/${id}/`),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['admin'] })
-      toast('Enquiry deleted')
-      nav('/admin/enquiries')
+      toast('Lead deleted')
+      nav('/admin/leads')
     },
     onError: (e) => toast(apiErrorMessage(e), 'bad'),
   })
 
   if (isLoading) return <Loading />
-  if (isError || !lead) return <Empty>Enquiry not found.</Empty>
+  if (isError || !lead) return <Empty>Lead not found.</Empty>
 
   const phoneDigits = lead.phone.replace(/\D/g, '')
   const wa = `https://wa.me/${phoneDigits}?text=${encodeURIComponent(`Hi ${lead.name}, this is National Interior regarding your enquiry${lead.service_label ? ` for ${lead.service_label}` : ''}.`)}`
@@ -93,8 +100,8 @@ export default function LeadDetailPage() {
 
   return (
     <>
-      <Link to="/admin/enquiries" className="muted small" style={{ display: 'inline-flex', gap: 6, alignItems: 'center', marginBottom: 12 }}>
-        <ArrowLeft size={14} /> All enquiries
+      <Link to={lead.status === 'WON' ? '/admin/clients' : '/admin/leads'} className="muted small" style={{ display: 'inline-flex', gap: 6, alignItems: 'center', marginBottom: 12 }}>
+        <ArrowLeft size={14} /> {lead.status === 'WON' ? 'All clients' : 'All leads'}
       </Link>
       <PageHead title={lead.name} sub={`Received ${formatDateTime(lead.created_at)} via ${lead.source_label}`}>
         <a className="abtn sec" href={`tel:${lead.phone}`}>
@@ -106,12 +113,12 @@ export default function LeadDetailPage() {
         <Btn icon={Pencil} onClick={() => setEditing(true)}>
           Edit
         </Btn>
-        {hasRole('OWNER') && <Btn kind="danger" icon={Trash2} onClick={() => window.confirm('Delete this enquiry and its history?') && del.mutate()} title="Delete" />}
+        {hasRole('OWNER') && <Btn kind="danger" icon={Trash2} onClick={() => window.confirm('Delete this lead and its history?') && del.mutate()} title="Delete" />}
       </PageHead>
 
       <div className="ad-card" style={{ marginBottom: 16 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
-          <b className="small">Move this enquiry — tap a step</b>
+          <b className="small">Move this lead — tap a step</b>
           <span className="muted small">
             Now: <Badge tone={lead.status}>{lead.status_label}</Badge> since {formatDateTime(lead.status_changed_at)}
             {lead.lost_reason && ` — ${lead.lost_reason}`}
@@ -143,9 +150,15 @@ export default function LeadDetailPage() {
         <button role="tab" className={tab === 'quotations' ? 'on' : ''} onClick={() => setTab('quotations')}>
           <FileText size={15} /> Quotations {quotes.length > 0 && <span className="n">{quotes.length}</span>}
         </button>
+        {hasRole('OWNER', 'MANAGER') && (
+          <button role="tab" className={tab === 'accounts' ? 'on' : ''} onClick={() => setTab('accounts')}>
+            <IndianRupee size={15} /> Invoices &amp; payments
+          </button>
+        )}
       </div>
 
       {tab === 'quotations' && <QuotationsTab lead={lead} />}
+      {tab === 'accounts' && hasRole('OWNER', 'MANAGER') && <LeadAccountsTab lead={lead} />}
       {tab === 'overview' && (
       <div className="ad-split">
         <div>
@@ -187,9 +200,11 @@ export default function LeadDetailPage() {
             <form
               className="ad-form"
               style={{ marginBottom: 20 }}
+              noValidate
               onSubmit={(e) => {
                 e.preventDefault()
-                act.mutate({ path: 'activities', body: note, msg: 'Added to timeline' }, { onSuccess: () => setNote({ kind: note.kind, text: '' }) })
+                if (!nv.check(note)) return
+                act.mutate({ path: 'activities', body: { ...note, text: note.text.trim() }, msg: 'Added to timeline' }, { onSuccess: () => setNote({ kind: note.kind, text: '' }) })
               }}
             >
               <div className="chips-f">
@@ -199,8 +214,28 @@ export default function LeadDetailPage() {
                   </button>
                 ))}
               </div>
-              <QuickChips options={NOTE_TEMPLATES[note.kind]} value={note.text} onPick={(v) => setNote({ ...note, text: v })} />
-              <textarea className="ad-input" rows={2} placeholder="Tap a note above or write your own" value={note.text} onChange={(e) => setNote({ ...note, text: e.target.value })} />
+              <QuickChips
+                options={NOTE_TEMPLATES[note.kind]}
+                value={note.text}
+                onPick={(v) => {
+                  setNote({ ...note, text: v })
+                  nv.clear('text')
+                }}
+              />
+              <Field error={nv.errors.text}>
+                <textarea
+                  className="ad-input"
+                  rows={2}
+                  maxLength={2000}
+                  placeholder="Tap a note above or write your own"
+                  aria-label="Note"
+                  value={note.text}
+                  onChange={(e) => {
+                    setNote({ ...note, text: e.target.value })
+                    nv.clear('text')
+                  }}
+                />
+              </Field>
               <div>
                 <Btn kind="pri" size="sm" type="submit" disabled={!note.text.trim() || act.isPending}>
                   Add to timeline
@@ -259,7 +294,7 @@ export default function LeadDetailPage() {
                 <p className="muted small" style={{ marginBottom: 12 }}>
                   {lead.quoted_amount ? `Quick amount recorded: ${rupees(lead.quoted_amount)}. ` : ''}Create a detailed quotation with rooms, items, GST and payment schedule — ready as a PDF.
                 </p>
-                <Btn kind="teak" size="sm" icon={Plus} onClick={() => nav(`/admin/enquiries/${lead.id}/quotations/new`)}>
+                <Btn kind="teak" size="sm" icon={Plus} onClick={() => nav(`/admin/leads/${lead.id}/quotations/new`)}>
                   Create quotation
                 </Btn>
               </>
@@ -305,8 +340,10 @@ export default function LeadDetailPage() {
               <form
                 className="ad-form"
                 style={{ marginTop: 16, paddingTop: 16, borderTop: '1px solid var(--line)' }}
+                noValidate
                 onSubmit={(e) => {
                   e.preventDefault()
+                  if (!fv.check(fu)) return
                   act.mutate({ path: 'follow-ups', body: { ...fu, due_at: new Date(fu.due_at).toISOString() }, msg: 'Follow-up scheduled' })
                 }}
               >
@@ -318,11 +355,39 @@ export default function LeadDetailPage() {
                     </button>
                   ))}
                 </div>
-                <QuickChips options={presets.map(([l]) => l)} value={presets.find(([, v]) => v === fu.due_at)?.[0]} onPick={(l) => setFu({ ...fu, due_at: presets.find(([x]) => x === l)[1] })} />
-                <Field label="When">
-                  <input type="datetime-local" required value={fu.due_at} onChange={(e) => setFu({ ...fu, due_at: e.target.value })} />
+                <QuickChips
+                  options={presets.map(([l]) => l)}
+                  value={presets.find(([, v]) => v === fu.due_at)?.[0]}
+                  onPick={(l) => {
+                    setFu({ ...fu, due_at: presets.find(([x]) => x === l)[1] })
+                    fv.clear('due_at')
+                  }}
+                />
+                <Field label="When" error={fv.errors.due_at}>
+                  <input
+                    type="datetime-local"
+                    required
+                    min={toLocalInput(new Date())}
+                    value={fu.due_at}
+                    onChange={(e) => {
+                      setFu({ ...fu, due_at: e.target.value })
+                      fv.clear('due_at')
+                    }}
+                  />
                 </Field>
-                <input className="ad-input" placeholder="Note (optional)" value={fu.notes} onChange={(e) => setFu({ ...fu, notes: e.target.value })} />
+                <Field error={fv.errors.notes}>
+                  <input
+                    className="ad-input"
+                    maxLength={300}
+                    placeholder="Note (optional)"
+                    aria-label="Follow-up note"
+                    value={fu.notes}
+                    onChange={(e) => {
+                      setFu({ ...fu, notes: e.target.value })
+                      fv.clear('notes')
+                    }}
+                  />
+                </Field>
                 <div>
                   <Btn kind="teak" size="sm" type="submit" disabled={act.isPending}>
                     Schedule
@@ -331,7 +396,7 @@ export default function LeadDetailPage() {
               </form>
             ) : (
               <p className="muted small" style={{ marginTop: 10 }}>
-                Enquiry is closed. Move it back to an open step to schedule follow-ups.
+                This lead is closed. Move it back to an open step to schedule follow-ups.
               </p>
             )}
             {lead.follow_ups.some((f) => f.is_done) && (
@@ -367,7 +432,7 @@ export default function LeadDetailPage() {
           footer={
             <>
               <Btn onClick={() => setCompleting(null)}>Cancel</Btn>
-              <Btn kind="pri" disabled={complete.isPending} onClick={() => complete.mutate({ fid: completing.id, outcome: completing.outcome })}>
+              <Btn kind="pri" disabled={complete.isPending} onClick={() => ov.check(completing) && complete.mutate({ fid: completing.id, outcome: completing.outcome.trim() })}>
                 Done
               </Btn>
             </>
@@ -378,8 +443,8 @@ export default function LeadDetailPage() {
             value={completing.outcome}
             onPick={(v) => setCompleting({ ...completing, outcome: v })}
           />
-          <Field label="Outcome (optional)">
-            <textarea autoFocus value={completing.outcome} onChange={(e) => setCompleting({ ...completing, outcome: e.target.value })} placeholder="Tap above or type" />
+          <Field label="Outcome (optional)" error={ov.errors.outcome}>
+            <textarea autoFocus maxLength={300} value={completing.outcome} onChange={(e) => setCompleting({ ...completing, outcome: e.target.value })} placeholder="Tap above or type" />
           </Field>
         </Modal>
       )}

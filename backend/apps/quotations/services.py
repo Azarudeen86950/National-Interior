@@ -11,7 +11,7 @@ from apps.crm.models import Lead, LeadActivity
 from apps.website.models import SiteSettings
 
 from . import library
-from .calc import compute, inr
+from .calc import ExtraDiscountError, compute, inr
 from .models import Quotation, QuotationItem, QuotationProfile, QuotationSequence
 
 ITEM_FIELDS = ("room", "description", "specification", "hsn_sac", "quantity", "unit", "rate", "discount", "tax_rate")
@@ -78,6 +78,8 @@ def _save_items(quotation, items):
         objs.append(QuotationItem(quotation=quotation, order=i, **{k: it[k] for k in ITEM_FIELDS if k in it}))
     try:
         totals = compute(objs, tax_mode=quotation.tax_mode, extra_discount=quotation.extra_discount)
+    except ExtraDiscountError as exc:
+        raise ValidationError({"extra_discount": str(exc)})
     except ValueError as exc:
         raise ValidationError({"items": str(exc)})
     for obj, amount in zip(objs, totals.line_amounts):

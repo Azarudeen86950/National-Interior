@@ -3,12 +3,12 @@ import { api, toFormData } from '@/shared/api/client'
 import { Field, ImageInput, LinesInput, RowsInput, Toggle } from '../components/ui'
 
 /** Renders one field from a CMS schema entry. */
-export function FormField({ f, value, onChange }) {
+export function FormField({ f, value, onChange, error }) {
   const common = { value: value ?? '', onChange: (e) => onChange(e.target.value) }
   let input
   switch (f.type) {
     case 'textarea':
-      input = <textarea rows={f.rows || 4} {...common} placeholder={f.placeholder} />
+      input = <textarea rows={f.rows || 4} {...common} maxLength={f.max} placeholder={f.placeholder} />
       break
     case 'select':
       input = (
@@ -34,27 +34,27 @@ export function FormField({ f, value, onChange }) {
       input = <RowsInput value={value || []} onChange={onChange} />
       break
     case 'number':
-      input = <input type="number" min={f.min ?? 0} max={f.max} value={value ?? ''} onChange={(e) => onChange(e.target.value === '' ? null : Number(e.target.value))} />
+      input = <input type="number" step="1" min={f.min ?? 0} max={f.max} value={value ?? ''} onChange={(e) => onChange(e.target.value === '' ? null : Number(e.target.value))} />
       break
     case 'date':
       input = <input type="date" value={value || ''} onChange={(e) => onChange(e.target.value || null)} />
       break
     case 'email':
     case 'url':
-      input = <input type={f.type} {...common} placeholder={f.placeholder} />
+      input = <input type={f.type} {...common} maxLength={f.max ?? (f.type === 'url' ? 500 : 254)} placeholder={f.placeholder ?? (f.type === 'url' ? 'https://…' : undefined)} />
       break
     default:
       input = <input {...common} required={f.required} maxLength={f.max} placeholder={f.placeholder} />
   }
   return (
-    <Field label={`${f.label}${f.required ? ' *' : ''}`} hint={f.hint}>
+    <Field label={`${f.label}${f.required ? ' *' : ''}`} hint={f.hint} error={error}>
       {input}
     </Field>
   )
 }
 
 /** Lays fields out in rows: fields marked `half` pair up two per row. */
-export function FormGrid({ fields, values, set }) {
+export function FormGrid({ fields, values, set, errors = {} }) {
   const out = []
   for (let i = 0; i < fields.length; i++) {
     const f = fields[i]
@@ -70,13 +70,13 @@ export function FormGrid({ fields, values, set }) {
     if (f.half && n?.half && !n.section) {
       out.push(
         <div className="row" key={f.name}>
-          <FormField f={f} value={values[f.name]} onChange={(v) => set(f.name, v)} />
-          <FormField f={n} value={values[n.name]} onChange={(v) => set(n.name, v)} />
+          <FormField f={f} value={values[f.name]} onChange={(v) => set(f.name, v)} error={errors[f.name]} />
+          <FormField f={n} value={values[n.name]} onChange={(v) => set(n.name, v)} error={errors[n.name]} />
         </div>,
       )
       i++
     } else {
-      out.push(<FormField key={f.name} f={f} value={values[f.name]} onChange={(v) => set(f.name, v)} />)
+      out.push(<FormField key={f.name} f={f} value={values[f.name]} onChange={(v) => set(f.name, v)} error={errors[f.name]} />)
     }
   }
   return out

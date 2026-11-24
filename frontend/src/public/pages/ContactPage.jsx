@@ -1,4 +1,4 @@
-import { ArrowRight, Camera as Instagram, Clock, Mail, MapPin, Phone } from 'lucide-react'
+import { ArrowRight, Camera as Instagram, CirclePlay as Youtube, Clock, Mail, MapPin, Phone, Users as Facebook } from 'lucide-react'
 import { useState } from 'react'
 
 import { formatPhone } from '@/shared/format'
@@ -11,7 +11,7 @@ import { useTitle } from '../PublicLayout'
 
 export default function ContactPage() {
   useTitle('Contact')
-  const { settings: s, waUrl, telUrl, instagram } = useContact()
+  const { settings: s, waUrl, telUrl, instagram, name } = useContact()
   // One way to enquire, two speeds: the full form, or the tap-through assistant.
   const [mode, setMode] = useState('form')
   const wa = waUrl()
@@ -21,6 +21,8 @@ export default function ContactPage() {
     telUrl && [Phone, [s.phone, s.phone_2].filter(Boolean).map(formatPhone).join(' · '), telUrl],
     s?.email && [Mail, s.email, `mailto:${s.email}`],
     [Instagram, s?.instagram_handle || '@national_interior_', instagram],
+    s?.facebook_url && [Facebook, 'Facebook', s.facebook_url],
+    s?.youtube_url && [Youtube, 'YouTube', s.youtube_url],
   ].filter(Boolean)
 
   return (
@@ -43,7 +45,7 @@ export default function ContactPage() {
             />
             <div style={{ marginTop: 18 }}>
               {mode === 'form' ? (
-                <div className="box" style={{ padding: 34 }}>
+                <div className="box pad-l">
                   <h3 style={{ marginBottom: 22 }}>Request a free consultation</h3>
                   <EnquiryForm />
                 </div>
@@ -101,7 +103,7 @@ export default function ContactPage() {
               </div>
             </div>
             <div className="map rv-clip">
-              <iframe src={s.map_embed_url} title="National Interior on Google Maps" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+              <iframe src={s.map_embed_url} title={`${name} on Google Maps`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
             </div>
           </div>
         </section>

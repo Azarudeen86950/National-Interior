@@ -150,3 +150,37 @@ def test_valid_until_checked_against_saved_date_on_partial_update(api, lead):
     q = _create(api, lead)
     res = api.patch(f"/api/v1/quotations/{q['id']}/", {"valid_until": "2000-01-01"}, format="json")
     assert res.status_code == 400
+
+
+@pytest.mark.django_db
+def test_quotation_field_validation(api, lead):
+    draft = api.get(f"/api/v1/quotations/defaults/?lead={lead.pk}").data
+    bad = {
+        **draft,
+        "items": [{**ITEMS[1], "discount": "999999"}],
+        "customer_gstin": "33ABC",
+        "customer_phone": "123",
+        "customer_name": "<b>",
+    }
+    res = api.post("/api/v1/quotations/", bad, format="json")
+    assert res.status_code == 400
+    assert {"customer_gstin", "customer_phone", "customer_name", "items"} <= set(res.data)
+    # Lower-case GSTIN is accepted and stored upper-case; blank stays optional.
+    ok = _create(api, lead, customer_gstin="33abcde1234f1z5")
+    assert ok["customer_gstin"] == "33ABCDE1234F1Z5"
+    assert _create(api, lead, customer_gstin="")["customer_gstin"] == ""
+
+
+@pytest.mark.django_db
+def test_quotation_settings_validation(api):
+    res = api.patch("/api/v1/quotation-settings/", {"valid_days": 0, "number_prefix": "NI QT!", "gstin": "bad"}, format="json")
+    assert res.status_code == 400 and {"valid_days", "number_prefix", "gstin"} <= set(res.data)
+    res = api.patch("/api/v1/quotation-settings/", {"number_prefix": "ni-qt"}, format="json")
+    assert res.status_code == 200 and res.data["number_prefix"] == "NI-QT"
+
+
+@pytest.mark.django_db
+def test_extra_discount_over_total_is_reported_on_that_field(api, lead):
+    draft = api.get(f"/api/v1/quotations/defaults/?lead={lead.pk}").data
+    res = api.post("/api/v1/quotations/", {**draft, "items": ITEMS[:1], "extra_discount": "99999999"}, format="json")
+    assert res.status_code == 400 and "extra_discount" in res.data, res.data

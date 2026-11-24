@@ -1,23 +1,34 @@
-/** Mirrors backend apps/quotations/calc.py so totals update live while editing. Works in paise to avoid float errors. */
-const P = (v) => Math.round(Number(v || 0) * 100)
+/**
+ * Mirrors backend apps/quotations/calc.py so totals update live while editing.
+ * All arithmetic is in whole paise (integers) with round-half-up, exactly like Python's Decimal ROUND_HALF_UP,
+ * so the editor, the saved quotation and the PDF always agree to the paisa.
+ */
+const P = (v) => Math.round(Number(v || 0) * 100) // rupees (≤ 2 decimals) → paise
+const H = (v) => Math.round(Number(v || 0) * 100) // quantity (≤ 2 decimals) → hundredths
+/** Integer division a / b rounded half-up (a ≥ 0, b > 0). */
+const divHalfUp = (a, b) => Math.floor((2 * a + b) / (2 * b))
 
 export function computeTotals(items, { taxMode = 'INTRA', extraDiscount = 0 } = {}) {
   let subtotal = 0
   let discount = 0
   const rows = items.map((it) => {
-    const gross = Math.round(Number(it.quantity || 0) * P(it.rate))
+    const gross = divHalfUp(H(it.quantity) * P(it.rate), 100) // hundredths × paise → paise
     const disc = P(it.discount)
     subtotal += gross
     discount += disc
     return { taxable: gross - disc, rate: Number(it.tax_rate || 0) }
   })
   const lineAmounts = rows.map((r) => r.taxable)
+  const lineOver = rows.some((r) => r.taxable < 0)
   const base = rows.reduce((s, r) => s + r.taxable, 0)
-  const extra = Math.min(P(extraDiscount), Math.max(base, 0))
+  const extraAsked = P(extraDiscount)
+  const extraOver = extraAsked > Math.max(base, 0)
+  const extra = Math.min(extraAsked, Math.max(base, 0))
   if (extra && base > 0) {
+    // Shared across lines in proportion to their value; the last line takes the remainder.
     let left = extra
     rows.forEach((r, i) => {
-      const share = i === rows.length - 1 ? left : Math.round((extra * r.taxable) / base)
+      const share = i === rows.length - 1 ? left : divHalfUp(extra * Math.max(r.taxable, 0), base)
       r.taxable -= share
       left -= share
     })
@@ -27,21 +38,25 @@ export function computeTotals(items, { taxMode = 'INTRA', extraDiscount = 0 } = 
   let cgst = 0
   let sgst = 0
   let igst = 0
+  const pos = (n) => Math.max(n, 0)
   rows.forEach((r) => {
     taxable += r.taxable
-    if (taxMode === 'INTER') igst += Math.round((r.taxable * r.rate) / 100)
+    // rate may be fractional (e.g. 0.25): scale by 100 to keep integers
+    const rate100 = Math.round(r.rate * 100)
+    if (taxMode === 'INTER') igst += divHalfUp(pos(r.taxable) * rate100, 10000)
     else if (taxMode === 'INTRA') {
-      const half = Math.round((r.taxable * r.rate) / 200)
+      const half = divHalfUp(pos(r.taxable) * rate100, 20000)
       cgst += half
       sgst += half
     }
   })
   const exact = taxable + cgst + sgst + igst
-  const total = Math.round(exact / 100) * 100
+  const total = exact >= 0 ? divHalfUp(exact, 100) * 100 : -divHalfUp(-exact, 100) * 100
   const rates = [...new Set(rows.map((r) => r.rate))].sort((a, b) => a - b)
   return {
     subtotal: subtotal / 100,
     discount: discount / 100,
+    itemDiscount: (discount - extra) / 100,
     taxable: taxable / 100,
     cgst: cgst / 100,
     sgst: sgst / 100,
@@ -50,8 +65,22 @@ export function computeTotals(items, { taxMode = 'INTRA', extraDiscount = 0 } = 
     total: total / 100,
     lineAmounts: lineAmounts.map((x) => x / 100),
     rates,
-    overDiscount: P(extraDiscount) > base || rows.some((r, i) => lineAmounts[i] < 0),
+    lineOver,
+    extraOver,
+    overDiscount: lineOver || extraOver,
   }
+}
+
+/** Payment-stage amounts in whole rupees, the last stage taking the remainder — same as calc.stage_amounts. */
+export function stageAmounts(total, schedule) {
+  const t = P(total)
+  let left = t
+  return schedule.map((s, i) => {
+    if (i === schedule.length - 1) return left / 100
+    const amt = divHalfUp(t * Math.round(Number(s.percent || 0) * 100), 1000000) * 100
+    left -= amt
+    return amt / 100
+  })
 }
 
 export const inr = (n, decimals = 2) =>
@@ -73,4 +102,8 @@ function words(n) {
   if (n) parts.push(b1000(n))
   return parts.join(' ')
 }
-export const rupeesInWords = (amount) => `Rupees ${words(Math.floor(Number(amount || 0))) || 'zero'} only`
+export function rupeesInWords(amount) {
+  const n = Number(amount || 0)
+  const text = `Rupees ${words(Math.floor(Math.abs(n))) || 'zero'} only`
+  return n < 0 ? `Minus ${text.toLowerCase()}` : text
+}
