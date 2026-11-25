@@ -300,3 +300,23 @@ class InstagramConnection(TimeStampedModel):
 
     def __str__(self):
         return f"Instagram @{self.username}" if self.username else "Instagram (not connected)"
+
+
+class LegalPage(TimeStampedModel):
+    """Privacy policy and terms & conditions, edited under Website → Legal pages (format: see legal_defaults.py)."""
+
+    class Slug(models.TextChoices):
+        PRIVACY = "privacy-policy", "Privacy policy"
+        TERMS = "terms-and-conditions", "Terms & conditions"
+
+    slug = models.SlugField(max_length=40, unique=True, choices=Slug.choices)
+    title = models.CharField(max_length=120)
+    intro = models.CharField(max_length=400, blank=True)
+    body = models.TextField()
+    updated_on = models.DateField(help_text='Shown as "Last updated" on the page')
+
+    class Meta:
+        ordering = ["slug"]
+
+    def __str__(self):
+        return self.get_slug_display()

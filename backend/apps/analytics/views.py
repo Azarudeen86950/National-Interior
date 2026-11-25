@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from django.db.models import Avg, Count, Q, Sum
+from django.db.models import Avg, Count, F, Q, Sum
 from django.db.models.functions import TruncMonth
 from django.utils import timezone
 from drf_spectacular.types import OpenApiTypes
@@ -14,7 +14,6 @@ from apps.core.permissions import RoleAccess
 from apps.crm.models import FollowUp, Lead, LeadActivity
 from apps.crm.serializers import FollowUpSerializer, LeadListSerializer
 from apps.quotations.models import Quotation
-from apps.website.models import Project, Service, Testimonial
 
 
 def _labelled(qs, field, choices):
@@ -44,47 +43,69 @@ def _series(qs, date_field, starts, **aggregates):
 
 
 class DashboardView(APIView):
-    """Today at a glance: headline numbers, what's due and the newest leads. Charts live on Business analytics."""
+    """Today at a glance: the headline blocks, my follow-ups due and leads waiting for a first call. Charts live on Business analytics."""
 
     permission_classes = [RoleAccess]
     read_roles = (Role.OWNER, Role.MANAGER, Role.STAFF)
 
     @extend_schema(responses=inline_serializer("Dashboard", {
-        "kpis": serializers.DictField(), "due_follow_ups": FollowUpSerializer(many=True),
-        "recent_leads": LeadListSerializer(many=True), "content": serializers.DictField(),
+        "kpis": serializers.DictField(), "money": serializers.DictField(allow_null=True),
+        "my_follow_ups": FollowUpSerializer(many=True), "waiting_first_call": LeadListSerializer(many=True),
     }))
     def get(self, request):
+        from apps.billing.models import Expense, Invoice, Receipt
+        from apps.crm.models import Task
+
+        user = request.user
         now = timezone.localtime()
         today = now.replace(hour=0, minute=0, second=0, microsecond=0)
+        tomorrow = today + timedelta(days=1)
         month_start = today.replace(day=1)
 
         leads = Lead.objects.all()
-        won = leads.filter(status=Lead.Status.WON).count()
-        closed = won + leads.filter(status=Lead.Status.LOST).count()
         pending = FollowUp.objects.filter(completed_at__isnull=True, lead__status__in=Lead.OPEN_STATUSES)
-        due = pending.filter(due_at__lt=today + timedelta(days=1)).select_related("lead", "assigned_to")[:8]
+        mine_due = pending.filter(assigned_to=user, due_at__lt=tomorrow).select_related("lead", "assigned_to").order_by("due_at")
+        my_tasks = Task.objects.filter(assigned_to=user, completed_at__isnull=True)
+        waiting = leads.filter(status=Lead.Status.NEW).select_related("assigned_to").prefetch_related("follow_ups").order_by("created_at")
 
-        return Response(
-            {
-                "kpis": {
-                    "total_leads": leads.count(),
-                    "new_leads": leads.filter(status=Lead.Status.NEW).count(),
-                    "open_leads": leads.filter(status__in=Lead.OPEN_STATUSES).count(),
-                    "this_month": leads.filter(created_at__gte=month_start).count(),
-                    "won": won,
-                    "conversion_rate": round(won * 100 / closed, 1) if closed else None,
-                    "overdue_follow_ups": pending.filter(due_at__lt=today).count(),
-                    "today_follow_ups": pending.filter(due_at__gte=today, due_at__lt=today + timedelta(days=1)).count(),
-                },
-                "due_follow_ups": FollowUpSerializer(due, many=True).data,
-                "recent_leads": LeadListSerializer(leads.prefetch_related("follow_ups").select_related("assigned_to")[:6], many=True).data,
-                "content": {
-                    "services": Service.objects.filter(is_published=True).count(),
-                    "projects": Project.objects.filter(is_published=True).count(),
-                    "testimonials": Testimonial.objects.filter(is_published=True).count(),
-                },
+        data = {
+            "kpis": {
+                "new_enquiries": leads.filter(created_at__gte=today - timedelta(days=6)).count(),
+                "new_today": leads.filter(created_at__gte=today).count(),
+                "new_leads": waiting.count(),  # sidebar badge: leads still waiting for a first call
+                "team_follow_ups_today": pending.filter(due_at__gte=today, due_at__lt=tomorrow).count(),
+                "today_follow_ups": pending.filter(due_at__gte=today, due_at__lt=tomorrow).count(),
+                "overdue_follow_ups": pending.filter(due_at__lt=today).count(),
+                "my_tasks_today": my_tasks.filter(due_date__lte=today.date()).count(),
+                "my_tasks_overdue": my_tasks.filter(due_date__lt=today.date()).count(),
+                "my_tasks_open": my_tasks.count(),
+            },
+            "money": None,
+            "my_follow_ups": FollowUpSerializer(mine_due[:12], many=True).data,
+            "my_follow_ups_count": mine_due.count(),
+            "waiting_first_call": LeadListSerializer(waiting[:8], many=True).data,
+            "waiting_first_call_count": waiting.count(),
+        }
+        if user.role in (Role.OWNER, Role.MANAGER):
+            day = today.date()
+            issued = Invoice.objects.filter(status=Invoice.Status.ISSUED)
+            unpaid = issued.filter(amount_paid__lt=F("total"))
+            month_inv = issued.filter(date__gte=month_start.date(), date__lte=day)
+            out_tax = month_inv.aggregate(t=Sum(F("cgst_total") + F("sgst_total") + F("igst_total")))["t"] or 0
+            in_tax = Expense.objects.filter(date__gte=month_start.date(), date__lte=day).aggregate(t=Sum("gst_amount"))["t"] or 0
+            data["money"] = {
+                "to_collect": unpaid.aggregate(t=Sum(F("total") - F("amount_paid")))["t"] or 0,
+                "to_collect_invoices": unpaid.count(),
+                "overdue": unpaid.filter(due_date__lt=day).aggregate(t=Sum(F("total") - F("amount_paid")))["t"] or 0,
+                "collected_month": Receipt.objects.filter(date__gte=month_start.date(), date__lte=day).aggregate(t=Sum("amount"))["t"] or 0,
+                "invoiced_month": month_inv.aggregate(t=Sum("total"))["t"] or 0,
+                "invoices_month": month_inv.count(),
+                "gst_output_month": out_tax,
+                "gst_input_month": in_tax,
+                "gst_payable_month": out_tax - in_tax,
+                "month_label": now.strftime("%B"),
             }
-        )
+        return Response(data)
 
 
 PERIODS = (3, 6, 12, 24)

@@ -5,6 +5,7 @@ import {
   ExternalLink,
   Film,
   Layers,
+  Scale,
   ListOrdered,
   MessageSquareQuote,
   Settings,
@@ -23,6 +24,7 @@ export const WEBSITE_SECTIONS = [
   ['process', 'Process steps', ListOrdered, 'The six-step “how we work” timeline', '/services#process'],
   ['materials', 'Materials', Layers, 'UPVC, Polywood and the comparison table', '/services#materials'],
   ['reels', 'Instagram reels', Clapperboard, 'Reels that play on the website', '/projects#instagram'],
+  ['legal', 'Legal pages', Scale, 'Privacy policy and terms & conditions, linked from the footer', '/privacy-policy'],
 ]
 
 export default function WebsiteLayout() {

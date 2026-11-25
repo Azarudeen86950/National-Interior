@@ -3,10 +3,10 @@ from datetime import datetime, timedelta
 from django.utils import timezone
 from rest_framework import serializers
 
-from apps.accounts.models import User
+from apps.accounts.models import Role, User
 from apps.core.fields import IndianPhoneField, NameField
 
-from .models import FollowUp, Lead, LeadActivity
+from .models import FollowUp, Lead, LeadActivity, Task
 
 
 class LeadActivitySerializer(serializers.ModelSerializer):
@@ -118,3 +118,42 @@ class FollowUpCreateSerializer(serializers.Serializer):
 
 class CompleteFollowUpSerializer(serializers.Serializer):
     outcome = serializers.CharField(max_length=300, required=False, allow_blank=True, default="")
+
+
+class TaskSerializer(serializers.ModelSerializer):
+    done = serializers.BooleanField(required=False, write_only=True)
+    is_done = serializers.SerializerMethodField()
+    assigned_to = serializers.PrimaryKeyRelatedField(queryset=User.objects.filter(is_active=True), required=False)
+    assigned_to_name = serializers.CharField(source="assigned_to.full_name", read_only=True)
+    created_by_name = serializers.CharField(source="created_by.full_name", read_only=True, default=None)
+    lead = serializers.PrimaryKeyRelatedField(queryset=Lead.objects.all(), required=False, allow_null=True)
+    lead_name = serializers.CharField(source="lead.name", read_only=True, default=None)
+
+    class Meta:
+        model = Task
+        fields = [
+            "id", "title", "notes", "due_date", "is_urgent", "lead", "lead_name", "assigned_to", "assigned_to_name",
+            "created_by_name", "done", "is_done", "completed_at", "created_at",
+        ]
+        read_only_fields = ["completed_at", "created_at"]
+
+    def get_is_done(self, obj) -> bool:
+        return obj.completed_at is not None
+
+    def validate_title(self, value):
+        value = " ".join(value.split())
+        if len(value) < 2:
+            raise serializers.ValidationError("Say what needs doing.")
+        return value
+
+    def validate_due_date(self, value):
+        # Past dates are fine when editing (an overdue task), but a new task can't start overdue.
+        if value and self.instance is None and value < timezone.localdate():
+            raise serializers.ValidationError("Pick today or a later date.")
+        return value
+
+    def validate_assigned_to(self, user):
+        me = self.context["request"].user
+        if user != me and me.role == Role.STAFF:
+            raise serializers.ValidationError("Only the owner or a manager can give tasks to others.")
+        return user

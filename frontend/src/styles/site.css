@@ -797,3 +797,32 @@ video, iframe, canvas { max-width: 100% }
 .spager button:disabled { opacity: .35; cursor: default }
 @media (hover: hover) and (pointer: fine) { .spager button:not(:disabled):not(.on):hover { border-color: var(--teak); color: var(--teak) } }
 .spager-info { flex-basis: 100%; text-align: center; color: var(--mute); font-size: .85rem }
+
+/* ---------- footer legal link ---------- */
+.fbot { align-items: center }
+.fbot .fbot-legal { display: inline-flex; gap: 18px; flex-wrap: wrap }
+.fbot .fbot-legal a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(243, 236, 228, .35) }
+@media (hover: hover) and (pointer: fine) { .fbot .fbot-legal a:hover { color: #f3ece4; text-decoration-color: currentColor } }
+/* Bottom bar: copyright left · HaizoTech credit centred · legal links right (stacked on phones). */
+@media (min-width: 761px) {
+  .fbot { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) }
+  .fbot .fbot-credit { text-align: center }
+  .fbot .fbot-legal { justify-self: end }
+}
+.fbot .fbot-credit a { color: #d4c7b7; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(243, 236, 228, .35) }
+
+/* ---------- privacy policy ---------- */
+.legal-wrap { padding-top: 0 !important }
+.legal { max-width: 74ch; color: var(--ink) }
+.legal-meta { color: var(--mute); font-size: .88rem; padding-bottom: 18px; border-bottom: 1px solid var(--line); margin-bottom: 8px }
+.legal h2 { font-size: clamp(1.25rem, 2.2vw, 1.6rem); margin: 38px 0 12px }
+.legal p, .legal li { color: #4d4239; line-height: 1.75 }
+.legal p + p { margin-top: 12px }
+.legal ul { margin: 12px 0 0 1.2em; display: grid; gap: 8px }
+.legal a { color: var(--teak); text-decoration: underline; text-underline-offset: 3px }
+.legal-contact { display: grid; gap: 4px; padding: 20px 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg2); color: #4d4239 }
+.legal-contact b { color: var(--ink) }
+/* The floating WhatsApp button sits bottom-right; leave room under the footer so the last row (Privacy policy) can still be tapped. */
+@media (max-width: 760px) { .foot { padding-bottom: 104px } }
+.legal ul + p { margin-top: 14px }
+.legal mark { background: #fbe7dc; color: var(--bad); border-radius: 4px; padding: 0 3px }

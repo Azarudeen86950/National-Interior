@@ -1,7 +1,7 @@
 from datetime import timedelta
 
 from django.core.exceptions import ValidationError as DjangoValidationError
-from django.db.models import Count, Prefetch
+from django.db.models import Count, Prefetch, Q
 from rest_framework.filters import SearchFilter
 from django.utils import timezone
 from django_filters import rest_framework as filters
@@ -15,7 +15,7 @@ from apps.core.permissions import RoleAccess
 
 from . import serializers as s
 from . import services
-from .models import FollowUp, Lead
+from .models import FollowUp, Lead, Task
 
 TEAM = (Role.OWNER, Role.MANAGER, Role.STAFF)
 
@@ -184,3 +184,58 @@ class FollowUpViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
         except DjangoValidationError as exc:
             raise _drf(exc)
         return Response(s.FollowUpSerializer(follow_up).data, status=status.HTTP_200_OK)
+
+
+class TaskViewSet(viewsets.ModelViewSet):
+    """To-dos for the dashboard's "My tasks" block.
+
+    ?scope=mine (default) → assigned to me · ?scope=team → everyone's (owner/manager) ·
+    ?status=open|done|all (default open, plus anything finished today so it can be un-ticked).
+    PATCH {"done": true|false} ticks a task off or reopens it.
+    """
+
+    permission_classes = [RoleAccess]
+    read_roles = TEAM
+    write_roles = TEAM
+    serializer_class = s.TaskSerializer
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+
+    def get_queryset(self):
+        user = self.request.user
+        qs = Task.objects.select_related("assigned_to", "lead", "created_by")
+        if self.action != "list":
+            # Staff reach only their own tasks or ones they handed out; owner/manager reach all.
+            return qs if user.role != Role.STAFF else qs.filter(Q(assigned_to=user) | Q(created_by=user))
+        scope = self.request.query_params.get("scope", "mine")
+        qs = qs if scope == "team" and user.role != Role.STAFF else qs.filter(assigned_to=user)
+        status_ = self.request.query_params.get("status", "open")
+        today = timezone.localtime().replace(hour=0, minute=0, second=0, microsecond=0)
+        if status_ == "open":
+            qs = qs.filter(Q(completed_at__isnull=True) | Q(completed_at__gte=today))
+        elif status_ == "done":
+            qs = qs.filter(completed_at__isnull=False).order_by("-completed_at")
+        return qs
+
+    def _apply_done(self, task, done):
+        if done is None:
+            return
+        task.completed_at = timezone.now() if done else None
+        task.save(update_fields=["completed_at", "updated_at"])
+
+    def perform_create(self, serializer):
+        data = dict(serializer.validated_data)
+        done = data.pop("done", None)
+        task = Task.objects.create(**{"assigned_to": self.request.user, **data}, created_by=self.request.user)
+        self._apply_done(task, done)
+        serializer.instance = task
+
+    def perform_update(self, serializer):
+        done = serializer.validated_data.pop("done", None)
+        task = serializer.save()
+        self._apply_done(task, done)
+
+    def perform_destroy(self, instance):
+        user = self.request.user
+        if user.role == Role.STAFF and instance.created_by_id != user.pk:
+            raise PermissionDenied("Only the person who added this task, or a manager, can delete it.")
+        instance.delete()

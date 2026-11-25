@@ -2,6 +2,7 @@ import logging
 import re
 
 from django.db.models import Q
+from django.utils import timezone
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import generics, mixins, status, viewsets
@@ -19,6 +20,7 @@ from apps.crm.services import submit_enquiry
 from . import instagram
 from . import serializers as s
 from .models import (
+    LegalPage,
     Faq,
     HeroSlide,
     InstagramReel,
@@ -236,3 +238,61 @@ class CmsInstagramSyncView(CmsMixin, APIView):
     @extend_schema(request=None, responses={200: OpenApiTypes.OBJECT})
     def post(self, request):
         return Response(instagram.sync(force=True))
+
+
+def legal_page(slug):
+    """The saved page, created from the default text the first time it's asked for."""
+    from .legal_defaults import DEFAULTS
+
+    if slug not in DEFAULTS:
+        from django.http import Http404
+
+        raise Http404
+    page, _ = LegalPage.objects.get_or_create(slug=slug, defaults={**DEFAULTS[slug], "updated_on": timezone.localdate()})
+    return page
+
+
+class PublicLegalView(PublicMixin, APIView):
+    @extend_schema(responses=s.LegalPageSerializer)
+    def get(self, request, slug):
+        return Response(s.LegalPageSerializer(legal_page(slug)).data)
+
+
+class CmsLegalListView(CmsMixin, APIView):
+    @extend_schema(responses=s.LegalPageSerializer(many=True))
+    def get(self, request):
+        return Response([s.LegalPageSerializer(legal_page(slug)).data for slug in LegalPage.Slug.values])
+
+
+class CmsLegalView(CmsMixin, APIView):
+    """PATCH title / intro / body. Any change moves the "last updated" date to today."""
+
+    http_method_names = ["get", "patch", "head", "options"]
+
+    @extend_schema(responses=s.LegalPageSerializer)
+    def get(self, request, slug):
+        return Response(s.LegalPageSerializer(legal_page(slug)).data)
+
+    @extend_schema(request=s.LegalPageSerializer, responses=s.LegalPageSerializer)
+    def patch(self, request, slug):
+        page = legal_page(slug)
+        ser = s.LegalPageSerializer(page, data=request.data, partial=True)
+        ser.is_valid(raise_exception=True)
+        if any(getattr(page, k) != v for k, v in ser.validated_data.items()):
+            ser.save(updated_on=timezone.localdate())
+        return Response(s.LegalPageSerializer(page).data)
+
+
+class CmsLegalResetView(CmsMixin, APIView):
+    """POST: put the page back to the original text."""
+
+    @extend_schema(request=None, responses=s.LegalPageSerializer)
+    def post(self, request, slug):
+        from .legal_defaults import DEFAULTS
+
+        page = legal_page(slug)
+        for k, v in DEFAULTS[slug].items():
+            setattr(page, k, v)
+        page.updated_on = timezone.localdate()
+        page.save()
+        return Response(s.LegalPageSerializer(page).data)

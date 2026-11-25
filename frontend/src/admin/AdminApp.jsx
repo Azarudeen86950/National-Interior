@@ -28,6 +28,7 @@ import QuotationsPage from './quotes/QuotationsPage'
 import UsersPage from './pages/UsersPage'
 import { CmsPage } from './website/CmsPage'
 import { CMS } from './website/config'
+import LegalPagesEditor from './website/LegalPagesEditor'
 import SettingsPage from './website/SettingsPage'
 import WebsiteLayout from './website/WebsiteLayout'
 
@@ -102,6 +103,7 @@ export default function AdminApp() {
               >
                 <Route index element={<Navigate to="settings" replace />} />
                 <Route path="settings" element={<SettingsPage />} />
+                <Route path="legal" element={<LegalPagesEditor />} />
                 {Object.entries(CMS).map(([key, cfg]) => (
                   <Route key={key} path={key} element={<CmsPage key={key} cfg={cfg} />} />
                 ))}

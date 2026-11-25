@@ -154,7 +154,8 @@ export default function PublicLayout() {
                 <img src="/brand/logo-light.png" alt={name} />
               </Link>
               <p style={{ marginTop: 18, maxWidth: '36ch', fontSize: '.93rem' }}>
-                {settings?.tagline || 'UPVC and Polywood interiors designed for modern Tamil Nadu homes.'} Based in {settings?.area || 'Podanur, Coimbatore'}.
+                {settings?.tagline || 'UPVC and Polywood interiors designed for modern Tamil Nadu homes.'} Based in {settings?.area || 'Podanur, Coimbatore'}, serving homes across{' '}
+                {settings?.service_area?.replace(/^All of /, '') || 'Tamil Nadu'}.
               </p>
             </div>
             <div>
@@ -229,14 +230,19 @@ export default function PublicLayout() {
             ))}
           </div>
           <div className="fbot">
-            <span>
-              © {new Date().getFullYear()}{' '}
+            <span className="fbot-copy">
+              © {new Date().getFullYear()} {name}. All rights reserved.
+            </span>
+            <span className="fbot-credit">
+              Designed and built by{' '}
               <a href="https://haizotech.com/" target="_blank" rel="noopener noreferrer">
                 HaizoTech
               </a>
-              . All rights reserved.
             </span>
-            <span>Serving homes across {settings?.service_area?.replace(/^All of /, '') || 'Tamil Nadu'}</span>
+            <span className="fbot-legal">
+              <Link to="/privacy-policy">Privacy policy</Link>
+              <Link to="/terms-and-conditions">Terms &amp; conditions</Link>
+            </span>
           </div>
         </div>
       </footer>

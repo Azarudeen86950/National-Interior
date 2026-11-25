@@ -12,6 +12,7 @@ from apps.crm.models import Lead
 
 from .instagram import embed_url
 from .models import (
+    LegalPage,
     Faq,
     HeroSlide,
     InstagramReel,
@@ -307,3 +308,28 @@ class CmsReelSerializer(ContentSerializer):
         elif not (attrs.get("url") if "url" in attrs else getattr(self.instance, "url", "")):
             raise serializers.ValidationError({"url": "Paste the reel's link from Instagram."})
         return attrs
+
+
+class LegalPageSerializer(serializers.ModelSerializer):
+    name = serializers.CharField(source="get_slug_display", read_only=True)
+
+    class Meta:
+        model = LegalPage
+        fields = ["slug", "name", "title", "intro", "body", "updated_on"]
+        read_only_fields = ["slug", "updated_on"]
+        extra_kwargs = {"body": {"max_length": 30000}}
+
+    def validate_title(self, value):
+        value = value.strip()
+        if not value.replace("*", "").strip():
+            raise serializers.ValidationError("Give the page a title.")
+        return value
+
+    def validate_body(self, value):
+        value = value.replace("\r\n", "\n").strip()
+        if len(value) < 50:
+            raise serializers.ValidationError("The page needs some text — at least a few sentences.")
+        return value
+
+    def validate_intro(self, value):
+        return value.strip()

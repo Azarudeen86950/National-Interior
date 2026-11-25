@@ -130,3 +130,23 @@ class FollowUp(TimeStampedModel):
 
     def __str__(self):
         return f"{self.get_kind_display()} with {self.lead.name}"
+
+
+class Task(TimeStampedModel):
+    """A to-do for someone on the team (managed from the dashboard's "My tasks" block), optionally about a lead."""
+
+    title = models.CharField(max_length=200)
+    notes = models.CharField(max_length=500, blank=True)
+    due_date = models.DateField(null=True, blank=True, db_index=True)
+    is_urgent = models.BooleanField(default=False)
+    lead = models.ForeignKey(Lead, null=True, blank=True, on_delete=models.CASCADE, related_name="tasks")
+    assigned_to = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="tasks")
+    completed_at = models.DateTimeField(null=True, blank=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+
+    class Meta:
+        # Open first; then by due date (no date last), urgent first.
+        ordering = [models.F("completed_at").desc(nulls_first=True), models.F("due_date").asc(nulls_last=True), "-is_urgent", "id"]
+
+    def __str__(self):
+        return self.title

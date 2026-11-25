@@ -7,6 +7,7 @@ import AboutPage from '@/public/pages/AboutPage'
 import ContactPage from '@/public/pages/ContactPage'
 import HomePage from '@/public/pages/HomePage'
 import NotFoundPage from '@/public/pages/NotFoundPage'
+import LegalPage from '@/public/pages/LegalPage'
 import ProjectDetailPage from '@/public/pages/ProjectDetailPage'
 import ProjectsPage from '@/public/pages/ProjectsPage'
 import ServiceDetailPage from '@/public/pages/ServiceDetailPage'
@@ -43,6 +44,10 @@ createRoot(document.getElementById('root')).render(
           <Route path="materials" element={<Navigate to={{ pathname: '/services', hash: '#materials' }} replace />} />
           <Route path="process" element={<Navigate to={{ pathname: '/services', hash: '#process' }} replace />} />
           <Route path="contact" element={<ContactPage />} />
+          <Route path="privacy-policy" element={<LegalPage key="privacy" slug="privacy-policy" />} />
+          <Route path="terms-and-conditions" element={<LegalPage key="terms" slug="terms-and-conditions" />} />
+          <Route path="privacy" element={<Navigate to="/privacy-policy" replace />} />
+          <Route path="terms" element={<Navigate to="/terms-and-conditions" replace />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

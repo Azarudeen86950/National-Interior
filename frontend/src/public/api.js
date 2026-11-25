@@ -19,6 +19,7 @@ export const useMaterials = () => useQuery({ queryKey: ['site', 'materials'], qu
 export const useTestimonials = () => useQuery({ queryKey: ['site', 'testimonials'], queryFn: () => get('/website/testimonials/'), ...opts })
 export const useReels = () => useQuery({ queryKey: ['site', 'reels'], queryFn: () => get('/website/reels/'), ...opts })
 
+export const useLegal = (slug) => useQuery({ queryKey: ['site', 'legal', slug], queryFn: () => get(`/website/legal/${slug}/`), retry: false, ...opts })
 export const submitEnquiry = (data) => api.post('/website/enquiry/', data).then((r) => r.data)
 
 /** Project filter buttons, in display order. Keys match WorkCategory on the backend. */

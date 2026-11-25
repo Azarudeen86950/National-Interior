@@ -131,7 +131,7 @@ def test_lead_pipeline(seeded, client):
     res = client.post(f"/api/v1/crm/leads/{lead_id}/status/", {"status": "SITE_VISIT", "note": "Visit fixed"}, format="json")
     assert res.data["status"] == "SITE_VISIT"
     res = client.get("/api/v1/analytics/dashboard/")
-    assert res.status_code == 200 and res.data["kpis"]["total_leads"] == 1
+    assert res.status_code == 200 and res.data["kpis"]["new_enquiries"] == 1
 
 
 @pytest.mark.django_db
@@ -204,3 +204,27 @@ def test_admin_form_validation(seeded, client):
     lead_id = client.post("/api/v1/crm/leads/", {"name": "Karthik", "phone": "9876500000", "source": "PHONE"}, format="json").data["id"]
     res = client.post(f"/api/v1/crm/leads/{lead_id}/follow-ups/", {"due_at": "2020-01-01T10:00:00+05:30", "kind": "CALL"}, format="json")
     assert res.status_code == 400 and "due_at" in res.data
+
+
+@pytest.mark.django_db
+def test_legal_pages_are_editable_and_restorable(seeded, client):
+    from datetime import date
+
+    from apps.website.models import LegalPage
+
+    pub = client.get("/api/v1/website/legal/privacy-policy/")
+    assert pub.status_code == 200 and "{business_name}" in pub.data["body"]
+    assert client.get("/api/v1/website/legal/terms-and-conditions/").status_code == 200
+    assert client.get("/api/v1/website/legal/cookie-policy/").status_code == 404
+    assert client.patch("/api/v1/cms/legal/privacy-policy/", {"body": "x" * 60}, format="json").status_code == 401
+
+    login(client, "owner@test.in", "Owner-pass-123")
+    LegalPage.objects.filter(slug="privacy-policy").update(updated_on=date(2020, 1, 1))
+    bad = client.patch("/api/v1/cms/legal/privacy-policy/", {"body": "too short", "title": "**"}, format="json")
+    assert bad.status_code == 400 and {"body", "title"} <= set(bad.data)
+    ok = client.patch("/api/v1/cms/legal/privacy-policy/", {"title": "Our *Privacy*", "body": "## Hello\n\nWe keep your data safe and never sell it to anyone."}, format="json")
+    assert ok.status_code == 200 and ok.data["updated_on"] != "2020-01-01"
+    assert client.get("/api/v1/website/legal/privacy-policy/").data["title"] == "Our *Privacy*"
+    reset = client.post("/api/v1/cms/legal/privacy-policy/reset/")
+    assert reset.status_code == 200 and reset.data["title"] == "Privacy *Policy.*"
+    assert len(client.get("/api/v1/cms/legal/").data) == 2
