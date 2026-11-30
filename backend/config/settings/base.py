@@ -11,6 +11,10 @@ env = environ.Env()
 environ.Env.read_env(BASE_DIR / ".env")
 
 SECRET_KEY = env("DJANGO_SECRET_KEY")
+
+# The public website's address, e.g. https://nationalinterior.in — used for absolute links in sitemap.xml
+# and robots.txt. Leave blank to use whatever domain the request came in on.
+SITE_URL = env("SITE_URL", default="")
 DEBUG = env.bool("DJANGO_DEBUG", default=False)
 ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS", default=["localhost", "127.0.0.1"])
 
@@ -21,6 +25,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.sitemaps",
     # third party
     "rest_framework",
     "rest_framework_simplejwt.token_blacklist",

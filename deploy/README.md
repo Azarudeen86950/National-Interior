@@ -202,6 +202,8 @@ After a few days of HTTPS working, set `SECURE_HSTS_SECONDS=31536000` in `.env` 
   - Upload a photo in Website → Services. It should show on the Services page.
   - Open a quotation PDF. The ₹ sign should print.
 - Send the contact form once. The enquiry should appear in Leads.
+- `https://yourdomain.com/sitemap.xml` lists the pages with `https://yourdomain.com/...` links, and `/robots.txt` ends with the sitemap's address. If the links show a different domain, check `SITE_URL` in `.env`.
+- Add the site to [Google Search Console](https://search.google.com/search-console) and submit `https://yourdomain.com/sitemap.xml` under Sitemaps.
 
 ## 10. Updating the site later
 

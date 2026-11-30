@@ -84,7 +84,7 @@ export function CtaBlock({ title = 'Planning Your Dream Kitchen or Home Interior
           <h2 style={{ marginTop: 16 }}>{title}</h2>
           <p className="lead">
             Let&apos;s understand your space, requirements and budget. Speak with {name} to explore the right UPVC
-            and Polywood solutions for your home.
+            and Plywood solutions for your home.
           </p>
           <div className="row-btns">
             <Link to="/contact" className="btn btn-w">

@@ -6,7 +6,7 @@ import { useContact } from '../hooks'
 import { useTitle } from '../PublicLayout'
 
 const VALUES = [
-  ['Transparent', 'Itemised quotations and honest advice — including when UPVC or Polywood isn’t the right choice.'],
+  ['Transparent', 'Itemised quotations and honest advice — including when UPVC or Plywood isn’t the right choice.'],
   ['Practical', 'Designs planned around cooking habits, storage needs and Tamil Nadu weather.'],
   ['Personal', 'The owner stays involved from consultation to handover.'],
 ]
@@ -14,7 +14,9 @@ const VALUES = [
 const VALUE_ICONS = [ScrollText, Ruler, UserRound]
 
 export default function AboutPage() {
-  useTitle('About')
+  useTitle('About', {
+    description: 'Meet the Podanur, Coimbatore team behind our UPVC and Plywood interiors — how we design, build and install kitchens, wardrobes and full homes across Tamil Nadu.',
+  })
   const { settings: s, waUrl, instagram } = useContact()
   const story = (s?.about_story || '').split(/\n\s*\n/).filter(Boolean)
   const stats = s ? [[s.stat_projects, 'Projects completed'], [s.stat_years, 'Years of experience'], [s.stat_clients, 'Happy families']].filter(([v]) => v > 0) : []
@@ -68,7 +70,7 @@ export default function AboutPage() {
                 </tr>
                 <tr>
                   <td>Works</td>
-                  <td>UPVC works · Polywood works</td>
+                  <td>UPVC works · Plywood works</td>
                 </tr>
                 {s?.year_established && (
                   <tr>
@@ -121,7 +123,7 @@ export default function AboutPage() {
             </h2>
             <p className="lead">
               {s?.owner_name?.split(' ')[0] || 'Azar'} leads every project personally and shares practical advice in Tamil on Instagram — kitchen walkthroughs,
-              before-and-afters and honest UPVC vs Polywood demos.
+              before-and-afters and honest UPVC vs Plywood demos.
             </p>
             <div className="row-btns" style={{ marginTop: 28 }}>
               <a href={instagram} target="_blank" rel="noopener noreferrer" className="btn btn-o">
@@ -155,7 +157,7 @@ export default function AboutPage() {
           </div>
           <div>
             <p className="lead">
-              We compare UPVC and Polywood openly with plywood and aluminium — including where they aren&apos;t the right choice — so you can decide with
+              We compare UPVC and Plywood openly with each other and with aluminium — including where they aren&apos;t the right choice — so you can decide with
               confidence.
             </p>
             <Link to="/services#materials" className="btn btn-p" style={{ marginTop: 28 }}>

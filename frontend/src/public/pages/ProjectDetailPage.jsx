@@ -15,7 +15,12 @@ export default function ProjectDetailPage() {
   const { data: p, isLoading, isError } = useProject(slug)
   const { data: all = [] } = useProjects()
   const [lb, setLb] = useState(null)
-  useTitle(p?.title)
+  useTitle(p?.seo_title || p?.title, {
+    description: p?.seo_description || p?.summary,
+    image: p?.cover_image || p?.images?.[0]?.image,
+    type: 'article',
+    noindex: isError,
+  })
 
   if (isError) return <NotFoundPage />
   if (isLoading || !p)

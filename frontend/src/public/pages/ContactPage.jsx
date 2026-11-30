@@ -10,7 +10,9 @@ import { useContact } from '../hooks'
 import { useTitle } from '../PublicLayout'
 
 export default function ContactPage() {
-  useTitle('Contact')
+  useTitle('Contact', {
+    description: 'Request a free consultation, call or message us on WhatsApp. Visit our studio in Podanur, Coimbatore — serving homes across Tamil Nadu.',
+  })
   const { settings: s, waUrl, telUrl, instagram, name } = useContact()
   // One way to enquire, two speeds: the full form, or the tap-through assistant.
   const [mode, setMode] = useState('form')
@@ -33,8 +35,9 @@ export default function ContactPage() {
         lead="Leave a few details and we'll call you back — or message us on WhatsApp for the quickest reply."
       />
       <section className="flush">
-        <div className="wrap grid2">
-          <div>
+        {/* Switch on its own row, so the form and the contact column start and end level with each other. */}
+        <div className="wrap contact-grid">
+          <div className="contact-switch">
             <LineSwitch
               options={[
                 ['form', 'Quick form'],
@@ -43,18 +46,18 @@ export default function ContactPage() {
               value={mode}
               onChange={setMode}
             />
-            <div style={{ marginTop: 18 }}>
-              {mode === 'form' ? (
-                <div className="box pad-l">
-                  <h3 style={{ marginBottom: 22 }}>Request a free consultation</h3>
-                  <EnquiryForm />
-                </div>
-              ) : (
-                <Assistant />
-              )}
-            </div>
           </div>
-          <div>
+          <div className="contact-main">
+            {mode === 'form' ? (
+              <div className="box pad-l">
+                <h3 style={{ marginBottom: 22 }}>Request a free consultation</h3>
+                <EnquiryForm />
+              </div>
+            ) : (
+              <Assistant />
+            )}
+          </div>
+          <div className="contact-side">
             <div className="box">
               <h3>Visit or call</h3>
               <ul className="chk" style={{ marginTop: 18 }}>
@@ -80,34 +83,19 @@ export default function ContactPage() {
                 </a>
               )}
             </div>
-          </div>
-        </div>
-      </section>
-      {s?.map_embed_url && (
-        <section>
-          <div className="wrap">
-            <div className="head">
-              <div>
-                <span className="eyebrow">Visit the studio</span>
-                <h2 className="rv-up" style={{ marginTop: 16 }}>
-                  Find <em>us.</em>
-                </h2>
-              </div>
-              <div className="head-side">
-                <p className="lead rv-up">{s.address || s.area}</p>
+            {s?.map_embed_url && (
+              <div className="map map-side">
+                <iframe src={s.map_embed_url} title={`${name} on Google Maps`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
                 {s.map_link && (
-                  <a href={s.map_link} target="_blank" rel="noopener noreferrer" className="btn btn-o">
-                    Get directions <ArrowRight size={16} className="ar" />
+                  <a href={s.map_link} target="_blank" rel="noopener noreferrer" className="map-dir">
+                    Get directions <ArrowRight size={14} />
                   </a>
                 )}
               </div>
-            </div>
-            <div className="map rv-clip">
-              <iframe src={s.map_embed_url} title={`${name} on Google Maps`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
-            </div>
+            )}
           </div>
-        </section>
-      )}
+        </div>
+      </section>
       <div style={{ height: 'clamp(72px,10vw,140px)' }} />
     </>
   )

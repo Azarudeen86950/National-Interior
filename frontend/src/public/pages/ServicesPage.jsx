@@ -17,18 +17,20 @@ const PROMISE_ICONS = [Ruler, Hand, Handshake]
 
 const LINE_COPY = {
   UPVC: 'Best for kitchens, wet areas, utility, windows and doors — water- and termite-resistant, low maintenance.',
-  POLYWOOD: 'A lightweight PVC-based board for kitchens, wardrobes, bathroom & utility storage and TV units.',
+  PLYWOOD: 'Termite-treated, edge-sealed plywood for wardrobes, TV units, pooja units and dry-area kitchen cabinets — with the widest choice of finishes.',
 }
 
 const SECTIONS = [
   ['upvc', 'UPVC Works'],
-  ['polywood', 'Polywood Works'],
-  ['materials', 'UPVC & Polywood'],
+  ['plywood', 'Plywood Works'],
+  ['materials', 'UPVC & Plywood'],
   ['process', 'Our Process'],
 ]
 
 export default function ServicesPage() {
-  useTitle('Services')
+  useTitle('Services', {
+    description: 'UPVC and Plywood modular kitchens, wardrobes, windows & doors, TV units and full-home interiors — compare materials, see our process and get a free consultation.',
+  })
   const name = useBusinessName()
   const { data: services = [], isLoading } = useServices()
 
@@ -36,7 +38,7 @@ export default function ServicesPage() {
     <>
       <PageHero
         crumbs={[['Services']]}
-        title="UPVC & Polywood, *Under One Roof.*"
+        title="UPVC & Plywood, *Under One Roof.*"
         lead="Specialist solutions for every room — the right material for each space, and one team from consultation to handover."
       />
       <SubNav items={SECTIONS} />

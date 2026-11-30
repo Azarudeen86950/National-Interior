@@ -113,7 +113,7 @@ def draw(c, *, serif="Times-Bold", serif_italic="Times-Italic", sans="Helvetica"
     if _LOGO.exists():
         c.drawImage(ImageReader(str(_LOGO)), MARGIN - 4, H - 126, width=172, height=172 * 727 / 1400, mask="auto")
     right = W - MARGIN
-    _spaced(c, "UPVC  ·  POLYWOOD", right, H - 62, sans, 7.2, TEAK, spacing=2.4, anchor="right")
+    _spaced(c, "UPVC  ·  PLYWOOD", right, H - 62, sans, 7.2, TEAK, spacing=2.4, anchor="right")
     c.setFillColor(INK)
     c.setFont(serif, 15.5)
     c.drawRightString(right, H - 82, "Designed Around Your Home.")

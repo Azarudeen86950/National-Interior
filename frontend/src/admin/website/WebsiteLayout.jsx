@@ -17,12 +17,12 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom'
 export const WEBSITE_SECTIONS = [
   ['settings', 'Company & contact', Settings, 'Name, phone, WhatsApp, address, home-page text and photos', '/'],
   ['hero', 'Hero film', Film, 'The big slideshow at the top of the home page', '/'],
-  ['services', 'Services', Wrench, 'UPVC and Polywood services with photos', '/services'],
+  ['services', 'Services', Wrench, 'UPVC and Plywood services with photos', '/services'],
   ['projects', 'Projects', Briefcase, 'Your portfolio of completed homes', '/projects'],
   ['testimonials', 'Reviews', MessageSquareQuote, 'Customer reviews shown on the Projects page', '/projects#reviews'],
   ['faqs', 'FAQs', CircleHelp, 'Questions and answers on the Services pages', '/services#materials'],
   ['process', 'Process steps', ListOrdered, 'The six-step “how we work” timeline', '/services#process'],
-  ['materials', 'Materials', Layers, 'UPVC, Polywood and the comparison table', '/services#materials'],
+  ['materials', 'Materials', Layers, 'UPVC, Plywood and the comparison table', '/services#materials'],
   ['reels', 'Instagram reels', Clapperboard, 'Reels that play on the website', '/projects#instagram'],
   ['legal', 'Legal pages', Scale, 'Privacy policy and terms & conditions, linked from the footer', '/privacy-policy'],
 ]

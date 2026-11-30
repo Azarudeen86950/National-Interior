@@ -34,5 +34,5 @@ export const PROJECT_FILTERS = [
 
 export const LINES = [
   ['UPVC', 'UPVC Works'],
-  ['POLYWOOD', 'Polywood Works'],
+  ['PLYWOOD', 'Plywood Works'],
 ]

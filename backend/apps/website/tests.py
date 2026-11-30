@@ -29,9 +29,9 @@ def test_home_endpoint_returns_seeded_content(seeded, client):
     res = client.get("/api/v1/website/home/")
     assert res.status_code == 200
     lines = {s["business_line"] for s in res.data["services"]}
-    assert lines == {"UPVC", "POLYWOOD"}
+    assert lines == {"UPVC", "PLYWOOD"}
     assert len(res.data["process"]) == 6
-    assert [m["name"] for m in res.data["materials"]][:2] == ["UPVC", "Polywood"]
+    assert [m["name"] for m in res.data["materials"]][:2] == ["UPVC", "Plywood"]
 
 
 @pytest.mark.django_db
@@ -44,14 +44,14 @@ def test_unpublished_service_is_hidden(seeded, client):
 def test_enquiry_creates_lead_with_timeline(seeded, client):
     res = client.post(
         "/api/v1/website/enquiry/",
-        {"name": "Priya", "phone": "98765 43210", "location": "Podanur", "service": "polywood-wardrobes", "property_type": "APARTMENT"},
+        {"name": "Priya", "phone": "98765 43210", "location": "Podanur", "service": "plywood-wardrobes", "property_type": "APARTMENT"},
         format="json",
     )
     assert res.status_code == 201, res.data
     lead = Lead.objects.get()
     assert lead.phone == "+919876543210"
-    assert lead.business_line == "POLYWOOD"
-    assert lead.service_label == "Polywood Wardrobes"
+    assert lead.business_line == "PLYWOOD"
+    assert lead.service_label == "Plywood Wardrobes"
     assert lead.activities.filter(kind=LeadActivity.Kind.CREATED).exists()
 
 
@@ -137,7 +137,7 @@ def test_lead_pipeline(seeded, client):
 @pytest.mark.django_db
 def test_cms_service_update_accepts_multipart_lists(seeded, client):
     login(client, "owner@test.in", "Owner-pass-123")
-    service = Service.objects.get(slug="polywood-wardrobes")
+    service = Service.objects.get(slug="plywood-wardrobes")
     res = client.patch(
         f"/api/v1/cms/services/{service.pk}/",
         {"highlights": '["One", " Two ", ""]', "is_featured": "false"},
@@ -228,3 +228,26 @@ def test_legal_pages_are_editable_and_restorable(seeded, client):
     reset = client.post("/api/v1/cms/legal/privacy-policy/reset/")
     assert reset.status_code == 200 and reset.data["title"] == "Privacy *Policy.*"
     assert len(client.get("/api/v1/cms/legal/").data) == 2
+
+
+def test_seed_content_has_no_polywood(db):
+    """The business works in UPVC and Plywood only; nothing on a freshly seeded site should mention Polywood."""
+    import json
+    import re
+
+    from django.core.management import call_command
+    from django.db import models as dj
+
+    from apps.website import models as W
+
+    call_command("seed_national", owner_email="o@test.in", owner_password="Owner-pass-123", verbosity=0)
+    found = []
+    for M in (W.SiteSettings, W.HeroSlide, W.Service, W.Project, W.Faq, W.ProcessStep, W.MaterialProfile, W.LegalPage, W.Testimonial):
+        for obj in M.objects.all():
+            for f in M._meta.concrete_fields:
+                if isinstance(f, (dj.CharField, dj.TextField, dj.JSONField)):
+                    value = getattr(obj, f.name)
+                    if value and re.search("polywood|PVC-based", value if isinstance(value, str) else json.dumps(value), re.I):
+                        found.append(f"{M.__name__}.{f.name}")
+    assert found == []
+    assert [m.name for m in W.MaterialProfile.objects.filter(is_ours=True).order_by("order")] == ["UPVC", "Plywood"]

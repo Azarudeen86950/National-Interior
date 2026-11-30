@@ -116,7 +116,7 @@ export default function HomePage() {
               </h2>
             </div>
             <div style={{ display: 'grid', gap: 18, justifyItems: 'start' }}>
-              <p className="lead rv-up">Two specialist materials — UPVC and Polywood — planned, manufactured and installed by one team.</p>
+              <p className="lead rv-up">Two specialist materials — UPVC and Plywood — planned, manufactured and installed by one team.</p>
               <LineSwitch options={LINES} value={line} onChange={setLine} />
             </div>
           </div>
@@ -133,13 +133,13 @@ export default function HomePage() {
         <section className="dark">
           <div className="wrap mat-teaser">
             <div>
-              <span className="eyebrow">Why UPVC & Polywood</span>
+              <span className="eyebrow">Why UPVC & Plywood</span>
               <h2 className="rv-up" style={{ margin: '16px 0 22px' }}>
                 Two Materials, <em>Chosen for Tamil Nadu Homes.</em>
               </h2>
               <p className="lead rv-up">
-                Humid monsoons and busy kitchens are hard on ordinary plywood. We work in two materials built for them — and we&apos;ll tell you
-                honestly where each one fits.
+                Humid monsoons and busy kitchens are hard on interiors. We use UPVC where water and termites are a risk, and the right grade of
+                plywood everywhere else — and we&apos;ll tell you honestly where each one fits.
               </p>
               <Link to="/services#materials" className="btn btn-o" style={{ marginTop: 32, color: '#EFE6DA' }}>
                 Compare materials <ArrowRight size={16} className="ar" />

@@ -27,8 +27,8 @@ export const LEAD_SOURCES = [
 
 export const BUSINESS_LINES = [
   ['UPVC', 'UPVC Works'],
-  ['POLYWOOD', 'Polywood Works'],
-  ['BOTH', 'UPVC & Polywood'],
+  ['PLYWOOD', 'Plywood Works'],
+  ['BOTH', 'UPVC & Plywood'],
 ]
 
 export const PROPERTY_TYPES = [
@@ -61,7 +61,7 @@ export const ARTWORK = [
 export const FAQ_TOPICS = [
   ['GENERAL', 'General'],
   ['UPVC', 'UPVC'],
-  ['POLYWOOD', 'Polywood'],
+  ['PLYWOOD', 'Plywood'],
   ['PROCESS', 'Process & pricing'],
 ]
 

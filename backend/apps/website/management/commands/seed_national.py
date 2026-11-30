@@ -34,28 +34,28 @@ SETTINGS = {
     "whatsapp": "919629697892",
     "about_body": (
         "National Interior is a Podanur, Coimbatore–based interior studio working in two materials made for "
-        "Tamil Nadu homes — UPVC and Polywood. Kitchens, wardrobes, windows, doors, TV units and complete home "
+        "Tamil Nadu homes — UPVC and Plywood. Kitchens, wardrobes, windows, doors, TV units and complete home "
         "interiors, led personally by founder Azar S from the first conversation to the final handover."
     ),
     "about_story": (
         "National Interior was built on a simple idea: homes in Tamil Nadu need interiors that can handle water, "
         "termites and busy everyday use — and still look beautiful years later.\n\n"
-        "That is why we work in UPVC and Polywood. Both are water- and termite-resistant, low-maintenance and made "
-        "to measure. UPVC is our choice for kitchens, wet areas, windows and doors; Polywood — a lightweight "
-        "PVC-based board — is ideal for kitchens, wardrobes, bathroom and utility storage and TV units.\n\n"
+        "That is why we work in UPVC and Plywood, made to measure for every room. UPVC is our choice for kitchens, wet "
+        "areas, windows and doors — it doesn't absorb water and termites can't feed on it. Plywood — water-resistant BWP "
+        "grades, termite-treated, with every edge sealed — is ideal for wardrobes, TV units, pooja units and dry-area kitchen cabinets.\n\n"
         "Owner Azar S leads projects personally and shares practical advice in Tamil on our Instagram — "
         "walkthroughs, before-and-afters and honest material demos — so homeowners can decide with confidence "
         "before they spend."
     ),
     "seo_description": (
-        "UPVC and Polywood modular kitchens, wardrobes, windows & doors, TV units and full-home interiors from "
+        "UPVC and Plywood modular kitchens, wardrobes, windows & doors, TV units and full-home interiors from "
         "Podanur, Coimbatore — serving homes across Tamil Nadu."
     ),
 }
 
 HERO = [
     ("UPVC Modular Kitchen", "kitchen", {"layout": "L"}),
-    ("Polywood Wardrobe", "wardrobe", {}),
+    ("Plywood Wardrobe", "wardrobe", {}),
     ("UPVC Windows & Doors", "windowArt", {}),
     ("TV Unit & Living", "home", {}),
 ]
@@ -97,53 +97,53 @@ SERVICES = [
         "title": "Full Home Interiors", "slug": "full-home-interiors", "business_line": "UPVC", "category": "FULL_HOME", "art": "home",
         "short_description": "Kitchen, bedrooms, TV units, utility and pooja units planned together — one team, one handover.",
         "description": "Doing up the whole home? We plan the kitchen, wardrobes, TV unit, utility and pooja units together so materials, colours and hardware match across rooms.",
-        "highlights": ["One coordinated plan for every room", "UPVC and Polywood used where each fits best", "One accountable team", "Single handover"],
-        "options": ["Kitchen: Modular kitchen in UPVC or Polywood", "Bedrooms: Wardrobes, lofts and dressing units", "Living: TV units, display and crockery units", "Utility & pooja: Wash-area storage and pooja units"],
+        "highlights": ["One coordinated plan for every room", "UPVC and Plywood used where each fits best", "One accountable team", "Single handover"],
+        "options": ["Kitchen: Modular kitchen in UPVC or Plywood", "Bedrooms: Wardrobes, lofts and dressing units", "Living: TV units, display and crockery units", "Utility & pooja: Wash-area storage and pooja units"],
         "features": [],
-        "specs": ["Materials: UPVC and Polywood", "Rooms: Kitchen, bedrooms, living, utility, pooja"],
+        "specs": ["Materials: UPVC and Plywood", "Rooms: Kitchen, bedrooms, living, utility, pooja"],
     },
     {
-        "title": "Polywood Modular Kitchens", "slug": "polywood-modular-kitchens", "business_line": "POLYWOOD", "category": "KITCHEN", "art": "kitchen",
-        "short_description": "Polywood cabinets with laminate and foil finishes — lightweight, water- and termite-resistant.",
-        "description": "Polywood is a PVC-based board that resists water and termites while staying lightweight. Finished in laminates or foils, it gives a warm, furniture-like kitchen that is easy to live with.",
-        "highlights": ["PVC-based board — water- and termite-resistant", "Lightweight cabinets", "Laminate and foil finishes", "Made to measure"],
+        "title": "Plywood Modular Kitchens", "slug": "plywood-modular-kitchens", "business_line": "PLYWOOD", "category": "KITCHEN", "art": "kitchen",
+        "short_description": "Plywood cabinets in water-resistant BWP grades with sealed edges, finished in laminate or veneer.",
+        "description": "Built from water-resistant BWP-grade plywood, termite-treated and edge-sealed, and finished in laminates or veneers — a warm, sturdy, furniture-like kitchen that is easy to live with.",
+        "highlights": ["BWP-grade, termite-treated plywood", "Every edge sealed", "Laminate and veneer finishes", "Made to measure"],
         "options": ["L-shaped: Best for corners", "Straight: Compact kitchens", "Parallel: Two working counters", "U-shaped: Maximum storage"],
         "features": ["Drawer systems", "Cutlery organisers", "Bottle pull-outs", "Tall units", "Loft storage"],
-        "specs": ["Material: Polywood (PVC-based board)", "Finishes: Laminate / foil", "Board brand / thickness: To be confirmed", "Warranty: To be confirmed"],
+        "specs": ["Material: Plywood (BWP grade, termite-treated)", "Finishes: Laminate / veneer", "Board brand / thickness: To be confirmed", "Warranty: To be confirmed"],
     },
     {
-        "title": "Polywood Wardrobes", "slug": "polywood-wardrobes", "business_line": "POLYWOOD", "category": "WARDROBE", "art": "wardrobe",
-        "short_description": "Sliding and hinged wardrobes, lofts and dressing units in water- and termite-resistant Polywood.",
-        "description": "Bedroom storage in Polywood — sliding or hinged, with lofts and dressing units planned around your room.",
-        "highlights": ["Sliding & hinged wardrobes", "Lofts and dressing units", "Water- and termite-resistant", "Lightweight shutters"],
+        "title": "Plywood Wardrobes", "slug": "plywood-wardrobes", "business_line": "PLYWOOD", "category": "WARDROBE", "art": "wardrobe",
+        "short_description": "Sliding and hinged wardrobes, lofts and dressing units in sturdy, termite-treated Plywood.",
+        "description": "Bedroom storage in Plywood — sliding or hinged, with lofts and dressing units planned around your room.",
+        "highlights": ["Sliding & hinged wardrobes", "Lofts and dressing units", "Termite-treated, edge-sealed plywood", "Sturdy shutters that hold hinges well"],
         "options": ["Sliding: For compact bedrooms", "Hinged: Full interior access", "Loft: Long-term storage", "Dressing unit: Mirror, drawers and storage"],
         "features": ["Hanging zones", "Shelves", "Drawers", "Dressing mirror"],
-        "specs": ["Material: Polywood", "Board brand / thickness: To be confirmed"],
+        "specs": ["Material: Plywood", "Board brand / thickness: To be confirmed"],
     },
     {
-        "title": "TV Units & Living Furniture", "slug": "tv-units-living-furniture", "business_line": "POLYWOOD", "category": "LIVING", "art": "home",
+        "title": "TV Units & Living Furniture", "slug": "tv-units-living-furniture", "business_line": "PLYWOOD", "category": "LIVING", "art": "home",
         "short_description": "TV units, display shelves, crockery and shoe units that keep the living room clutter-free.",
         "description": "Living-room storage designed around your TV size, wiring and display needs — with crockery and shoe units to match.",
         "highlights": ["TV units sized to your screen", "Display shelves", "Crockery units", "Shoe units"],
         "options": ["TV unit: Wall-mounted or floor-standing", "Display shelves: Open or glass-fronted", "Crockery unit: Dining-room storage", "Shoe unit: Entrance storage"],
         "features": [],
-        "specs": ["Material: Polywood"],
+        "specs": ["Material: Plywood"],
     },
     {
-        "title": "Bathroom & Utility Storage", "slug": "bathroom-utility-storage", "business_line": "POLYWOOD", "category": "BATHROOM", "art": "wardrobe",
+        "title": "Bathroom & Utility Storage", "slug": "bathroom-utility-storage", "business_line": "PLYWOOD", "category": "BATHROOM", "art": "wardrobe",
         "short_description": "Vanity cabinets, utility and wash-area storage made for wet spaces.",
-        "description": "Wet areas are where ordinary boards fail first. Our Polywood vanity and utility units are made for splashes and humidity.",
+        "description": "Wet areas are where ordinary boards fail first. We build vanity and utility units in BWP-grade Plywood with every edge sealed, and recommend UPVC where they'll be splashed every day.",
         "highlights": ["Vanity cabinets", "Utility & wash-area storage", "Made for wet spaces", "Easy to clean"],
         "options": ["Vanity cabinet: Under-basin storage", "Utility unit: Washing-machine and cleaning storage"],
         "features": [],
-        "specs": ["Material: Polywood"],
+        "specs": ["Material: Plywood"],
     },
     {
-        "title": "Pooja Units, Panelling & Office Interiors", "slug": "pooja-panelling-office", "business_line": "POLYWOOD", "category": "OTHER", "art": "home",
+        "title": "Pooja Units, Panelling & Office Interiors", "slug": "pooja-panelling-office", "business_line": "PLYWOOD", "category": "OTHER", "art": "home",
         "short_description": "Pooja units, wall panelling, partitions and office interiors.",
         "description": "Pooja units, decorative wall panelling, partitions and office interiors — finished to match the rest of your home or workspace.",
         "highlights": ["Pooja units", "Wall panelling", "Partitions", "Office interiors"],
-        "options": [], "features": [], "specs": ["Material: Polywood"], "is_featured": False,
+        "options": [], "features": [], "specs": ["Material: Plywood"], "is_featured": False,
     },
 ]
 
@@ -162,29 +162,17 @@ MATERIALS = [
         "limitations": ["Avoid direct high heat", "Heavy loads need reinforcement"],
     },
     {
-        "name": "Polywood", "is_ours": True, "tagline": "Best for kitchens, wardrobes, bathroom & utility storage and TV units.",
+        "name": "Plywood", "is_ours": True, "tagline": "Best for wardrobes, TV units, pooja units and dry-area kitchen cabinets.",
         "rows": [
-            {"label": "Moisture", "score": 5, "text": "PVC-based board — water-resistant."},
-            {"label": "Termites", "score": 5, "text": "Termite-resistant."},
-            {"label": "Weight", "score": 5, "text": "Lightweight — easy on hinges and walls."},
-            {"label": "Finishes", "score": 4, "text": "Laminate and foil finishes."},
-            {"label": "Limits", "score": 3, "text": "Avoid direct high heat; long shelves and heavy loads need proper thickness and support."},
-            {"label": "Best suited for", "score": 0, "text": "Kitchens, wardrobes, bathroom & utility storage, TV units."},
-        ],
-        "advantages": ["Water-resistant", "Termite-resistant", "Lightweight", "Laminate / foil finishes"],
-        "limitations": ["Avoid direct high heat", "Long shelves need proper thickness and support"],
-    },
-    {
-        "name": "Plywood", "is_ours": False, "tagline": "The traditional choice — compared honestly.",
-        "rows": [
-            {"label": "Moisture", "score": 2, "text": "Depends on grade (MR/BWR/BWP) and edge sealing."},
-            {"label": "Termites", "score": 2, "text": "Needs treated grades and care."},
+            {"label": "Moisture", "score": 3, "text": "Water-resistant in BWP grades with every edge sealed; not for areas that stay wet."},
+            {"label": "Termites", "score": 4, "text": "Termite-treated grades resist termites."},
             {"label": "Maintenance", "score": 3, "text": "Laminates hold well; edges need attention."},
             {"label": "Finishes", "score": 5, "text": "Very wide range, including veneers."},
             {"label": "Limits", "score": 3, "text": "Can swell if water reaches unsealed edges."},
-            {"label": "Best suited for", "score": 0, "text": "Dry-area furniture, bedrooms, living rooms."},
+            {"label": "Best suited for", "score": 0, "text": "Wardrobes, TV units, pooja units and dry-area kitchen cabinets."},
         ],
-        "advantages": [], "limitations": [],
+        "advantages": ["Widest choice of finishes, incl. veneers", "Strong — holds screws and heavy loads", "Termite-treated grades", "Easy to repair and refinish"],
+        "limitations": ["Keep away from standing water", "Every edge must be sealed"],
     },
     {
         "name": "Aluminium", "is_ours": False, "tagline": "Common for utility areas — compared honestly.",
@@ -203,7 +191,7 @@ MATERIALS = [
 PROCESS = [
     ("Consultation", "We listen to how you use your home, your must-haves and your budget — on WhatsApp, a call, or at our Podanur studio.", "Share photos of your space on WhatsApp to speed things up."),
     ("Site Visit & Measurement", "Our team visits to take accurate measurements and check walls, plumbing, electrical points and window openings.", "Plumbing and electrical positions are marked before design."),
-    ("Design & Material Selection", "We prepare the layout and help you choose UPVC or Polywood, finishes, colours, hardware and accessories.", "You see finish samples in hand before finalising."),
+    ("Design & Material Selection", "We prepare the layout and help you choose UPVC or Plywood, finishes, colours, hardware and accessories.", "You see finish samples in hand before finalising."),
     ("Quotation & Approval", "You receive a clear, itemised quotation. Work starts only after you approve.", "Every line item listed — no vague lump sums."),
     ("Manufacturing & Installation", "Units are fabricated to your measurements and installed by our own team.", "Installation timelines are shared up front."),
     ("Final Inspection & Handover", "We check alignment, hardware and finish with you, then hand over with care guidance.", "Snag list closed before final handover."),
@@ -213,9 +201,9 @@ FAQS = [
     ("UPVC", "Is UPVC fully waterproof?", "The UPVC body does not absorb water. Joints, hardware and installation quality also matter — we detail sink and wet areas carefully."),
     ("UPVC", "Will termites affect UPVC?", "UPVC is not a food source for termites, which is why it is popular in termite-prone homes."),
     ("UPVC", "Is UPVC strong enough for a kitchen?", "Yes, when correctly designed with suitable thickness and reinforcement. Heavy-load areas are planned specifically."),
-    ("POLYWOOD", "What is Polywood?", "Polywood is a PVC-based board. It is water- and termite-resistant and lightweight, and is finished with laminates or foils — ideal for kitchens, wardrobes, bathroom and utility storage and TV units."),
-    ("POLYWOOD", "UPVC or Polywood — which should I choose?", "UPVC is our pick for kitchens, wet areas, utility, windows and doors. Polywood suits kitchens, wardrobes, bathroom and utility storage and TV units. Many homes use both — we'll recommend room by room at the consultation."),
-    ("GENERAL", "Can UPVC or Polywood go near the stove?", "Neither material should face direct high heat. We plan hob and chimney zones with the right clearances and heat-safe detailing."),
+    ("PLYWOOD", "What kind of plywood do you use?", "Water-resistant BWP-grade plywood, treated against termites, with every exposed edge sealed. It is finished with laminates or veneers — ideal for wardrobes, TV units, pooja units and kitchen cabinets away from constant water."),
+    ("PLYWOOD", "UPVC or Plywood — which should I choose?", "UPVC is our pick for kitchens, wet areas, utility, windows and doors. Plywood suits wardrobes, TV units, pooja units and dry-area storage, with the widest choice of finishes. Many homes use both — we'll recommend room by room at the consultation."),
+    ("GENERAL", "Can UPVC or Plywood go near the stove?", "Neither material should face direct high heat. We plan hob and chimney zones with the right clearances and heat-safe detailing."),
     ("GENERAL", "How do I clean it?", "A soft cloth with mild soap and water is usually enough. Avoid abrasive scrubbers."),
     ("PROCESS", "Do you work outside Coimbatore?", "Yes. We are based in Podanur, Coimbatore and take projects across Tamil Nadu."),
     ("PROCESS", "How is the price decided?", "After a site visit and measurement we share an itemised quotation based on your layout, material and accessories. Work starts only after you approve it."),

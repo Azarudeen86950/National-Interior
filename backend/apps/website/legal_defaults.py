@@ -10,7 +10,7 @@ PRIVACY_TITLE = "Privacy *Policy.*"
 PRIVACY_INTRO = "How {business_name} collects, uses and protects the details you share with us."
 PRIVACY_BODY = """## 1. Who we are
 
-This website belongs to **{business_name}**, {address}. We design and install UPVC and Polywood interiors. In this policy, "we", "us" and "our" mean {business_name}, and "you" means anyone who visits the website or contacts us.
+This website belongs to **{business_name}**, {address}. We design and install UPVC and Plywood interiors. In this policy, "we", "us" and "our" mean {business_name}, and "you" means anyone who visits the website or contacts us.
 
 ## 2. What we collect
 
@@ -117,7 +117,7 @@ We give an estimated installation timeline in your quotation. We do our best to 
 ## 7. Materials and finishes
 
 - Colours and textures can vary slightly from shade cards, samples and screen images.
-- UPVC and Polywood should be kept away from direct high heat, and heavy loads need proper support.
+- UPVC and Plywood should be kept away from direct high heat, Plywood away from standing water, and heavy loads need proper support.
 
 ## 8. Warranty
 

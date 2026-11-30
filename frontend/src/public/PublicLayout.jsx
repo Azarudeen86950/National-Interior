@@ -23,7 +23,7 @@ const MENU = [
 const EXPLORE = [
   ['/about', 'About'],
   ['/services', 'Services'],
-  ['/services#materials', 'UPVC & Polywood'],
+  ['/services#materials', 'UPVC & Plywood'],
   ['/services#process', 'Our Process'],
   ['/projects', 'Projects'],
   ['/projects#reviews', 'Reviews'],
@@ -154,7 +154,7 @@ export default function PublicLayout() {
                 <img src="/brand/logo-light.png" alt={name} />
               </Link>
               <p style={{ marginTop: 18, maxWidth: '36ch', fontSize: '.93rem' }}>
-                {settings?.tagline || 'UPVC and Polywood interiors designed for modern Tamil Nadu homes.'} Based in {settings?.area || 'Podanur, Coimbatore'}, serving homes across{' '}
+                {settings?.tagline || 'UPVC and Plywood interiors designed for modern Tamil Nadu homes.'} Based in {settings?.area || 'Podanur, Coimbatore'}, serving homes across{' '}
                 {settings?.service_area?.replace(/^All of /, '') || 'Tamil Nadu'}.
               </p>
             </div>
@@ -250,23 +250,75 @@ export default function PublicLayout() {
   )
 }
 
-const setMeta = (selector, content) => {
-  const el = document.head.querySelector(selector)
-  if (el && content) el.setAttribute('content', content)
+const DEFAULT_DESCRIPTION =
+  'UPVC and Plywood modular kitchens, wardrobes, windows & doors, TV units and full-home interiors from Podanur, Coimbatore — serving homes across Tamil Nadu.'
+const DEFAULT_IMAGE = '/brand/logo.png'
+
+/** Creates or updates <meta {attr}="{key}" content="…">, so the same tag is never added twice. */
+const upsertMeta = (attr, key, content) => {
+  let el = document.head.querySelector(`meta[${attr}="${key}"]`)
+  if (!el) {
+    el = document.createElement('meta')
+    el.setAttribute(attr, key)
+    document.head.appendChild(el)
+  }
+  el.setAttribute('content', content)
 }
 
+const upsertCanonical = (href) => {
+  let el = document.head.querySelector('link[rel="canonical"]')
+  if (!el) {
+    el = document.createElement('link')
+    el.setAttribute('rel', 'canonical')
+    document.head.appendChild(el)
+  }
+  el.setAttribute('href', href)
+}
+
+/** Search engines show ~155 characters; cut at a word boundary rather than mid-word. */
+const clip = (text, max = 160) => {
+  const t = (text || '').replace(/\s+/g, ' ').trim()
+  return t.length <= max ? t : `${t.slice(0, max - 1).replace(/\s+\S*$/, '')}…`
+}
+
+const absolute = (url) => new URL(url, window.location.origin).href
+
 /**
- * Browser-tab title and search description, from Website details: the business name in every title,
- * and "Site description for Google" as the page's meta description.
+ * Title and meta tags for a public page: description, canonical URL, robots, Open Graph (WhatsApp /
+ * Facebook previews) and Twitter card. The business name comes from Website details; pages without
+ * their own description use "Site description for Google".
+ *
+ *   useTitle('About', { description: '…' })
+ *   useTitle(service.seo_title || service.title, { description, image: service.cover_image })
+ *   useTitle('Page not found', { noindex: true })
  */
-export function useTitle(title) {
+export function useTitle(title, { description, image, noindex = false, type = 'website' } = {}) {
   const { data: s } = useSettings()
+  const { pathname } = useLocation()
   const name = s?.business_name?.trim() || DEFAULT_BUSINESS_NAME
   useEffect(() => {
-    const full = title ? `${title} — ${name}` : `${name} — UPVC & Polywood Interiors, Coimbatore`
+    // An admin-written SEO title may already contain the business name; don't add it twice.
+    const full = !title ? `${name} — UPVC & Plywood Interiors, Coimbatore` : title.includes(name) ? title : `${title} — ${name}`
+    const desc = clip(description || s?.seo_description || DEFAULT_DESCRIPTION)
+    const img = absolute(image || DEFAULT_IMAGE)
+    const url = window.location.origin + (pathname.length > 1 ? pathname.replace(/\/+$/, '') : '/')
+
     document.title = full
-    setMeta('meta[property="og:title"]', full)
-    setMeta('meta[name="description"]', s?.seo_description)
-    setMeta('meta[property="og:description"]', s?.seo_description)
-  }, [title, name, s?.seo_description])
+    upsertMeta('name', 'description', desc)
+    upsertMeta('name', 'robots', noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large')
+    upsertCanonical(url)
+
+    upsertMeta('property', 'og:title', full)
+    upsertMeta('property', 'og:description', desc)
+    upsertMeta('property', 'og:url', url)
+    upsertMeta('property', 'og:type', type)
+    upsertMeta('property', 'og:image', img)
+    upsertMeta('property', 'og:site_name', name)
+    upsertMeta('property', 'og:locale', 'en_IN')
+
+    upsertMeta('name', 'twitter:card', 'summary_large_image')
+    upsertMeta('name', 'twitter:title', full)
+    upsertMeta('name', 'twitter:description', desc)
+    upsertMeta('name', 'twitter:image', img)
+  }, [title, name, description, image, noindex, type, pathname, s?.seo_description])
 }

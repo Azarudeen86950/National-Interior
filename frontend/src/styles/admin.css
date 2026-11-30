@@ -146,7 +146,7 @@ a.kpi:hover { transform: translateY(-2px); box-shadow: 0 10px 30px -18px rgba(70
 .b-WON { background: #e1efe5; color: var(--ok) }
 .b-LOST { background: #f6e3df; color: var(--bad) }
 .b-UPVC { background: #ece7f3; color: #5a4b80 }
-.b-POLYWOOD { background: #f3e8dc; color: var(--teak-d) }
+.b-PLYWOOD { background: #f3e8dc; color: var(--teak-d) }
 .b-off { background: #f0ece6; color: #8f8478 }
 
 /* content list (CMS) */

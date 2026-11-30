@@ -49,5 +49,5 @@ class SeoFields(models.Model):
 
 class BusinessLine(models.TextChoices):
     UPVC = "UPVC", "UPVC Works"
-    POLYWOOD = "POLYWOOD", "Polywood Works"
-    BOTH = "BOTH", "UPVC & Polywood"
+    PLYWOOD = "PLYWOOD", "Plywood Works"
+    BOTH = "BOTH", "UPVC & Plywood"

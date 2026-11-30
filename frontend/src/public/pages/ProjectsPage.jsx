@@ -15,7 +15,9 @@ const SECTIONS = [
 const SECTIONS_NO_REELS = SECTIONS.filter(([id]) => id !== 'instagram')
 
 export default function ProjectsPage() {
-  useTitle('Projects')
+  useTitle('Projects', {
+    description: 'Kitchens, wardrobes, windows and full-home interiors we have completed in Coimbatore and across Tamil Nadu, in UPVC and Plywood.',
+  })
   const [params, setParams] = useSearchParams()
   const filter = params.get('category') || 'ALL'
   const [line, setLine] = useState('ALL')
@@ -32,7 +34,7 @@ export default function ProjectsPage() {
       <PageHero
         crumbs={[['Projects']]}
         title="Real Homes. *Real Transformations.*"
-        lead="Kitchens, wardrobes, windows and complete homes in UPVC and Polywood — plus customer reviews and Instagram walkthroughs."
+        lead="Kitchens, wardrobes, windows and complete homes in UPVC and Plywood — plus customer reviews and Instagram walkthroughs."
       />
       <SubNav items={sections} />
 

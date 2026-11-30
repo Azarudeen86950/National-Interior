@@ -251,7 +251,7 @@ export default function AnalyticsPage() {
             <HBars rows={data.by_service} color={SERIES[1]} />
           </ChartCard>
 
-          <ChartCard title="UPVC vs Polywood" sub="Material the customer asked about" rows={data.by_line} cols={catCols} empty={!data.by_line.length}>
+          <ChartCard title="UPVC vs Plywood" sub="Material the customer asked about" rows={data.by_line} cols={catCols} empty={!data.by_line.length}>
             <Donut rows={data.by_line} />
           </ChartCard>
 

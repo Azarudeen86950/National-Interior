@@ -95,7 +95,7 @@ export function ServiceCard({ s, i, tall }) {
         <Media image={s.cover_image} art={s.art} alt={s.title} />
       </div>
       <span className="num">{pad2(i + 1)}</span>
-      <span className="chip">{s.business_line === 'POLYWOOD' ? 'Polywood' : 'UPVC'}</span>
+      <span className="chip">{s.business_line === 'PLYWOOD' ? 'Plywood' : 'UPVC'}</span>
       <div className="in">
         <h3>{s.title}</h3>
         <p>{s.short_description}</p>

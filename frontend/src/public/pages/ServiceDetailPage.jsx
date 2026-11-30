@@ -46,7 +46,11 @@ export default function ServiceDetailPage() {
   const { data: faqs = [] } = useFaqs(s ? { topic: s.business_line } : undefined)
   const { waUrl, name } = useContact()
   const [lb, setLb] = useState(null)
-  useTitle(s?.title)
+  useTitle(s?.seo_title || s?.title, {
+    description: s?.seo_description || s?.short_description,
+    image: s?.cover_image || s?.images?.[0]?.image,
+    noindex: isError,
+  })
 
   if (isError) return <NotFoundPage />
   if (isLoading || !s)
@@ -59,7 +63,7 @@ export default function ServiceDetailPage() {
 
   const related = projects.filter((p) => p.service_slug === s.slug || p.category === s.category).slice(0, 5)
   const gallery = [{ image: s.cover_image, art: s.art, caption: s.title }, ...s.images.map((im) => ({ image: im.image, caption: im.caption || s.title }))]
-  const line = s.business_line === 'POLYWOOD' ? 'Polywood' : 'UPVC'
+  const line = s.business_line === 'PLYWOOD' ? 'Plywood' : 'UPVC'
   const wa = waUrl(`Hi ${name}, I'm interested in ${s.title}.`)
   const [title, ...rest] = s.title.split(' ')
 

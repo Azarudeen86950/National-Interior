@@ -20,7 +20,7 @@ Any change in design, size or material after approval will be quoted separately.
 Civil, electrical, plumbing and painting work are not included unless listed above.
 Site must be ready and accessible for installation on the agreed date.
 Material colours may vary slightly from shade cards and samples.
-Avoid direct high heat on UPVC and Polywood surfaces; heavy loads need proper support."""
+Avoid direct high heat on UPVC and Plywood surfaces, and standing water on Plywood; heavy loads need proper support."""
 
 DEFAULT_INVOICE_TERMS = """Payment is due by the due date shown above.
 Please quote the invoice number when paying by bank transfer or UPI.

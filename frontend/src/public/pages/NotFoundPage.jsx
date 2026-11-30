@@ -4,7 +4,7 @@ import { Media } from '../components/ui'
 import { useTitle } from '../PublicLayout'
 
 export default function NotFoundPage() {
-  useTitle('Page not found')
+  useTitle('Page not found', { noindex: true })
   return (
     <section className="phero">
       <div className="wrap grid2" style={{ alignItems: 'center' }}>

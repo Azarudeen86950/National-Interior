@@ -11,11 +11,12 @@ const NAMES = { 'privacy-policy': 'Privacy policy', 'terms-and-conditions': 'Ter
 
 /** Privacy policy / Terms & conditions — text edited under Website → Legal pages; linked from the footer only. */
 export default function LegalPage({ slug }) {
-  useTitle(NAMES[slug])
   const { settings: s, name, telUrl } = useContact()
   const { data: page, isLoading, isError } = useLegal(slug)
-  if (isError) return <NotFoundPage />
   const text = legalTextValues(s, name)
+  // Fill {business_name}-style placeholders, as the page itself does, so search results show real text.
+  useTitle(NAMES[slug], { description: page ? fillText(page.intro, text) : undefined, noindex: isError })
+  if (isError) return <NotFoundPage />
 
   return (
     <>

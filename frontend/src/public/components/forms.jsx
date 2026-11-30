@@ -150,8 +150,8 @@ export function EnquiryForm({ defaultService = '' }) {
         Service required
         <select value={form.service} onChange={set('service')}>
           <option value="">Not sure yet — advise me</option>
-          {['UPVC', 'POLYWOOD'].map((line) => (
-            <optgroup key={line} label={line === 'UPVC' ? 'UPVC Works' : 'Polywood Works'}>
+          {['UPVC', 'PLYWOOD'].map((line) => (
+            <optgroup key={line} label={line === 'UPVC' ? 'UPVC Works' : 'Plywood Works'}>
               {services
                 .filter((s) => s.business_line === line)
                 .map((s) => (
@@ -205,12 +205,12 @@ export function EnquiryForm({ defaultService = '' }) {
 
 const QUESTIONS = [
   ['What would you like to do?', ['Modular kitchen', 'Wardrobe', 'Windows & doors', 'TV unit / living', 'Full home']],
-  ['Which material are you considering?', ['UPVC', 'Polywood', 'Not sure — advise me']],
+  ['Which material are you considering?', ['UPVC', 'Plywood', 'Not sure — advise me']],
   ['What type of property?', ['Apartment', 'Independent house', 'Villa', 'Commercial']],
   ['When are you planning to start?', ['Within a month', '1–3 months', 'Just exploring']],
 ]
 const PROPERTY_KEY = { Apartment: 'APARTMENT', 'Independent house': 'HOUSE', Villa: 'VILLA', Commercial: 'COMMERCIAL' }
-const LINE_KEY = { UPVC: 'UPVC', Polywood: 'POLYWOOD' }
+const LINE_KEY = { UPVC: 'UPVC', Plywood: 'PLYWOOD' }
 
 /** Four quick taps, then name + number. Saved as an 'Website assistant' lead, with a WhatsApp option. */
 export function Assistant() {

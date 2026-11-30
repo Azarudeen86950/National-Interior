@@ -1,6 +1,6 @@
 /**
  * Shared page sections. Each topic has one home page that shows it in full:
- *   Services → UPVC & Polywood (materials), Our Process
+ *   Services → UPVC & Plywood (materials), Our Process
  *   Projects → Customer reviews, Instagram
  * Other pages only tease a topic and link to its home.
  */
@@ -57,7 +57,7 @@ function FaqList({ faqs, openFirst = false }) {
   )
 }
 
-/* ================= Services → UPVC & Polywood ================= */
+/* ================= Services → UPVC & Plywood ================= */
 export function MaterialsSection() {
   const { data: materials = [], isLoading } = useMaterials()
   const { data: faqs = [] } = useFaqs()
@@ -70,13 +70,13 @@ export function MaterialsSection() {
         <div className="wrap">
           <div className="head">
             <div>
-              <span className="eyebrow">UPVC & Polywood</span>
+              <span className="eyebrow">UPVC & Plywood</span>
               <h2 className="rv-up">
                 A Smarter Approach to <em>Everyday</em> Interiors.
               </h2>
             </div>
             <p className="lead rv-up">
-              What UPVC and Polywood are, where each one shines, where it doesn&apos;t, and how they compare with plywood and aluminium.
+              What UPVC and Plywood are, where each one shines, where it doesn&apos;t, and how they compare with aluminium.
             </p>
           </div>
           {isLoading ? (
@@ -129,16 +129,16 @@ export function MaterialsSection() {
                 An <em>honest</em> comparison.
               </h2>
               <p className="lead">
-                We work in UPVC and Polywood because they suit Tamil Nadu homes — but we&apos;ll tell you when another material makes more sense.
+                We work in UPVC and Plywood because they suit Tamil Nadu homes — but we&apos;ll tell you when another material makes more sense.
               </p>
               <div className="points">
                 <div>
                   <b>01</b>
-                  <span>Water-resistant body for sink and wet zones</span>
+                  <span>UPVC for sink and wet zones — it doesn&apos;t absorb water</span>
                 </div>
                 <div>
                   <b>02</b>
-                  <span>Termite-resistant — no treatment cycles</span>
+                  <span>Termite-treated, edge-sealed plywood for dry areas</span>
                 </div>
                 <div>
                   <b>03</b>

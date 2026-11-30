@@ -39,7 +39,7 @@ class SiteSettings(TimeStampedModel):
 
     # Identity
     business_name = models.CharField(max_length=120, default="National Interior")
-    tagline = models.CharField(max_length=200, default="UPVC and Polywood interiors designed for modern Tamil Nadu homes.")
+    tagline = models.CharField(max_length=200, default="UPVC and Plywood interiors designed for modern Tamil Nadu homes.")
     owner_name = models.CharField(max_length=120, default="Azar S")
     owner_title = models.CharField(max_length=120, default="Founder · Leads every site personally")
     owner_photo = _image("site/")
@@ -70,8 +70,8 @@ class SiteSettings(TimeStampedModel):
     hero_subtitle = models.CharField(
         max_length=300,
         default=(
-            "Thoughtfully designed UPVC and Polywood kitchens, wardrobes and home interiors — "
-            "water-resistant, termite-resistant and made to measure for your home."
+            "Thoughtfully designed UPVC and Plywood kitchens, wardrobes and home interiors — "
+            "made to measure, with the right material for every room."
         ),
     )
     about_title = models.CharField(max_length=160, default="A Personal Approach to Every Home.")
@@ -209,7 +209,7 @@ class Faq(PublishableModel):
     class Topic(models.TextChoices):
         GENERAL = "GENERAL", "General"
         UPVC = "UPVC", "UPVC"
-        POLYWOOD = "POLYWOOD", "Polywood"
+        PLYWOOD = "PLYWOOD", "Plywood"
         PROCESS = "PROCESS", "Process & pricing"
 
     question = models.CharField(max_length=220)
@@ -237,7 +237,7 @@ class ProcessStep(PublishableModel):
 
 
 class MaterialProfile(PublishableModel):
-    """One tab of the material comparison (UPVC, Polywood, Plywood, Aluminium)."""
+    """One tab of the material comparison (UPVC, Plywood, Aluminium)."""
 
     name = models.CharField(max_length=60)
     tagline = models.CharField(max_length=200, blank=True)

@@ -104,8 +104,8 @@ export function LeadForm({ initial, onSaved, onClose }) {
         <Field label="Service">
           <select value={f.service || ''} onChange={(e) => pickService(e.target.value)}>
             <option value="">— Choose a service —</option>
-            {['UPVC', 'POLYWOOD'].map((line) => (
-              <optgroup key={line} label={line === 'UPVC' ? 'UPVC Works' : 'Polywood Works'}>
+            {['UPVC', 'PLYWOOD'].map((line) => (
+              <optgroup key={line} label={line === 'UPVC' ? 'UPVC Works' : 'Plywood Works'}>
                 {services
                   .filter((s) => s.business_line === line)
                   .map((s) => (

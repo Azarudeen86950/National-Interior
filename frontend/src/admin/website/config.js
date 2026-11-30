@@ -34,7 +34,7 @@ export const CMS = {
   },
   services: {
     title: 'Services',
-    sub: 'UPVC and Polywood services. Featured ones appear on the home page.',
+    sub: 'UPVC and Plywood services. Featured ones appear on the home page.',
     endpoint: '/cms/services/',
     singular: 'service',
     filter: { field: 'business_line', options: LINES2 },

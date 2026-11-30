@@ -59,7 +59,7 @@ def invoice_defaults(lead=None, quotation=None):
             customer_email=lead.email,
             site_address=lead.location,
             title=lead.service_label or "Home interiors",
-            business_line=lead.business_line if lead.business_line in ("UPVC", "POLYWOOD", "BOTH") else "",
+            business_line=lead.business_line if lead.business_line in ("UPVC", "PLYWOOD", "BOTH") else "",
             property_type=lead.get_property_type_display() if lead.property_type else "",
         )
     return data
