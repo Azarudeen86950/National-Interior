@@ -70,9 +70,14 @@ export function PageHero({ crumbs = [], title, lead, children }) {
   )
 }
 
-export function CtaBlock({ title = 'Planning Your Dream Kitchen or Home Interiors?' }) {
+export function CtaBlock({ title }) {
   const { waUrl, settings, name } = useContact()
   const wa = waUrl()
+  const heading = title || settings?.cta_title || 'Planning Your Dream Kitchen or Home Interiors?'
+  const text = (
+    settings?.cta_text ||
+    'Let’s understand your space, requirements and budget. Speak with {business_name} to explore the right UPVC and Plywood solutions for your home.'
+  ).replaceAll('{business_name}', name)
   return (
     <section className="flush">
       <div className="wrap">
@@ -81,11 +86,10 @@ export function CtaBlock({ title = 'Planning Your Dream Kitchen or Home Interior
             <Media image={settings?.cta_image} art="kitchen" options={{ tone: 'night', layout: 'L' }} parallax />
           </div>
           <span className="eyebrow">Free consultation</span>
-          <h2 style={{ marginTop: 16 }}>{title}</h2>
-          <p className="lead">
-            Let&apos;s understand your space, requirements and budget. Speak with {name} to explore the right UPVC
-            and Plywood solutions for your home.
-          </p>
+          <h2 style={{ marginTop: 16 }}>
+            <Accent text={heading} />
+          </h2>
+          <p className="lead">{text}</p>
           <div className="row-btns">
             <Link to="/contact" className="btn btn-w">
               Request a Free Consultation <ArrowRight size={16} className="ar" />

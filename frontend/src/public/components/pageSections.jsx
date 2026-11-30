@@ -13,7 +13,7 @@ import { cx } from '@/shared/format'
 import { useFaqs, useMaterials, useProcess, useReels, useTestimonials } from '../api'
 import { useContact } from '../hooks'
 import { InstaGrid, MaterialCompare, ProcessSteps, Reviews } from './sections'
-import { Media, Skeleton } from './ui'
+import { Accent, Media, Skeleton } from './ui'
 
 /* ---------- sticky in-page section bar with scroll-spy ---------- */
 export function SubNav({ items }) {
@@ -61,6 +61,7 @@ function FaqList({ faqs, openFirst = false }) {
 export function MaterialsSection() {
   const { data: materials = [], isLoading } = useMaterials()
   const { data: faqs = [] } = useFaqs()
+  const { settings } = useContact()
   const ours = materials.filter((m) => m.is_ours)
   const faqList = faqs.filter((f) => f.topic !== 'PROCESS')
 
@@ -72,11 +73,11 @@ export function MaterialsSection() {
             <div>
               <span className="eyebrow">UPVC & Plywood</span>
               <h2 className="rv-up">
-                A Smarter Approach to <em>Everyday</em> Interiors.
+                <Accent text={settings?.materials_title || 'A Smarter Approach to *Everyday* Interiors.'} />
               </h2>
             </div>
             <p className="lead rv-up">
-              What UPVC and Plywood are, where each one shines, where it doesn&apos;t, and how they compare with aluminium.
+              {settings?.materials_intro || 'What UPVC and Plywood are, where each one shines, where it doesn’t, and how they compare with aluminium.'}
             </p>
           </div>
           {isLoading ? (
@@ -178,6 +179,7 @@ export function MaterialsSection() {
 export function ProcessSection() {
   const { data: steps = [], isLoading } = useProcess()
   const { data: faqs = [] } = useFaqs({ topic: 'PROCESS' })
+  const { settings } = useContact()
   return (
     <div id="process" className="anchor">
       <section className="sand">
@@ -185,9 +187,9 @@ export function ProcessSection() {
           <div className="sticky">
             <span className="eyebrow">Our process</span>
             <h2 className="rv-up" style={{ margin: '16px 0 22px' }}>
-              {steps.length === 6 ? 'Six' : steps.length || 'Six'} Clear Steps, <em>No Surprises.</em>
+              <Accent text={settings?.process_title || 'Six Clear Steps, *No Surprises.*'} />
             </h2>
-            <p className="lead">Here is exactly what happens from your first message to the day we hand over your home.</p>
+            <p className="lead">{settings?.process_intro || 'Here is exactly what happens from your first message to the day we hand over your home.'}</p>
             <div className="ex-stage rv-clip" style={{ aspectRatio: '4/3', marginTop: 30 }}>
               <Media art="kitchen" options={{ layout: 'Straight' }} />
             </div>

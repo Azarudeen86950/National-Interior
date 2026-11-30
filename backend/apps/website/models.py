@@ -30,6 +30,14 @@ class Artwork(models.TextChoices):
     BEFORE = "before", "Old kitchen (before)"
 
 
+def default_promises():
+    return [
+        "Measured on site: Every unit is made to your actual measurements.",
+        "Finishes you can touch: Choose from physical samples at consultation.",
+        "One accountable team: Design, manufacturing and installation by {business_name}.",
+    ]
+
+
 def _image(upload_to, **kw):
     return models.ImageField(upload_to=upload_to, blank=True, validators=[validate_image_size], **kw)
 
@@ -82,6 +90,50 @@ class SiteSettings(TimeStampedModel):
     before_image = _image("site/", help_text="Homepage before/after slider — BEFORE photo")
     after_image = _image("site/", help_text="Homepage before/after slider — AFTER photo")
     cta_image = _image("site/")
+
+    # Call-to-action banner (Services, Home, About, Projects)
+    cta_title = models.CharField(max_length=160, default="Planning Your Dream Kitchen or Home Interiors?")
+    cta_text = models.CharField(
+        max_length=400,
+        default=(
+            "Let’s understand your space, requirements and budget. Speak with {business_name} to explore "
+            "the right UPVC and Plywood solutions for your home."
+        ),
+    )
+
+    # Services page
+    services_title = models.CharField(max_length=160, default="UPVC & Plywood, *Under One Roof.*")
+    services_lead = models.CharField(
+        max_length=400,
+        default="Specialist solutions for every room — the right material for each space, and one team from consultation to handover.",
+    )
+    upvc_intro = models.CharField(
+        max_length=400,
+        default="Best for kitchens, wet areas, utility, windows and doors — water- and termite-resistant, low maintenance.",
+    )
+    plywood_intro = models.CharField(
+        max_length=400,
+        default=(
+            "Termite-treated, edge-sealed plywood for wardrobes, TV units, pooja units and dry-area kitchen "
+            "cabinets — with the widest choice of finishes."
+        ),
+    )
+    promises_title = models.CharField(max_length=160, default="What You Can *Count On.*")
+    promises = models.JSONField(
+        default=default_promises,
+        blank=True,
+        help_text='Up to 3 "Title: description" lines',
+    )
+    materials_title = models.CharField(max_length=160, default="A Smarter Approach to *Everyday* Interiors.")
+    materials_intro = models.CharField(
+        max_length=400,
+        default="What UPVC and Plywood are, where each one shines, where it doesn’t, and how they compare with aluminium.",
+    )
+    process_title = models.CharField(max_length=160, default="Six Clear Steps, *No Surprises.*")
+    process_intro = models.CharField(
+        max_length=400,
+        default="Here is exactly what happens from your first message to the day we hand over your home.",
+    )
 
     stat_projects = models.PositiveIntegerField(default=0, help_text="Projects completed (0 = hidden)")
     stat_years = models.PositiveIntegerField(default=0, help_text="Years of experience (0 = hidden)")

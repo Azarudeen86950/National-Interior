@@ -215,6 +215,18 @@ class CmsSettingsSerializer(ContentSerializer):
             raise serializers.ValidationError(f"Enter a year between 1950 and {timezone.now().year}.")
         return value
 
+    def validate_promises(self, value):
+        lines = [str(x).strip() for x in (value or []) if str(x).strip()]
+        if len(lines) > 3:
+            raise serializers.ValidationError("Add up to 3 points.")
+        for line in lines:
+            title, sep, desc = line.partition(":")
+            if not sep or not title.strip() or not desc.strip():
+                raise serializers.ValidationError(f"Write each point as “Title: description” — check “{line[:40]}”.")
+            if len(line) > 240:
+                raise serializers.ValidationError("Keep each point under 240 characters.")
+        return lines
+
     def validate_instagram_handle(self, value):
         value = value.strip()
         if value and not re.fullmatch(r"@?[A-Za-z0-9._]{1,30}", value):

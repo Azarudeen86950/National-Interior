@@ -9,6 +9,13 @@ import { FormGrid, saveRecord } from './FormFields'
 
 const HANDLE = (v) => (!v || /^@?[A-Za-z0-9._]{1,30}$/.test(String(v).trim()) ? '' : 'Use letters, numbers, dots and underscores, e.g. @national_interior_.')
 const THIS_YEAR = new Date().getFullYear()
+const ACCENT = 'Wrap words in *asterisks* for the italic accent.'
+const PROMISES = (v) => {
+  const lines = (v || []).map((l) => String(l).trim()).filter(Boolean)
+  if (lines.length > 3) return 'Add up to 3 points.'
+  const bad = lines.find((l) => !/^[^:]+:\s*\S/.test(l))
+  return bad ? `Write each point as “Title: description” — check “${bad.slice(0, 40)}”.` : ''
+}
 
 const TABS = {
   company: {
@@ -55,7 +62,31 @@ const TABS = {
       { section: 'Numbers (0 hides a number)', name: 'stat_projects', label: 'Projects completed', type: 'number', half: true, max: 100000 },
       { name: 'stat_years', label: 'Years of experience', type: 'number', half: true, max: 100 },
       { name: 'stat_clients', label: 'Happy families', type: 'number', max: 100000 },
-      { section: 'Call-to-action banner', name: 'cta_image', label: 'Background photo', type: 'image' },
+    ],
+  },
+  services: {
+    label: 'Services page',
+    fields: [
+      { section: 'Top of the page', name: 'services_title', label: 'Heading', required: true, max: 160, hint: ACCENT },
+      { name: 'services_lead', label: 'Text under the heading', type: 'textarea', rows: 2, required: true, max: 400 },
+      { section: 'UPVC Works and Plywood Works', name: 'upvc_intro', label: 'UPVC Works intro', type: 'textarea', rows: 2, required: true, max: 400, hint: 'Shown beside the “UPVC Works” heading. The service cards themselves are under Website → Services.' },
+      { name: 'plywood_intro', label: 'Plywood Works intro', type: 'textarea', rows: 2, required: true, max: 400 },
+      { section: 'What you can count on', name: 'promises_title', label: 'Heading', required: true, max: 160, hint: ACCENT },
+      { name: 'promises', label: 'Points (up to 3)', type: 'lines', rows: 4, rules: [PROMISES], hint: 'One per line, as “Title: description”. {business_name} fills in your business name.' },
+      { section: 'UPVC & Plywood comparison', name: 'materials_title', label: 'Heading', required: true, max: 160, hint: `${ACCENT} The material cards and table are under Website → Materials.` },
+      { name: 'materials_intro', label: 'Intro', type: 'textarea', rows: 2, required: true, max: 400 },
+      { section: 'Our process', name: 'process_title', label: 'Heading', required: true, max: 160, hint: `${ACCENT} The steps are under Website → Process steps — update the number here if you add or remove one.` },
+      { name: 'process_intro', label: 'Intro', type: 'textarea', rows: 2, required: true, max: 400 },
+      {
+        section: 'Free consultation banner',
+        name: 'cta_title',
+        label: 'Heading',
+        required: true,
+        max: 160,
+        hint: 'Also shown at the bottom of the Home and About pages. Project pages use their own heading.',
+      },
+      { name: 'cta_text', label: 'Text', type: 'textarea', rows: 3, required: true, max: 400, hint: '{business_name} fills in your business name.' },
+      { name: 'cta_image', label: 'Background photo', type: 'image' },
     ],
   },
   about: {

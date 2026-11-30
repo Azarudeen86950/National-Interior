@@ -3,14 +3,14 @@ import { Link } from 'react-router-dom'
 
 import { LINES, useServices } from '../api'
 import { MaterialsSection, ProcessSection, SubNav } from '../components/pageSections'
-import { CtaBlock, Media, PageHero, Skeleton } from '../components/ui'
-import { useBusinessName } from '../hooks'
+import { Accent, CtaBlock, Media, PageHero, Skeleton } from '../components/ui'
+import { useContact } from '../hooks'
 import { useTitle } from '../PublicLayout'
 
 const PROMISES = [
-  ['Measured on site', 'Every unit is made to your actual measurements.'],
-  ['Finishes you can touch', 'Choose from physical samples at consultation.'],
-  ['One accountable team', 'Design, manufacturing and installation by {name}.'],
+  'Measured on site: Every unit is made to your actual measurements.',
+  'Finishes you can touch: Choose from physical samples at consultation.',
+  'One accountable team: Design, manufacturing and installation by {business_name}.',
 ]
 /** Measured on site → ruler, finishes you can touch → hand, one accountable team → handshake. */
 const PROMISE_ICONS = [Ruler, Hand, Handshake]
@@ -31,15 +31,20 @@ export default function ServicesPage() {
   useTitle('Services', {
     description: 'UPVC and Plywood modular kitchens, wardrobes, windows & doors, TV units and full-home interiors — compare materials, see our process and get a free consultation.',
   })
-  const name = useBusinessName()
+  const { settings: s, name } = useContact()
   const { data: services = [], isLoading } = useServices()
+  const intro = { UPVC: s?.upvc_intro || LINE_COPY.UPVC, PLYWOOD: s?.plywood_intro || LINE_COPY.PLYWOOD }
+  const promises = (s?.promises ?? PROMISES)
+    .map((l) => String(l).split(/:(.*)/s))
+    .filter(([t, d]) => t?.trim() && d?.trim())
+    .slice(0, 3)
 
   return (
     <>
       <PageHero
         crumbs={[['Services']]}
-        title="UPVC & Plywood, *Under One Roof.*"
-        lead="Specialist solutions for every room — the right material for each space, and one team from consultation to handover."
+        title={s?.services_title || 'UPVC & Plywood, *Under One Roof.*'}
+        lead={s?.services_lead || 'Specialist solutions for every room — the right material for each space, and one team from consultation to handover.'}
       />
       <SubNav items={SECTIONS} />
 
@@ -53,7 +58,7 @@ export default function ServicesPage() {
                   <span className="eyebrow">Business line {li + 1}</span>
                   <h2 className="rv-up">{label}</h2>
                 </div>
-                <p className="lead rv-up">{LINE_COPY[key]}</p>
+                <p className="lead rv-up">{intro[key]}</p>
               </div>
               {isLoading ? (
                 <Skeleton h={420} />
@@ -81,33 +86,34 @@ export default function ServicesPage() {
         )
       })}
 
-      <section>
-        <div className="wrap">
-          <div className="head">
-            <div>
-              <span className="eyebrow">Every project</span>
-              <h2 className="rv-up" style={{ marginTop: 16 }}>
-                What You Can <em>Count On.</em>
-              </h2>
+      {promises.length > 0 && (
+        <section>
+          <div className="wrap">
+            <div className="head">
+              <div>
+                <span className="eyebrow">Every project</span>
+                <h2 className="rv-up" style={{ marginTop: 16 }}>
+                  <Accent text={s?.promises_title || 'What You Can *Count On.*'} />
+                </h2>
+              </div>
+            </div>
+            <div className="grid3 promise">
+              {promises.map(([t, desc], i) => {
+                const Icon = PROMISE_ICONS[i]
+                return (
+                  <div className="rv-up" key={i}>
+                    <span className="ic">
+                      <Icon size={22} strokeWidth={1.6} />
+                    </span>
+                    <h3>{t.trim()}</h3>
+                    <p>{desc.trim().replaceAll('{business_name}', name)}</p>
+                  </div>
+                )
+              })}
             </div>
           </div>
-          <div className="grid3 promise">
-            {PROMISES.map(([t, desc], i) => {
-              const d = desc.replace('{name}', name)
-              const Icon = PROMISE_ICONS[i]
-              return (
-                <div className="rv-up" key={t}>
-                  <span className="ic">
-                    <Icon size={22} strokeWidth={1.6} />
-                  </span>
-                  <h3>{t}</h3>
-                  <p>{d}</p>
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       <MaterialsSection />
       <ProcessSection />
