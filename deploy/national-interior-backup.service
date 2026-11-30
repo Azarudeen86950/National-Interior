@@ -1,0 +1,7 @@
+[Unit]
+Description=National Interior nightly backup (database + uploaded photos)
+
+[Service]
+Type=oneshot
+User=ni
+ExecStart=/srv/national-interior/deploy/backup.sh

@@ -1,0 +1,23 @@
+# Runs the Django API with gunicorn. Install as /etc/systemd/system/national-interior.service
+[Unit]
+Description=National Interior API (gunicorn)
+After=network.target postgresql.service
+Requires=postgresql.service
+
+[Service]
+User=ni
+Group=www-data
+WorkingDirectory=/srv/national-interior/backend
+Environment=DJANGO_SETTINGS_MODULE=config.settings.prod
+RuntimeDirectory=national-interior
+UMask=0002
+ExecStart=/srv/national-interior/backend/.venv/bin/gunicorn config.wsgi:application \
+    --bind unix:/run/national-interior/gunicorn.sock \
+    --workers 3 --threads 2 --timeout 120 \
+    --access-logfile - --error-logfile -
+ExecReload=/bin/kill -s HUP $MAINPID
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

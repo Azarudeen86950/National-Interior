@@ -1,0 +1,9 @@
+[Unit]
+Description=Refresh Instagram reels and renew the Instagram token
+
+[Service]
+Type=oneshot
+User=ni
+WorkingDirectory=/srv/national-interior/backend
+Environment=DJANGO_SETTINGS_MODULE=config.settings.prod
+ExecStart=/srv/national-interior/backend/.venv/bin/python manage.py sync_instagram

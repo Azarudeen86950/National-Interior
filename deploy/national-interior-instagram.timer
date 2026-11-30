@@ -1,0 +1,10 @@
+# Keeps reels fresh and the 60-day Instagram token renewed even if nobody visits the site for a while.
+[Unit]
+Description=Daily Instagram reels refresh
+
+[Timer]
+OnCalendar=*-*-* 06:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

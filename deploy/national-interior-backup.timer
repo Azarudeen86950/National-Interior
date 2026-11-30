@@ -1,0 +1,10 @@
+# Runs the backup every night at 02:30 (server time).
+[Unit]
+Description=Nightly National Interior backup
+
+[Timer]
+OnCalendar=*-*-* 02:30:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
