@@ -1,11 +1,18 @@
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
+from .images import web_image
 from .validators import normalize_indian_phone, validate_name
 
 
 class RelativeImageField(serializers.ImageField):
-    """Returns '/media/...' rather than an absolute URL, so the value works behind any host or proxy."""
+    """Returns '/media/...' rather than an absolute URL, so the value works behind any host or proxy.
+
+    Uploads are made web-ready on the way in: HEIC (iPhone) photos become JPEG and huge photos are scaled down.
+    """
+
+    def to_internal_value(self, data):
+        return web_image(super().to_internal_value(data))
 
     def to_representation(self, value):
         return value.url if value else None

@@ -8,7 +8,7 @@ import { useFaqs, useProjects, useService } from '../api'
 import { KitchenPlanner, WardrobeHotspots } from '../components/explorers'
 import { EnquiryForm } from '../components/forms'
 import { Lightbox, ProjectGrid } from '../components/sections'
-import { CheckList, Media, PageHero, Skeleton } from '../components/ui'
+import { BannerPhoto, CheckList, Media, PageHero, Skeleton } from '../components/ui'
 import { useContact } from '../hooks'
 import { useTitle } from '../PublicLayout'
 import NotFoundPage from './NotFoundPage'
@@ -63,7 +63,6 @@ export default function ServiceDetailPage() {
 
   const related = projects.filter((p) => p.service_slug === s.slug || p.category === s.category).slice(0, 5)
   const gallery = [{ image: s.cover_image, art: s.art, caption: s.title }, ...s.images.map((im) => ({ image: im.image, caption: im.caption || s.title }))]
-  const line = s.business_line === 'PLYWOOD' ? 'Plywood' : 'UPVC'
   const wa = waUrl(`Hi ${name}, I'm interested in ${s.title}.`)
   const [title, ...rest] = s.title.split(' ')
 
@@ -80,7 +79,7 @@ export default function ServiceDetailPage() {
             </a>
           )}
           <span className="tag" style={{ alignSelf: 'center' }}>
-            {line} works
+            {s.category_label}
           </span>
         </div>
       </PageHero>
@@ -88,7 +87,7 @@ export default function ServiceDetailPage() {
       <section className="flush">
         <div className="wrap">
           <div className="banner rv-clip" style={{ cursor: 'zoom-in' }} onClick={() => setLb(0)}>
-            <Media image={s.cover_image} art={s.art} options={s.category === 'KITCHEN' ? { layout: 'L' } : undefined} alt={s.title} parallax />
+            <BannerPhoto image={s.cover_image} art={s.art} options={s.category === 'KITCHEN' ? { layout: 'L' } : undefined} alt={s.title} />
           </div>
         </div>
       </section>
@@ -98,7 +97,7 @@ export default function ServiceDetailPage() {
           <div>
             <span className="eyebrow">Overview</span>
             <h2 className="rv-up" style={{ margin: '16px 0 20px' }}>
-              Why {line} for this?
+              Made for <em>everyday living.</em>
             </h2>
             <p className="lead rv-up">{s.description}</p>
           </div>

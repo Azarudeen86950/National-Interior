@@ -45,6 +45,7 @@ export const WORK_CATEGORIES = [
   ['WINDOWS', 'Windows & Doors'],
   ['FULL_HOME', 'Full Homes'],
   ['LIVING', 'TV & Living'],
+  ['POOJA', 'Pooja Units'],
   ['BATHROOM', 'Bathroom & Utility'],
   ['OTHER', 'Other Works'],
 ]

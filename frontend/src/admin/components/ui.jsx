@@ -2,7 +2,7 @@ import { ImagePlus, Search, Trash2, X } from 'lucide-react'
 import { Children, cloneElement, createContext, isValidElement, useCallback, useContext, useEffect, useId, useMemo, useState } from 'react'
 
 import { cx } from '@/shared/format'
-import { imageFileError } from '@/shared/validate'
+import { IMAGE_ACCEPT, imageFileError, isHeic } from '@/shared/validate'
 
 /* ---------- toasts ---------- */
 const ToastCtx = createContext(() => {})
@@ -121,13 +121,23 @@ export function ImageInput({ value, onChange }) {
   useEffect(() => () => value instanceof File && URL.revokeObjectURL(preview), [value, preview])
   return (
     <div className="imgin">
-      <div className="pv">{preview ? <img src={preview} alt="" /> : <ImagePlus size={20} />}</div>
+      <div className="pv">
+        {value instanceof File && isHeic(value) ? (
+          <span className="pv-heic" title="Most browsers can’t preview HEIC — it’s converted to JPEG when you save">
+            HEIC
+          </span>
+        ) : preview ? (
+          <img src={preview} alt="" />
+        ) : (
+          <ImagePlus size={20} />
+        )}
+      </div>
       <div className="abtns">
         <label className="abtn sec sm">
           {preview ? 'Replace' : 'Upload photo'}
           <input
             type="file"
-            accept="image/jpeg,image/png,image/webp"
+            accept={IMAGE_ACCEPT}
             hidden
             onChange={(e) => {
               if (e.target.files[0]) pick(e.target.files[0])
@@ -141,7 +151,9 @@ export function ImageInput({ value, onChange }) {
             {error}
           </small>
         ) : (
-          <small className="muted">JPG/PNG/WebP, under 8 MB</small>
+          <small className="muted">
+            {value instanceof File && isHeic(value) ? 'iPhone photo — saved as JPEG' : 'JPG, PNG, WebP or HEIC, under 8 MB'}
+          </small>
         )}
       </div>
     </div>

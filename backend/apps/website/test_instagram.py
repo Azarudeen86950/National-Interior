@@ -10,6 +10,7 @@ from apps.website import instagram
 from apps.website.models import InstagramConnection, InstagramReel
 
 CDN = "https://scontent.cdninstagram.com/v/"
+REAL_LINK_PREVIEW = instagram.link_preview
 
 
 def media(i, **kw):
@@ -18,6 +19,14 @@ def media(i, **kw):
         "media_url": f"{CDN}video{i}.mp4?oe=1", "thumbnail_url": f"{CDN}cover{i}.jpg", "permalink": f"https://www.instagram.com/reel/ABC{i}/",
         "timestamp": f"2026-11-{10 + i:02d}T10:00:00+0000", **kw,
     }
+
+
+@pytest.fixture(autouse=True)
+def no_link_preview(monkeypatch):
+    """Tests never reach instagram.com; individual tests swap in their own preview."""
+    preview = {"cover": None, "caption": ""}
+    monkeypatch.setattr(instagram, "link_preview", lambda link: dict(preview))
+    return preview
 
 
 @pytest.fixture
@@ -129,3 +138,59 @@ def test_titles_from_captions():
     assert instagram.title_from("#reels\nOur new L-shaped kitchen in Podanur 🔥 #upvc") == "Our new L-shaped kitchen in Podanur 🔥"
     assert instagram.title_from("") == "Instagram reel"
     assert len(instagram.title_from("x" * 200)) == 78
+
+
+@pytest.mark.django_db
+def test_pasted_link_gets_cover_caption_and_title(owner, no_link_preview, settings, tmp_path):
+    settings.MEDIA_ROOT = tmp_path
+    no_link_preview.update(cover=b"\xff\xd8jpeg", caption="L-shaped UPVC kitchen in Podanur #upvc")
+    res = owner.post("/api/v1/cms/reels/", {"url": "https://www.instagram.com/reel/KIT_1/?igsh=abc"}, format="json")
+    assert res.status_code == 201, res.data
+    reel = InstagramReel.objects.get()
+    assert reel.title == "L-shaped UPVC kitchen in Podanur" and reel.caption.startswith("L-shaped")
+    assert reel.thumbnail.name.endswith(".jpg")
+    [public] = APIClient().get("/api/v1/website/reels/").data
+    assert public["thumbnail"] and public["embed_url"] == "https://www.instagram.com/reel/KIT_1/embed/"
+
+
+@pytest.mark.django_db
+def test_pasted_link_still_works_when_instagram_shares_nothing(owner):
+    res = owner.post("/api/v1/cms/reels/", {"url": "https://www.instagram.com/reel/KIT_2/"}, format="json")
+    assert res.status_code == 201, res.data
+    reel = InstagramReel.objects.get()
+    assert reel.title == "Instagram reel" and not reel.thumbnail
+
+
+@pytest.mark.django_db
+def test_own_title_and_cover_are_kept(owner, no_link_preview, settings, tmp_path):
+    settings.MEDIA_ROOT = tmp_path
+    no_link_preview.update(caption="From Instagram")
+    owner.post("/api/v1/cms/reels/", {"title": "My title", "url": "https://www.instagram.com/reel/KIT_3/"}, format="json")
+    assert InstagramReel.objects.get().title == "My title"
+
+
+def test_link_preview_only_asks_instagram(monkeypatch):
+    seen = []
+
+    class Res:
+        def __init__(self, body):
+            self.body = body
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self, n):
+            return self.body
+
+    def fake_open(req, timeout):
+        seen.append(req.full_url)
+        return Res(b'<meta property="og:title" content="Shop on Instagram: &quot;Wardrobe reveal&quot;"><meta property="og:image" content="https://evil.example/x.jpg">')
+
+    monkeypatch.setattr(instagram.urllib.request, "urlopen", fake_open)
+    monkeypatch.setattr(instagram, "_download_cover", lambda url: b"img" if instagram._cdn_url(url) else None)
+    out = REAL_LINK_PREVIEW("https://www.instagram.com/someone/reel/AB_c/?x=1")
+    assert seen == ["https://www.instagram.com/reel/AB_c/"]
+    assert out == {"cover": None, "caption": "Wardrobe reveal"}  # the non-Instagram image is refused

@@ -10,7 +10,7 @@ from apps.core.fields import IndianPhoneField, NameField, RelativeImageField, dr
 from apps.core.validators import validate_any_phone, validate_gstin, validate_whatsapp
 from apps.crm.models import Lead
 
-from .instagram import embed_url
+from .instagram import embed_url, fill_from_link
 from .models import (
     LegalPage,
     Faq,
@@ -297,12 +297,28 @@ class CmsMaterialSerializer(ContentSerializer):
 
 
 class CmsReelSerializer(ContentSerializer):
+    """Hand-added reels need only their link: the cover and caption are fetched from Instagram, and an
+    untitled reel is named after its caption."""
+
     synced = serializers.SerializerMethodField()
+    title = serializers.CharField(max_length=80, required=False, allow_blank=True)
 
     class Meta:
         model = InstagramReel
         fields = "__all__"
         read_only_fields = ["ig_id", "video_url", "caption", "posted_at", "created_at", "updated_at"]
+
+    def create(self, validated_data):
+        reel = super().create(validated_data)
+        fill_from_link(reel)
+        return reel
+
+    def update(self, instance, validated_data):
+        old_url = instance.url
+        reel = super().update(instance, validated_data)
+        if not reel.ig_id and (reel.url != old_url or not reel.title.strip()):
+            fill_from_link(reel)
+        return reel
 
     def get_synced(self, obj):
         return obj.ig_id is not None

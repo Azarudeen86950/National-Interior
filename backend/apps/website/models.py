@@ -15,6 +15,7 @@ class WorkCategory(models.TextChoices):
     WINDOWS = "WINDOWS", "Windows & Doors"
     FULL_HOME = "FULL_HOME", "Full Homes"
     LIVING = "LIVING", "TV & Living"
+    POOJA = "POOJA", "Pooja Units"
     BATHROOM = "BATHROOM", "Bathroom & Utility"
     OTHER = "OTHER", "Other Works"
 
@@ -107,16 +108,10 @@ class SiteSettings(TimeStampedModel):
         max_length=400,
         default="Specialist solutions for every room — the right material for each space, and one team from consultation to handover.",
     )
-    upvc_intro = models.CharField(
+    works_title = models.CharField(max_length=160, default="All *Works.*")
+    works_intro = models.CharField(
         max_length=400,
-        default="Best for kitchens, wet areas, utility, windows and doors — water- and termite-resistant, low maintenance.",
-    )
-    plywood_intro = models.CharField(
-        max_length=400,
-        default=(
-            "Termite-treated, edge-sealed plywood for wardrobes, TV units, pooja units and dry-area kitchen "
-            "cabinets — with the widest choice of finishes."
-        ),
+        default="Kitchens, wardrobes, windows, lofts and full-home interiors — each made to measure in the right material for the space.",
     )
     promises_title = models.CharField(max_length=160, default="What You Can *Count On.*")
     promises = models.JSONField(
@@ -124,12 +119,8 @@ class SiteSettings(TimeStampedModel):
         blank=True,
         help_text='Up to 3 "Title: description" lines',
     )
-    materials_title = models.CharField(max_length=160, default="A Smarter Approach to *Everyday* Interiors.")
-    materials_intro = models.CharField(
-        max_length=400,
-        default="What UPVC and Plywood are, where each one shines, where it doesn’t, and how they compare with aluminium.",
-    )
     process_title = models.CharField(max_length=160, default="Six Clear Steps, *No Surprises.*")
+    process_image = _image("site/", help_text="Photo beside the process steps on the Services page")
     process_intro = models.CharField(
         max_length=400,
         default="Here is exactly what happens from your first message to the day we hand over your home.",

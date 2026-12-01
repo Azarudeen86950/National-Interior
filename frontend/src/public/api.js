@@ -29,10 +29,7 @@ export const PROJECT_FILTERS = [
   ['WARDROBE', 'Wardrobes'],
   ['WINDOWS', 'Windows & Doors'],
   ['LIVING', 'TV & Living'],
+  ['POOJA', 'Pooja Units'],
   ['FULL_HOME', 'Full Homes'],
 ]
 
-export const LINES = [
-  ['UPVC', 'UPVC Works'],
-  ['PLYWOOD', 'Plywood Works'],
-]

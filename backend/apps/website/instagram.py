@@ -14,6 +14,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta
+from html import unescape
 
 from django.core.files.base import ContentFile
 from django.db import close_old_connections, transaction
@@ -31,6 +32,8 @@ REFRESH_EVERY = timedelta(days=7)
 TOKEN_LIFETIME = timedelta(days=60)
 TIMEOUT = 10
 MAX_COVER_BYTES = 5 * 1024 * 1024
+PREVIEW_TIMEOUT = 6
+MAX_PAGE_BYTES = 1_500_000
 # Instagram serves media from its own CDNs; refuse anything else.
 CDN_HOST = re.compile(r"(^|\.)(cdninstagram\.com|fbcdn\.net)$")
 REEL_LINK = re.compile(r"instagram\.com/(?:[\w.]+/)?(reels?|p|tv)/([\w-]+)", re.I)
@@ -81,6 +84,67 @@ def title_from(caption):
         if line:
             return line if len(line) <= 80 else line[:77].rstrip() + "…"
     return "Instagram reel"
+
+
+def _shortcode(link):
+    m = REEL_LINK.search(link or "")
+    return m.group(2) if m else ""
+
+
+def _meta(html, prop):
+    m = re.search(rf'<meta[^>]+(?:property|name)=["\']{re.escape(prop)}["\'][^>]*content=["\']([^"\']*)', html, re.I) or re.search(
+        rf'<meta[^>]+content=["\']([^"\']*)["\'][^>]*(?:property|name)=["\']{re.escape(prop)}["\']', html, re.I
+    )
+    return unescape(m.group(1)).strip() if m else ""
+
+
+def _quoted_caption(text):
+    """Instagram's preview text looks like: 12 likes - name on 3 Nov 2026: "the caption". Keep just the caption."""
+    m = re.search(r':\s*["“](.+)["”]\s*\.?\s*$', text or "", re.S)
+    return (m.group(1) if m else "").strip()
+
+
+def link_preview(link):
+    """Best effort: the cover image and caption of a public reel, read from its link-preview tags.
+
+    Only ever requests www.instagram.com (the URL is rebuilt from the reel's code) and Instagram's CDNs.
+    Returns {"cover": bytes | None, "caption": str}; both are empty when Instagram doesn't share them.
+    """
+    out = {"cover": None, "caption": ""}
+    code = _shortcode(link)
+    if not code:
+        return out
+    req = urllib.request.Request(
+        f"https://www.instagram.com/reel/{code}/",
+        headers={"User-Agent": "facebookexternalhit/1.1", "Accept": "text/html", "Accept-Language": "en"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=PREVIEW_TIMEOUT) as res:
+            html = res.read(MAX_PAGE_BYTES).decode("utf-8", "replace")
+    except (urllib.error.URLError, TimeoutError, ValueError, OSError):
+        return out
+    out["caption"] = _quoted_caption(_meta(html, "og:title")) or _quoted_caption(_meta(html, "og:description"))
+    out["cover"] = _download_cover(_meta(html, "og:image"))
+    return out
+
+
+def fill_from_link(reel):
+    """For a hand-added reel: fetch its cover (if none was uploaded) and caption, and title it from the caption if untitled."""
+    if reel.ig_id or not reel.url:
+        return
+    info = link_preview(reel.url)
+    changed = []
+    if info["caption"]:
+        reel.caption = info["caption"]
+        changed.append("caption")
+    if not reel.title.strip():
+        reel.title = title_from(info["caption"])
+        changed.append("title")
+    if info["cover"] and not reel.thumbnail:
+        reel.thumbnail.save(f"reel-{_shortcode(reel.url)}.jpg", ContentFile(info["cover"]), save=False)
+        changed.append("thumbnail")
+    if changed:
+        reel.save(update_fields=changed + ["updated_at"])
 
 
 def verify_token(token):

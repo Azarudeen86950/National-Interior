@@ -150,12 +150,17 @@ export function useValidation(schema) {
 }
 
 export const MAX_IMAGE_MB = 8
-const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif']
+/** What the photo pickers offer. HEIC (iPhone) photos are converted to JPEG by the server. */
+export const IMAGE_ACCEPT = 'image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif'
+
+/** iPhone photos: some browsers report no type for them, so the extension decides too. */
+export const isHeic = (file) => /^image\/hei[cf]$/.test(file?.type || '') || /\.hei[cf]$/i.test(file?.name || '')
 
 /** Checks a picked photo before upload (the server repeats this). Returns a message or ''. */
 export function imageFileError(file) {
   if (!file) return ''
-  if (!IMAGE_TYPES.includes(file.type)) return `${file.name}: use a JPG, PNG or WebP photo.`
+  if (!IMAGE_TYPES.includes(file.type) && !isHeic(file)) return `${file.name}: use a JPG, PNG, WebP or HEIC photo.`
   if (file.size > MAX_IMAGE_MB * 1024 * 1024) return `${file.name} is ${(file.size / 1048576).toFixed(1)} MB — photos must be under ${MAX_IMAGE_MB} MB.`
   return ''
 }

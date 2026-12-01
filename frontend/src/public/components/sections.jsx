@@ -5,7 +5,6 @@ import { Link, useNavigate } from 'react-router-dom'
 
 import { cx, pad2 } from '@/shared/format'
 
-import { PROJECT_FILTERS } from '../api'
 import { Media } from './ui'
 
 /* ---------------- Hero film ---------------- */
@@ -95,7 +94,7 @@ export function ServiceCard({ s, i, tall }) {
         <Media image={s.cover_image} art={s.art} alt={s.title} />
       </div>
       <span className="num">{pad2(i + 1)}</span>
-      <span className="chip">{s.business_line === 'PLYWOOD' ? 'Plywood' : 'UPVC'}</span>
+      <span className="chip">{s.category_label}</span>
       <div className="in">
         <h3>{s.title}</h3>
         <p>{s.short_description}</p>
@@ -182,20 +181,43 @@ export function MaterialCompare({ materials }) {
 }
 
 /* ---------------- Projects grid ---------------- */
-export function ProjectCard({ p }) {
+/** Tilts toward the mouse with a soft glare, and the "View" badge follows the cursor (mouse only). */
+function tilt(e) {
+  if (e.pointerType !== 'mouse') return
+  const el = e.currentTarget
+  const r = el.getBoundingClientRect()
+  const x = (e.clientX - r.left) / r.width
+  const y = (e.clientY - r.top) / r.height
+  el.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`)
+  el.style.setProperty('--my', `${(y * 100).toFixed(1)}%`)
+  el.style.setProperty('--rx', `${((0.5 - y) * 7).toFixed(2)}deg`)
+  el.style.setProperty('--ry', `${((x - 0.5) * 9).toFixed(2)}deg`)
+}
+function untilt(e) {
+  e.currentTarget.style.setProperty('--rx', '0deg')
+  e.currentTarget.style.setProperty('--ry', '0deg')
+}
+
+/** `link={false}` keeps the card on the page (Projects page): no project page, no "View" badge — just the motion. */
+export function ProjectCard({ p, i, link = true }) {
   const nav = useNavigate()
   return (
-    <article className="pj rv-up" onClick={() => nav(`/projects/${p.slug}`)}>
-      <div className="im">
+    <article className={cx('pj rv-up', !link && 'still')} onClick={link ? () => nav(`/projects/${p.slug}`) : undefined}>
+      <div className="im" onPointerMove={tilt} onPointerLeave={untilt}>
         <Media image={p.cover_image} art={p.art} options={p.art_options} alt={p.title} />
-        <span className="view">VIEW</span>
+        {i != null && <span className="pj-n">{pad2(i + 1)}</span>}
+        {link && <span className="view">VIEW</span>}
       </div>
       <div className="meta">
         <div>
           <h3>
-            <Link to={`/projects/${p.slug}`} onClick={(e) => e.stopPropagation()}>
-              {p.title}
-            </Link>
+            {link ? (
+              <Link to={`/projects/${p.slug}`} onClick={(e) => e.stopPropagation()}>
+                {p.title}
+              </Link>
+            ) : (
+              p.title
+            )}
           </h3>
           <small>
             {p.location || 'Tamil Nadu'}
@@ -207,23 +229,10 @@ export function ProjectCard({ p }) {
   )
 }
 
-export function ProjectFilters({ value, onChange, projects }) {
-  const present = new Set(projects.map((p) => p.category))
-  return (
-    <div className="filters">
-      {PROJECT_FILTERS.filter(([k]) => k === 'ALL' || present.has(k)).map(([k, label]) => (
-        <button key={k} className={value === k ? 'on' : ''} onClick={() => onChange(k)}>
-          {label}
-        </button>
-      ))}
-    </div>
-  )
-}
-
 const PROJECTS_PER_PAGE = 9
 
 /** Project cards, nine to a page, with numbered pages underneath. */
-export function ProjectGrid({ projects, empty = 'No projects in this category yet.' }) {
+export function ProjectGrid({ projects, empty = 'No projects in this category yet.', link = true }) {
   const [page, setPage] = useState(1)
   const top = useRef(null)
   if (!projects.length) return <div className="empty-note">{empty}</div>
@@ -237,8 +246,8 @@ export function ProjectGrid({ projects, empty = 'No projects in this category ye
   return (
     <>
       <div className="pgrid" ref={top} key={page}>
-        {shown.map((p) => (
-          <ProjectCard key={p.slug} p={p} />
+        {shown.map((p, i) => (
+          <ProjectCard key={p.slug} p={p} i={(page - 1) * PROJECTS_PER_PAGE + i} link={link} />
         ))}
       </div>
       {pages > 1 && (

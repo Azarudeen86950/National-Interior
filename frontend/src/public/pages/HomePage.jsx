@@ -4,9 +4,9 @@ import { Link } from 'react-router-dom'
 
 import { pad2 } from '@/shared/format'
 
-import { LINES, useHome } from '../api'
-import { BeforeAfter, HeroFilm, LineSwitch, ProjectGrid, Reviews, ServicesMosaic } from '../components/sections'
-import { Accent, Counter, CtaBlock, iconList, Media, Skeleton, SplitWords } from '../components/ui'
+import { useHome } from '../api'
+import { HeroFilm, ProjectGrid, Reviews, ServicesMosaic } from '../components/sections'
+import { CtaBlock, iconList, Skeleton, SplitWords } from '../components/ui'
 import { useContact } from '../hooks'
 import { introDelay } from '../intro'
 import { useTitle } from '../PublicLayout'
@@ -41,14 +41,10 @@ export default function HomePage() {
   useTitle('')
   const { data, isLoading } = useHome()
   const { settings: s } = useContact()
-  const [line, setLine] = useState('UPVC')
-
-  const services = useMemo(() => (data?.services || []).filter((x) => x.business_line === line), [data, line])
+  const services = data?.services || []
   // A teaser, not the gallery: five projects complete one row of the grid pattern (7+5, then 4+4+4).
   const projects = useMemo(() => (data?.projects || []).slice(0, HOME_PROJECTS), [data])
   const firstOurs = (data?.materials || []).filter((m) => m.is_ours)
-  // Website details → Home page → Numbers: 0 hides a number, all 0 hides the row.
-  const stats = s ? [[s.stat_projects, 'Projects completed'], [s.stat_years, 'Years of experience'], [s.stat_clients, 'Happy families']].filter(([v]) => v > 0) : []
   const [d] = useState(introDelay)
 
   return (
@@ -115,10 +111,7 @@ export default function HomePage() {
                 Designed Around Your Home. <em>Built Around Your Needs.</em>
               </h2>
             </div>
-            <div style={{ display: 'grid', gap: 18, justifyItems: 'start' }}>
-              <p className="lead rv-up">Two specialist materials — UPVC and Plywood — planned, manufactured and installed by one team.</p>
-              <LineSwitch options={LINES} value={line} onChange={setLine} />
-            </div>
+            <p className="lead rv-up">Kitchens, wardrobes, windows and full-home interiors — planned, manufactured and installed by one team.</p>
           </div>
           {isLoading ? <Skeleton h={600} /> : <ServicesMosaic services={services} />}
           <div style={{ marginTop: 34, textAlign: 'center' }}>
@@ -170,10 +163,9 @@ export default function HomePage() {
         </section>
       )}
 
+      {(isLoading || projects.length > 0) && (
       <section>
         <div className="wrap">
-          {(isLoading || projects.length > 0) && (
-          <>
           <div className="head">
             <div>
               <span className="eyebrow">Featured projects</span>
@@ -186,69 +178,9 @@ export default function HomePage() {
             </Link>
           </div>
           {isLoading ? <Skeleton h={500} /> : <ProjectGrid projects={projects} />}
-          </>
-          )}
-          <div className="grid2 transform-row">
-            <div>
-              <span className="eyebrow">Transformation</span>
-              <h3 style={{ margin: '14px 0 12px', fontSize: '2.2rem' }}>Drag to see the change.</h3>
-              <p className="lead">From swollen, termite-prone shutters to a wipe-clean kitchen that shrugs off water.</p>
-              {s?.owner_name && (
-                <div className="owner">
-                  <div className="av">{s.owner_photo ? <img src={s.owner_photo} alt={s.owner_name} /> : s.owner_name[0]}</div>
-                  <div>
-                    <b>{s.owner_name}</b>
-                    <br />
-                    <small className="muted">{s.owner_title}</small>
-                  </div>
-                  <Link to="/about" className="link" style={{ marginLeft: 'auto' }}>
-                    Our story →
-                  </Link>
-                </div>
-              )}
-            </div>
-            <BeforeAfter before={s?.before_image} after={s?.after_image} />
-          </div>
         </div>
       </section>
-
-      {/* About teaser: heading, short intro and numbers all come from Website details. */}
-      <section className="flush">
-        <div className="wrap about">
-          <div className="stack rv-up">
-            <div className="a">
-              <Media image={s?.about_image} art="kitchen" options={{ layout: 'Straight' }} parallax />
-            </div>
-            <div className="b">
-              <Media image={s?.about_image_2} art="material" />
-            </div>
-            <div className="badge">
-              <span>
-                <b>2</b>materials
-                <br />
-                one team
-              </span>
-            </div>
-          </div>
-          <div>
-            <span className="eyebrow">About {s?.business_name || 'us'}</span>
-            <h2 className="rv-up" style={{ margin: '16px 0 22px' }}>
-              <Accent text={s?.about_title || 'A Personal Approach to *Every Home.*'} />
-            </h2>
-            {s?.about_body && <p className="lead rv-up">{s.about_body}</p>}
-            {stats.length > 0 && (
-              <div className="stats">
-                {stats.map(([v, l]) => (
-                  <Counter key={l} value={v} label={l} />
-                ))}
-              </div>
-            )}
-            <Link to="/about" className="btn btn-o" style={{ marginTop: 30 }}>
-              Our story <ArrowRight size={16} className="ar" />
-            </Link>
-          </div>
-        </div>
-      </section>
+      )}
 
       {data?.process?.length > 0 && (
         <section className="sand">

@@ -17,8 +17,13 @@ export default function ContactPage() {
   // One way to enquire, two speeds: the full form, or the tap-through assistant.
   const [mode, setMode] = useState('form')
   const wa = waUrl()
+  // The map works without setup: it searches Google Maps for the business at its address. An exact
+  // embed link or Maps link saved under Website → Company & contact takes priority.
+  const place = [name, s?.address || s?.area].filter(Boolean).join(', ')
+  const mapSrc = s?.map_embed_url || (s && place ? `https://maps.google.com/maps?q=${encodeURIComponent(place)}&z=15&output=embed` : '')
+  const directions = s?.map_link || (s && place ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(place)}` : '')
   const rows = [
-    [MapPin, s?.address || s?.area, s?.map_link],
+    [MapPin, s?.address || s?.area, directions],
     s?.business_hours && [Clock, s.business_hours],
     telUrl && [Phone, [s.phone, s.phone_2].filter(Boolean).map(formatPhone).join(' · '), telUrl],
     s?.email && [Mail, s.email, `mailto:${s.email}`],
@@ -83,11 +88,11 @@ export default function ContactPage() {
                 </a>
               )}
             </div>
-            {s?.map_embed_url && (
+            {mapSrc && (
               <div className="map map-side">
-                <iframe src={s.map_embed_url} title={`${name} on Google Maps`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
-                {s.map_link && (
-                  <a href={s.map_link} target="_blank" rel="noopener noreferrer" className="map-dir">
+                <iframe src={mapSrc} title={`${name} on Google Maps`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+                {directions && (
+                  <a href={directions} target="_blank" rel="noopener noreferrer" className="map-dir">
                     Get directions <ArrowRight size={14} />
                   </a>
                 )}

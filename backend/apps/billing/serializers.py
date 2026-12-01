@@ -4,6 +4,7 @@ from decimal import Decimal
 from rest_framework import serializers
 
 from apps.core.fields import NameField, drf
+from apps.core.images import is_heif_name, web_image
 from apps.core.validators import validate_any_phone, validate_gstin
 from apps.crm.models import Lead
 from apps.quotations.models import Quotation
@@ -138,6 +139,11 @@ class BillField(serializers.FileField):
         if data == "":
             return (True, None)
         return super().validate_empty_values(data)
+
+    def to_internal_value(self, data):
+        f = super().to_internal_value(data)
+        # A bill photographed on an iPhone arrives as HEIC; store it as a JPEG anyone can open.
+        return web_image(f) if is_heif_name(getattr(f, "name", "")) else f
 
     def to_representation(self, value):
         return value.url if value else None

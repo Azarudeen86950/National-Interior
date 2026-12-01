@@ -395,7 +395,7 @@ a.kpi:hover { transform: translateY(-2px); box-shadow: 0 10px 30px -18px rgba(70
 .qe2-fields .qchips { margin-top: -4px }
 
 /* segmented choice */
-.qe2-seg { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--soft); border-radius: 11px; width: max-content; max-width: 100% }
+.qe2-seg { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--soft); border-radius: 11px; width: fit-content; max-width: 100%; min-width: 0 }
 .qe2-seg button { padding: 7px 12px; border-radius: 8px; font-weight: 700; font-size: .84rem; color: #5b4f45; transition: background .2s, color .2s }
 .qe2-seg button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(44, 36, 30, .15) }
 
@@ -509,6 +509,13 @@ a.kpi:hover { transform: translateY(-2px); box-shadow: 0 10px 30px -18px rgba(70
 
 /* ---------- Instagram connection (Website → Instagram reels) ---------- */
 .ig-panel { margin-bottom: 16px }
+.ig-panel-sum { cursor: pointer; font-weight: 600; font-size: .92rem; color: #6b5f54 }
+.ig-panel[open] .ig-panel-sum { margin-bottom: 14px }
+.ig-add { margin-bottom: 16px; display: grid; gap: 14px }
+.ig-add h2 { display: flex; align-items: center; gap: 8px; margin-bottom: 4px }
+.ig-add-row { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) auto; gap: 12px; align-items: start }
+.ig-add-row > .abtn, .ig-add-row > button { margin-top: 26px }
+@media (max-width: 760px) { .ig-add-row { grid-template-columns: minmax(0, 1fr) } .ig-add-row > .abtn, .ig-add-row > button { margin-top: 0; justify-self: start } }
 .ig-panel-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; flex-wrap: wrap }
 .ig-panel-head h2 { margin-bottom: 4px }
 .ig-panel-head .ok-i { color: var(--ok); vertical-align: -2px }
@@ -757,4 +764,24 @@ a.dash-kpi:hover, button.dash-kpi:hover { transform: translateY(-2px); box-shado
   .dash-kpi .ic { display: none }
   .dash-kpi b { font-size: 1.45rem }
   .dash-kpi .lbl { font-size: .76rem }
+}
+
+.pv-heic { font-size: .7rem; font-weight: 800; letter-spacing: .1em; color: var(--accent, #A8734A) }
+
+/* Wide tables scroll sideways on small screens instead of squeezing their text one letter per line. */
+.ad-scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100% }
+.ad-scroll-x > .ad-table { min-width: 540px }
+/* Invoice items on phones: each item stacks — name on its own line, then qty · rate · GST, amount on the right. */
+@media (max-width: 640px) {
+  .ad-scroll-x > .iv-items { min-width: 0 }
+  .iv-items thead { display: none }
+  .iv-items, .iv-items tbody { display: block; width: 100% }
+  .iv-items tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 12px 0; border-bottom: 1px solid var(--line) }
+  .iv-items td { display: block; padding: 0 !important; border: 0 !important; text-align: left !important }
+  .iv-items td:first-child { flex-basis: 100% }
+  .iv-items td:nth-child(2)::before { content: "Qty "; color: var(--mute) }
+  .iv-items td:nth-child(3)::before { content: "@ "; color: var(--mute) }
+  .iv-items td:nth-child(4)::before { content: "GST "; color: var(--mute) }
+  .iv-items td:last-child { margin-left: auto }
+  .iv-items .iv-room td { flex-basis: 100%; padding: 8px 10px !important; border-radius: 8px }
 }

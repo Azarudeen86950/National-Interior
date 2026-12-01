@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react'
 import { Media } from '@/public/components/ui'
 import { api, apiErrorMessage, toFormData } from '@/shared/api/client'
 import { cx } from '@/shared/format'
-import { imageFileError, rulesFromFields, useValidation } from '@/shared/validate'
+import { IMAGE_ACCEPT, imageFileError, rulesFromFields, useValidation } from '@/shared/validate'
 
 import { Badge, Btn, Drawer, Empty, Loading, PageHead, Toggle, useToast } from '../components/ui'
 import { FormGrid, saveRecord } from './FormFields'
@@ -63,7 +63,7 @@ function Gallery({ cfg, item }) {
           <small className="muted">{busy ? 'Uploading…' : 'Add photos'}</small>
           <input
             type="file"
-            accept="image/jpeg,image/png,image/webp"
+            accept={IMAGE_ACCEPT}
             multiple
             hidden
             disabled={busy}
@@ -209,9 +209,11 @@ export function CmsPage({ cfg }) {
   return (
     <>
       <PageHead title={cfg.title} sub={`${cfg.sub} Drag items (or use the arrows) to change their order on the website.`}>
-        <Btn kind="pri" icon={Plus} onClick={() => setEditing({})}>
-          Add {cfg.singular}
-        </Btn>
+        {!cfg.hideAdd && (
+          <Btn kind="pri" icon={Plus} onClick={() => setEditing({})}>
+            Add {cfg.singular}
+          </Btn>
+        )}
       </PageHead>
       {cfg.Panel && <cfg.Panel />}
       {cfg.filter && (
@@ -232,7 +234,7 @@ export function CmsPage({ cfg }) {
       {isLoading ? (
         <Loading />
       ) : !shown.length ? (
-        <Empty>Nothing here yet. Click “Add {cfg.singular}” to create one.</Empty>
+        <Empty>{cfg.empty || `Nothing here yet. Click “Add ${cfg.singular}” to create one.`}</Empty>
       ) : (
         <div className="cms-list">
           {shown.map((it, i) => {

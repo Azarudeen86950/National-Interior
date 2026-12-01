@@ -1,9 +1,9 @@
-import { ArrowRight, Hand, Handshake, Ruler } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Hand, Handshake, Ruler } from 'lucide-react'
 
-import { LINES, useServices } from '../api'
+import { useServices } from '../api'
 import { MaterialsSection, ProcessSection, SubNav } from '../components/pageSections'
-import { Accent, CtaBlock, Media, PageHero, Skeleton } from '../components/ui'
+import { Accent, CtaBlock, PageHero, Skeleton } from '../components/ui'
+import { WorksIndex } from '../components/worksIndex'
 import { useContact } from '../hooks'
 import { useTitle } from '../PublicLayout'
 
@@ -15,15 +15,9 @@ const PROMISES = [
 /** Measured on site → ruler, finishes you can touch → hand, one accountable team → handshake. */
 const PROMISE_ICONS = [Ruler, Hand, Handshake]
 
-const LINE_COPY = {
-  UPVC: 'Best for kitchens, wet areas, utility, windows and doors — water- and termite-resistant, low maintenance.',
-  PLYWOOD: 'Termite-treated, edge-sealed plywood for wardrobes, TV units, pooja units and dry-area kitchen cabinets — with the widest choice of finishes.',
-}
-
 const SECTIONS = [
-  ['upvc', 'UPVC Works'],
-  ['plywood', 'Plywood Works'],
-  ['materials', 'UPVC & Plywood'],
+  ['works', 'All Works'],
+  ['materials', 'Comparison'],
   ['process', 'Our Process'],
 ]
 
@@ -33,7 +27,6 @@ export default function ServicesPage() {
   })
   const { settings: s, name } = useContact()
   const { data: services = [], isLoading } = useServices()
-  const intro = { UPVC: s?.upvc_intro || LINE_COPY.UPVC, PLYWOOD: s?.plywood_intro || LINE_COPY.PLYWOOD }
   const promises = (s?.promises ?? PROMISES)
     .map((l) => String(l).split(/:(.*)/s))
     .filter(([t, d]) => t?.trim() && d?.trim())
@@ -48,43 +41,26 @@ export default function ServicesPage() {
       />
       <SubNav items={SECTIONS} />
 
-      {LINES.map(([key, label], li) => {
-        const list = services.filter((s) => s.business_line === key)
-        return (
-          <section key={key} id={key.toLowerCase()} className={`anchor ${li ? 'sand' : ''}`}>
-            <div className="wrap">
-              <div className="head">
-                <div>
-                  <span className="eyebrow">Business line {li + 1}</span>
-                  <h2 className="rv-up">{label}</h2>
-                </div>
-                <p className="lead rv-up">{intro[key]}</p>
-              </div>
-              {isLoading ? (
-                <Skeleton h={420} />
-              ) : (
-                <div className={`svc-list ${{ 4: 'four', 5: 'five' }[list.length] || ''}`}>
-                  {list.map((s) => (
-                    <Link to={`/services/${s.slug}`} key={s.slug} className="svc-item rv-up">
-                      <div className="im">
-                        <Media image={s.cover_image} art={s.art} alt={s.title} />
-                      </div>
-                      <div className="tx">
-                        <span className="tag">{s.category_label}</span>
-                        <h3>{s.title}</h3>
-                        <p>{s.short_description}</p>
-                        <span className="link go-link">
-                          Explore <ArrowRight size={14} />
-                        </span>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              )}
+      <section id="works" className="anchor">
+        <div className="wrap">
+          <div className="head">
+            <div>
+              <span className="eyebrow">Our works</span>
+              <h2 className="rv-up">
+                <Accent text={s?.works_title || 'All *Works.*'} />
+              </h2>
             </div>
-          </section>
-        )
-      })}
+            <p className="lead rv-up">
+              {s?.works_intro || 'Kitchens, wardrobes, windows, lofts and full-home interiors — each made to measure in the right material for the space.'}
+            </p>
+          </div>
+          {isLoading ? (
+            <Skeleton h={420} />
+          ) : (
+            <WorksIndex services={services} />
+          )}
+        </div>
+      </section>
 
       {promises.length > 0 && (
         <section>

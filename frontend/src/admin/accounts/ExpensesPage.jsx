@@ -5,7 +5,7 @@ import { useSearchParams } from 'react-router-dom'
 
 import { api, apiErrorMessage, toFormData } from '@/shared/api/client'
 import { formatDate } from '@/shared/format'
-import { decimals, gstin, maxLen, number, required, useValidation } from '@/shared/validate'
+import { decimals, gstin, isHeic, maxLen, number, required, useValidation } from '@/shared/validate'
 
 import { DateRange, LeadPicker, Pager, PAGE_SIZE, useDebounced, useRange } from '../components/kit'
 import { Btn, Drawer, Empty, Field, Loading, PageHead, SearchBox, useToast } from '../components/ui'
@@ -13,7 +13,7 @@ import { inr } from '../quotes/calc'
 import { billingOptions } from './shared'
 
 const today = () => new Date().toLocaleDateString('en-CA')
-const BILL_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp']
+const BILL_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif']
 const RULES = {
   date: [required('Pick the date of the bill.'), (v) => (v && v > today() ? 'The date can’t be in the future.' : '')],
   description: [required('Say what it was for.'), maxLen(300)],
@@ -153,11 +153,11 @@ function ExpenseForm({ initial, onClose }) {
             ) : null}
             <input
               type="file"
-              accept=".pdf,image/jpeg,image/png,image/webp"
+              accept=".pdf,image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
               onChange={(e) => {
                 const file = e.target.files?.[0]
                 if (!file) return
-                if (!BILL_TYPES.includes(file.type)) return setBillErr('Use a PDF, JPG, PNG or WebP file.')
+                if (!BILL_TYPES.includes(file.type) && !isHeic(file)) return setBillErr('Use a PDF, JPG, PNG, WebP or HEIC file.')
                 if (file.size > 8 * 1024 * 1024) return setBillErr(`That file is ${(file.size / 1048576).toFixed(1)} MB — bills must be under 8 MB.`)
                 setBillErr('')
                 put('bill', file)

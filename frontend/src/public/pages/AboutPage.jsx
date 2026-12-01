@@ -1,17 +1,10 @@
-import { ArrowRight, Ruler, ScrollText, UserRound } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
+import { ApproachSection } from '../components/approach'
 import { Accent, Counter, CtaBlock, Media, PageHero } from '../components/ui'
 import { useContact } from '../hooks'
 import { useTitle } from '../PublicLayout'
-
-const VALUES = [
-  ['Transparent', 'Itemised quotations and honest advice — including when UPVC or Plywood isn’t the right choice.'],
-  ['Practical', 'Designs planned around cooking habits, storage needs and Tamil Nadu weather.'],
-  ['Personal', 'The owner stays involved from consultation to handover.'],
-]
-/** Transparent → itemised quote, Practical → measured to your space, Personal → the owner. */
-const VALUE_ICONS = [ScrollText, Ruler, UserRound]
 
 export default function AboutPage() {
   useTitle('About', {
@@ -84,35 +77,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="dark">
-        <div className="wrap">
-          <div className="head">
-            <div>
-              <span className="eyebrow">What we value</span>
-              <h2 className="rv-up" style={{ marginTop: 16, maxWidth: '16ch' }}>
-                How We Work <em>With You.</em>
-              </h2>
-            </div>
-            <p className="lead rv-up" style={{ maxWidth: '40ch' }}>
-              Three promises behind every kitchen, wardrobe and window we fit.
-            </p>
-          </div>
-          <div className="mat-pair val-grid">
-            {VALUES.map(([t, d], i) => {
-              const Icon = VALUE_ICONS[i]
-              return (
-                <article className="mat-card rv-up" key={t}>
-                  <span className="ic">
-                    <Icon size={22} strokeWidth={1.6} />
-                  </span>
-                  <h3>{t}</h3>
-                  <p>{d}</p>
-                </article>
-              )
-            })}
-          </div>
-        </div>
-      </section>
+      <ApproachSection />
 
       <section>
         <div className="wrap about">

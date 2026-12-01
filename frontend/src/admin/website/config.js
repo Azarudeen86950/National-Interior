@@ -166,10 +166,12 @@ export const CMS = {
   },
   reels: {
     title: 'Instagram reels',
-    sub: 'Reels that play in the “See our work in action” section on the Projects page. Connect Instagram to pull them in automatically, or add a single reel by its link.',
+    sub: 'Reels that play in the “See our work in action” section on the Projects page. Paste a reel’s link to add it.',
     endpoint: '/cms/reels/',
     singular: 'reel',
     Panel: InstagramPanel,
+    hideAdd: true, // reels are added by pasting a link in the panel
+    empty: 'No reels yet. Paste a reel’s link above to add the first one.',
     thumb: (it) => ({ image: it.thumbnail, art: it.art, options: it.art_options }),
     line: (it) => it.title,
     meta: (it) => (it.synced ? `From Instagram${it.posted_at ? ` · posted ${formatDate(it.posted_at)}` : ''}` : `Added by hand · ${it.url}`),
@@ -178,7 +180,7 @@ export const CMS = {
     editNote: (item) =>
       item?.synced ? 'This reel comes from Instagram and stays in sync with it. You can rename it, replace its cover or hide it from the website.' : '',
     fields: [
-      { name: 'title', label: 'Title', required: true, max: 80 },
+      { name: 'title', label: 'Title', max: 80, hint: 'Leave blank to use the reel’s caption.' },
       {
         name: 'url',
         label: 'Reel link',
@@ -186,10 +188,10 @@ export const CMS = {
         required: true,
         max: 500,
         placeholder: 'https://www.instagram.com/reel/…',
-        hint: 'Open the reel on Instagram → ⋯ → Copy link. The website plays it with Instagram’s own player.',
+        hint: 'Open the reel on Instagram → ⋯ → Copy link. The cover and caption are fetched automatically, and the website plays it with Instagram’s own player.',
         rules: [(v) => (!v || /instagram\.com\/(?:[\w.]+\/)?(reels?|p|tv)\/[\w-]+/i.test(v) ? '' : 'Use the link of a single reel, e.g. https://www.instagram.com/reel/ABC123/ (not your profile link).')],
       },
-      { name: 'thumbnail', label: 'Cover image (portrait, optional)', type: 'image' },
+      { name: 'thumbnail', label: 'Cover image (portrait, optional)', type: 'image', hint: 'Filled in from Instagram when it shares one. Upload your own to replace it.' },
       ARTFIELD,
       ...PUBLISH,
     ],

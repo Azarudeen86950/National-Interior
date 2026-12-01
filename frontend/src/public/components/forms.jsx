@@ -150,16 +150,10 @@ export function EnquiryForm({ defaultService = '' }) {
         Service required
         <select value={form.service} onChange={set('service')}>
           <option value="">Not sure yet — advise me</option>
-          {['UPVC', 'PLYWOOD'].map((line) => (
-            <optgroup key={line} label={line === 'UPVC' ? 'UPVC Works' : 'Plywood Works'}>
-              {services
-                .filter((s) => s.business_line === line)
-                .map((s) => (
-                  <option key={s.slug} value={s.slug}>
-                    {s.title}
-                  </option>
-                ))}
-            </optgroup>
+          {services.map((s) => (
+            <option key={s.slug} value={s.slug}>
+              {s.title}
+            </option>
           ))}
         </select>
       </label>

@@ -59,68 +59,12 @@ function FaqList({ faqs, openFirst = false }) {
 
 /* ================= Services → UPVC & Plywood ================= */
 export function MaterialsSection() {
-  const { data: materials = [], isLoading } = useMaterials()
+  const { data: materials = [] } = useMaterials()
   const { data: faqs = [] } = useFaqs()
-  const { settings } = useContact()
-  const ours = materials.filter((m) => m.is_ours)
   const faqList = faqs.filter((f) => f.topic !== 'PROCESS')
 
   return (
     <div id="materials" className="anchor">
-      <section className="sand">
-        <div className="wrap">
-          <div className="head">
-            <div>
-              <span className="eyebrow">UPVC & Plywood</span>
-              <h2 className="rv-up">
-                <Accent text={settings?.materials_title || 'A Smarter Approach to *Everyday* Interiors.'} />
-              </h2>
-            </div>
-            <p className="lead rv-up">
-              {settings?.materials_intro || 'What UPVC and Plywood are, where each one shines, where it doesn’t, and how they compare with aluminium.'}
-            </p>
-          </div>
-          {isLoading ? (
-            <Skeleton h={420} />
-          ) : (
-            <div className="mat-grid">
-              {ours.map((m, i) => (
-                <article className="mat rv-up" key={m.id}>
-                  <div className="im">
-                    <Media art={i % 2 ? 'wardrobe' : 'material'} />
-                    <span className="num">0{i + 1}</span>
-                  </div>
-                  <div className="tx">
-                    <h3>
-                      What is <em>{m.name}?</em>
-                    </h3>
-                    <p className="muted">{m.tagline}</p>
-                    <div className="pros">
-                      <div>
-                        <b className="ok-t">Advantages</b>
-                        <ul>
-                          {m.advantages.map((a) => (
-                            <li key={a}>{a}</li>
-                          ))}
-                        </ul>
-                      </div>
-                      <div>
-                        <b className="lim-t">Limitations</b>
-                        <ul>
-                          {m.limitations.map((a) => (
-                            <li key={a}>{a}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
-
       {materials.length > 0 && (
         <section className="dark">
           <div className="wrap why">
@@ -191,7 +135,7 @@ export function ProcessSection() {
             </h2>
             <p className="lead">{settings?.process_intro || 'Here is exactly what happens from your first message to the day we hand over your home.'}</p>
             <div className="ex-stage rv-clip" style={{ aspectRatio: '4/3', marginTop: 30 }}>
-              <Media art="kitchen" options={{ layout: 'Straight' }} />
+              <Media image={settings?.process_image} art="kitchen" options={{ layout: 'Straight' }} alt="How we work" />
             </div>
           </div>
           {isLoading ? <Skeleton h={600} /> : <ProcessSteps steps={steps} detail />}

@@ -6,7 +6,7 @@ import { formatDate } from '@/shared/format'
 
 import { useProject, useProjects } from '../api'
 import { BeforeAfter, Lightbox } from '../components/sections'
-import { CheckList, CtaBlock, Media, PageHero, Skeleton } from '../components/ui'
+import { BannerPhoto, CheckList, CtaBlock, Media, PageHero, Skeleton } from '../components/ui'
 import { useTitle } from '../PublicLayout'
 import NotFoundPage from './NotFoundPage'
 
@@ -62,7 +62,7 @@ export default function ProjectDetailPage() {
       <section className="flush">
         <div className="wrap">
           <div className="banner rv-clip" style={{ cursor: 'zoom-in' }} onClick={() => setLb(0)}>
-            <Media image={p.cover_image} art={p.art} options={p.art_options} alt={p.title} parallax />
+            <BannerPhoto image={p.cover_image} art={p.art} options={p.art_options} alt={p.title} />
           </div>
         </div>
       </section>

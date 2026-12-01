@@ -27,6 +27,21 @@ export function Media({ image, art = 'kitchen', options, alt = '', className = '
   )
 }
 
+/**
+ * The wide photo at the top of a service or project page. Phone photos are usually portrait, so instead of
+ * cropping them to a thin slice the whole photo is shown, centred over a soft blurred copy of itself.
+ * Without a photo it falls back to the illustration (with the gentle scroll effect).
+ */
+export function BannerPhoto({ image, art, options, alt }) {
+  if (!image) return <Media art={art} options={options} alt={alt} parallax />
+  return (
+    <div className="media banner-photo">
+      <img className="bp-fill" src={image} alt="" aria-hidden="true" loading="eager" decoding="async" />
+      <img className="bp-main" src={image} alt={alt} loading="eager" decoding="async" />
+    </div>
+  )
+}
+
 export const TRUST_ICONS = { drop: Droplets, shield: ShieldCheck, spark: Sparkles, grid: LayoutGrid }
 export const iconList = [Droplets, ShieldCheck, Sparkles, LayoutGrid]
 

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CheckCircle2, ExternalLink, RefreshCw, Unplug } from 'lucide-react'
+import { CheckCircle2, ExternalLink, Link2, Plus, RefreshCw, Unplug } from 'lucide-react'
 import { useState } from 'react'
 
 import { api, apiErrorMessage } from '@/shared/api/client'
@@ -11,11 +11,87 @@ import { Badge, Btn, Field, useConfirm, useToast } from '../components/ui'
 const KEY = ['admin', 'instagram']
 const HELP = 'https://developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login/get-started'
 
+const REEL_LINK = /instagram\.com\/(?:[\w.]+\/)?(reels?|p|tv)\/[\w-]+/i
+
 /**
- * Connects the business's Instagram account so its reels are pulled in automatically and play on the website.
- * Shown above the reel list on Website → Instagram reels.
+ * Top of Website → Instagram reels: paste a reel link to put it on the website (the usual way), with the
+ * optional automatic connection (needs a Meta access token) folded away underneath.
  */
 export function InstagramPanel() {
+  return (
+    <>
+      <AddByLink />
+      <TokenPanel />
+    </>
+  )
+}
+
+/** Paste a reel link → the reel is added and goes live; its cover and caption are fetched by the server. */
+function AddByLink() {
+  const qc = useQueryClient()
+  const toast = useToast()
+  const [url, setUrl] = useState('')
+  const [title, setTitle] = useState('')
+  const [error, setError] = useState('')
+  const add = useMutation({
+    mutationFn: () => api.post('/cms/reels/', { url: url.trim(), title: title.trim(), is_published: true }).then((r) => r.data),
+    onSuccess: (reel) => {
+      setUrl('')
+      setTitle('')
+      qc.invalidateQueries({ queryKey: ['admin', 'cms', '/cms/reels/'] })
+      qc.invalidateQueries({ queryKey: ['site'] })
+      toast(reel.thumbnail ? `“${reel.title}” added — it’s playing on the website` : `“${reel.title}” added. Instagram didn’t share its cover — edit the reel to upload one.`)
+    },
+    onError: (e) => {
+      const f = fieldErrors(e)
+      setError(f.url || f.title || apiErrorMessage(e))
+    },
+  })
+  const submit = (e) => {
+    e.preventDefault()
+    const u = url.trim()
+    if (!u) return setError('Paste the reel’s link.')
+    if (!REEL_LINK.test(u)) return setError('Use the link of a single reel, e.g. https://www.instagram.com/reel/ABC123/ (not your profile link).')
+    if (title.length > 80) return setError('Keep the title under 80 characters.')
+    setError('')
+    add.mutate()
+  }
+  return (
+    <form className="ad-card ig-add" onSubmit={submit} noValidate>
+      <div>
+        <h2>
+          <Link2 size={18} /> Add a reel
+        </h2>
+        <p className="muted small">On Instagram, open the reel → ⋯ (or Share) → Copy link, and paste it here. It plays in the “See our work in action” section of the Projects page.</p>
+      </div>
+      <div className="ig-add-row">
+        <Field label="Reel link" error={error}>
+          <input
+            type="url"
+            inputMode="url"
+            placeholder="https://www.instagram.com/reel/…"
+            value={url}
+            maxLength={500}
+            aria-invalid={!!error}
+            onChange={(e) => {
+              setUrl(e.target.value)
+              setError('')
+            }}
+          />
+        </Field>
+        <Field label="Title (optional)" hint="Leave blank to use the reel’s caption.">
+          <input value={title} maxLength={80} onChange={(e) => setTitle(e.target.value)} />
+        </Field>
+        <Btn kind="pri" type="submit" icon={Plus} disabled={add.isPending}>
+          {add.isPending ? 'Adding…' : 'Add reel'}
+        </Btn>
+      </div>
+    </form>
+  )
+}
+
+/** Optional: connect the account with a Meta token so every new reel is pulled in automatically. */
+function TokenPanel() {
   const qc = useQueryClient()
   const toast = useToast()
   const confirm = useConfirm()
@@ -69,7 +145,10 @@ export function InstagramPanel() {
   const expiresSoon = st.token_expires_at && new Date(st.token_expires_at) - Date.now() < 7 * 864e5
 
   return (
-    <div className="ad-card ig-panel">
+    <details className="ad-card ig-panel" open={st.connected || undefined}>
+      <summary className="ig-panel-sum">
+        {st.connected ? `Automatic sync is on (@${st.username})` : 'Or pull in every reel automatically (needs a Meta access token)'}
+      </summary>
       <div className="ig-panel-head">
         <div>
           <h2>Instagram account</h2>
@@ -159,6 +238,6 @@ export function InstagramPanel() {
           </details>
         </form>
       )}
-    </div>
+    </details>
   )
 }
