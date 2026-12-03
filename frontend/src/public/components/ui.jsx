@@ -1,4 +1,4 @@
-import { ArrowRight, Check, Droplets, LayoutGrid, ShieldCheck, Sparkles } from 'lucide-react'
+import { ArrowRight, Check, Droplets, LayoutGrid, Phone, ShieldCheck, Sparkles } from 'lucide-react'
 import { Fragment, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -86,32 +86,69 @@ export function PageHero({ crumbs = [], title, lead, children }) {
 }
 
 export function CtaBlock({ title }) {
-  const { waUrl, settings, name } = useContact()
+  const { waUrl, telUrl, phone, settings, name } = useContact()
   const wa = waUrl()
   const heading = title || settings?.cta_title || 'Planning Your Dream Kitchen or Home Interiors?'
   const text = (
     settings?.cta_text ||
     'Let’s understand your space, requirements and budget. Speak with {business_name} to explore the right UPVC and Plywood solutions for your home.'
   ).replaceAll('{business_name}', name)
+  // The three promises from Website → Services page, shortened to their titles ("Title: description").
+  const points = (settings?.promises || [])
+    .map((p) => String(p).split(':')[0].replaceAll('{business_name}', name).trim())
+    .filter(Boolean)
+    .slice(0, 3)
   return (
     <section className="flush">
       <div className="wrap">
-        <div className="cta rv-clip">
-          <div className="bg">
-            <Media image={settings?.cta_image} art="kitchen" options={{ tone: 'night', layout: 'L' }} parallax />
+        <div className="cta2 rv-up">
+          <span className="cta2-blob b1" aria-hidden="true" />
+          <span className="cta2-blob b2" aria-hidden="true" />
+          <div className="cta2-copy">
+            <span className="cta2-badge">
+              <span className="pulse" aria-hidden="true" /> Free consultation
+            </span>
+            <h2>
+              <Accent text={heading} />
+            </h2>
+            <p className="lead">{text}</p>
+            {points.length > 0 && (
+              <ul className="cta2-points">
+                {points.map((p, i) => (
+                  <li key={p} style={{ '--i': i }}>
+                    <Check size={15} strokeWidth={2.6} /> {p}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className="row-btns">
+              <Link to="/contact" className="btn btn-t cta2-main">
+                Request a Free Consultation <ArrowRight size={16} className="ar" />
+              </Link>
+              {wa && (
+                <a className="btn btn-wa" href={wa} target="_blank" rel="noopener noreferrer">
+                  <WhatsAppIcon size={18} /> Chat on WhatsApp
+                </a>
+              )}
+            </div>
           </div>
-          <span className="eyebrow">Free consultation</span>
-          <h2 style={{ marginTop: 16 }}>
-            <Accent text={heading} />
-          </h2>
-          <p className="lead">{text}</p>
-          <div className="row-btns">
-            <Link to="/contact" className="btn btn-w">
-              Request a Free Consultation <ArrowRight size={16} className="ar" />
-            </Link>
-            {wa && (
-              <a className="btn btn-o" href={wa} target="_blank" rel="noopener noreferrer">
-                Chat on WhatsApp
+          <div className="cta2-visual">
+            <div className="cta2-photo">
+              <Media image={settings?.cta_image} art="kitchen" options={{ tone: 'day', layout: 'L' }} alt="A finished interior" parallax />
+            </div>
+            <div className="cta2-float free" aria-hidden="true">
+              <b>Free</b>
+              <span>consultation</span>
+            </div>
+            {telUrl && (
+              <a className="cta2-float call" href={telUrl}>
+                <span className="ic">
+                  <Phone size={17} />
+                </span>
+                <span>
+                  <small>Call us</small>
+                  {phone}
+                </span>
               </a>
             )}
           </div>

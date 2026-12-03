@@ -447,15 +447,60 @@ button { font: inherit; cursor: pointer; border: 0; background: none; color: inh
 }
 
 /* ---------- CTA ---------- */
-.cta { position: relative; border-radius: 26px; overflow: hidden; color: #fff; padding: clamp(48px, 8vw, 110px) clamp(24px, 6vw, 90px); isolation: isolate }
-.cta .bg { position: absolute; inset: 0; z-index: -2 }
-.cta .bg img { object-position: 50% 46% }
-.cta::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(100deg, rgba(36, 26, 18, .9) 0%, rgba(36, 26, 18, .78) 42%, rgba(36, 26, 18, .3) 100%) }
-@media (max-width: 700px) { .cta::before { background: linear-gradient(180deg, rgba(36, 26, 18, .82), rgba(36, 26, 18, .7)) } }
-.cta h2 { max-width: 18ch }
-.cta .lead { color: rgba(255, 255, 255, .82); margin: 20px 0 34px }
-.cta .btn-o { color: #fff }
-@media (hover: hover) and (pointer: fine) { .cta .btn-o:hover { background: #fff; color: var(--ink); border-color: #fff } }
+/* Consultation call-to-action: bright split card, framed photo, floating cards */
+.cta2 { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: 1.08fr .92fr; gap: clamp(28px, 5vw, 72px); align-items: center; border-radius: 28px; padding: clamp(40px, 6vw, 84px) clamp(24px, 5.5vw, 80px); background: linear-gradient(135deg, #FFFDF9 0%, #FBF1E4 55%, #F6E3CC 100%); border: 1px solid #EEDDC7; box-shadow: 0 30px 70px -40px rgba(126, 82, 50, .45) }
+.cta2::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: radial-gradient(rgba(168, 115, 74, .16) 1.2px, transparent 1.3px); background-size: 22px 22px; mask-image: linear-gradient(110deg, #000 0%, transparent 55%) }
+.cta2-blob { position: absolute; z-index: -1; border-radius: 50%; filter: blur(60px); pointer-events: none; animation: ctaBlob 14s ease-in-out infinite alternate }
+.cta2-blob.b1 { width: 420px; height: 420px; right: -120px; top: -160px; background: rgba(216, 180, 140, .55) }
+.cta2-blob.b2 { width: 320px; height: 320px; left: 28%; bottom: -200px; background: rgba(169, 187, 165, .45); animation-delay: -7s }
+@keyframes ctaBlob { to { transform: translate(-40px, 30px) scale(1.12) } }
+.cta2-badge { display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px 8px 12px; border-radius: 999px; background: #fff; border: 1px solid var(--line); font-size: .74rem; letter-spacing: .16em; text-transform: uppercase; font-weight: 700; color: var(--teak-d); box-shadow: 0 6px 18px -10px rgba(126, 82, 50, .5) }
+.cta2-badge .pulse { width: 8px; height: 8px; border-radius: 50%; background: #3FB66B; box-shadow: 0 0 0 0 rgba(63, 182, 107, .5); animation: ctaPulse 2s infinite }
+@keyframes ctaPulse { 70% { box-shadow: 0 0 0 9px rgba(63, 182, 107, 0) } 100% { box-shadow: 0 0 0 0 rgba(63, 182, 107, 0) } }
+.cta2 h2 { margin-top: 20px; max-width: 16ch; color: var(--ink); font-size: clamp(2.1rem, 4.2vw, 3.5rem) }
+.cta2 .lead { color: var(--mute); margin: 18px 0 24px; max-width: 46ch }
+.cta2-points { list-style: none; padding: 0; margin: 0 0 32px; display: flex; flex-wrap: wrap; gap: 10px }
+.cta2-points li { display: inline-flex; align-items: center; gap: 8px; padding: 9px 15px; border-radius: 999px; background: rgba(255, 255, 255, .75); border: 1px solid var(--line); font-size: .86rem; font-weight: 600; color: var(--ink); opacity: 0; transform: translateY(12px); transition: opacity .6s var(--ease), transform .6s var(--ease); transition-delay: calc(.35s + var(--i) * .12s) }
+.cta2-points li svg { color: #fff; background: var(--sage); border-radius: 50%; padding: 3px; width: 20px; height: 20px; flex: none }
+.cta2.in-view .cta2-points li { opacity: 1; transform: none }
+.cta2 .row-btns { gap: 12px }
+.cta2-main { box-shadow: 0 14px 30px -14px rgba(168, 115, 74, .9) }
+.cta2-main::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, .38) 50%, transparent 65%); background-size: 250% 100%; animation: ctaShine 3.6s ease-in-out infinite; pointer-events: none }
+@keyframes ctaShine { 0%, 55% { background-position: 130% 0 } 100% { background-position: -30% 0 } }
+@media (hover: hover) and (pointer: fine) { .cta2-main:hover { background: var(--teak-d); transform: translateY(-2px) } .cta2 .btn-wa:hover { transform: translateY(-2px); box-shadow: 0 14px 30px -14px rgba(37, 211, 102, .9) } }
+.cta2-visual { position: relative; padding: 18px 18px 30px 30px }
+.cta2-photo { position: relative; aspect-ratio: 4 / 4.4; border-radius: 200px 200px 24px 24px; overflow: hidden; border: 8px solid #fff; box-shadow: 0 34px 60px -30px rgba(44, 36, 30, .55); transform: rotate(1.5deg); transition: transform .8s var(--ease) }
+.cta2-photo .media, .cta2-photo .parallax, .cta2-photo img, .cta2-photo .art { width: 100%; height: 100% }
+.cta2-photo img { object-fit: cover; object-position: 50% 46% }
+.cta2.in-view .cta2-photo { transform: rotate(0deg) }
+.cta2-visual::before { content: ""; position: absolute; inset: 0 0 12px 12px; border: 1.5px dashed rgba(168, 115, 74, .45); border-radius: 210px 210px 30px 30px; transform: rotate(-3deg); z-index: -1 }
+.cta2-float { position: absolute; display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 18px; padding: 14px 18px; box-shadow: 0 22px 44px -22px rgba(44, 36, 30, .5); color: var(--ink); animation: ctaFloat 5s ease-in-out infinite }
+.cta2-float.free { left: -6px; top: 22%; z-index: 1; flex-direction: column; gap: 0; text-align: center; background: var(--teak); color: #fff; border-radius: 50%; width: 104px; height: 104px; justify-content: center; padding: 0 }
+.cta2-float.free b { font-family: var(--serif); font-weight: 400; font-size: 1.9rem; line-height: 1 }
+.cta2-float.free span { font-size: .6rem; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; opacity: .9 }
+.cta2-float.call { right: 0; bottom: 4px; font-weight: 700; font-size: .95rem; animation-delay: -2.5s; transition: box-shadow .35s var(--ease) }
+.cta2-float.call small { display: block; font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); font-weight: 700 }
+.cta2-float.call .ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--sand); color: var(--teak-d) }
+@media (hover: hover) and (pointer: fine) { .cta2-float.call:hover { box-shadow: 0 26px 50px -18px rgba(168, 115, 74, .7) } }
+@keyframes ctaFloat { 50% { translate: 0 -10px } }
+@media (max-width: 960px) {
+  .cta2 { grid-template-columns: 1fr }
+  .cta2-visual { max-width: 420px; width: 100%; margin: 0 auto }
+}
+@media (max-width: 560px) {
+  .cta2 { border-radius: 22px }
+  .cta2 .row-btns { flex-direction: column; align-items: stretch }
+  .cta2 .row-btns .btn { justify-content: center; white-space: normal; text-align: center }
+  .cta2-visual { padding: 12px 8px 26px 14px }
+  .cta2-float.free { width: 84px; height: 84px; left: -4px }
+  .cta2-float.free b { font-size: 1.5rem }
+  .cta2-float.free span { font-size: .5rem; letter-spacing: .06em }
+  .cta2-float.call { right: -4px; padding: 11px 14px; font-size: .88rem }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cta2-blob, .cta2-float, .cta2-main::after, .cta2-badge .pulse { animation: none }
+  .cta2-points li { opacity: 1; transform: none; transition: none }
+}
 
 /* ---------- footer ---------- */
 .foot { background: var(--dark); color: #d4c7b7; padding: 90px 0 30px }
