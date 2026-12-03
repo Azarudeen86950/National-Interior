@@ -1,6 +1,6 @@
 import '@/styles/site.css'
 
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, LockKeyhole } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 
@@ -242,6 +242,9 @@ export default function PublicLayout() {
             <span className="fbot-legal">
               <Link to="/privacy-policy">Privacy policy</Link>
               <Link to="/terms-and-conditions">Terms &amp; conditions</Link>
+              <Link to="/admin/login" className="fbot-staff" rel="nofollow">
+                <LockKeyhole size={13} aria-hidden="true" /> Staff login
+              </Link>
             </span>
           </div>
         </div>
