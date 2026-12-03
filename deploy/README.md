@@ -222,6 +222,20 @@ ssh root@VPS_IP
 
 Uploaded photos and the database are never touched by an update.
 
+### Copying the website content from your computer
+
+`deploy/content/` holds a copy of the website content made on your computer: services, projects, hero slides, FAQs, process steps, materials, Instagram reels, legal pages, Company & contact settings, and the photos they use. To put it on the live site:
+
+```bash
+ssh root@VPS_IP
+/srv/national-interior/deploy/deploy.sh            # pulls the latest content package
+/srv/national-interior/deploy/import_content.sh    # backup → photos → practice run → asks before importing
+```
+
+It keeps logins, leads, quotations, invoices and the live address, and the site stays up throughout. To undo, run `restore.sh` with the backup files printed at the start.
+
+To refresh the package after editing content on your computer, run `.venv/bin/python manage.py shell < ../deploy/content/export_content.py` inside `backend/`, then commit and push.
+
 ## 11. Backups
 
 - **Nightly at 02:30:** the database and all uploaded photos go to `/var/backups/national-interior/` (14 days are kept). Run one any time with `sudo -u ni /srv/national-interior/deploy/backup.sh`.

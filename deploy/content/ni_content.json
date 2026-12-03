@@ -1,0 +1,1017 @@
+{
+ "files": [
+  "hero/WhatsApp_Image_2026-11-30_at_10.44.22_3.jpeg",
+  "hero/WhatsApp_Image_2026-11-30_at_10.44.24.jpeg",
+  "hero/nat_img1.jpeg",
+  "projects/IMG_7410.jpg",
+  "projects/IMG_7422.jpg",
+  "projects/IMG_8014.jpg",
+  "projects/IMG_8113.jpg",
+  "projects/Kitchen.jpg",
+  "reels/reel-DahQXAwBtev.jpg",
+  "reels/reel-DdmBNVEhj2s.jpg",
+  "reels/reel-Deb_b3lBRNM.jpg",
+  "reels/reel-DfZt9PGBFKK.jpg",
+  "services/WhatsApp_Image_2026-11-30_at_10.44.21.jpeg",
+  "services/WhatsApp_Image_2026-11-30_at_10.44.22.jpeg",
+  "services/WhatsApp_Image_2026-11-30_at_10.44.22_1.jpeg",
+  "services/WhatsApp_Image_2026-11-30_at_10.44.23_2.jpeg",
+  "services/WhatsApp_Image_2026-11-30_at_10.44.24.jpeg",
+  "services/WhatsApp_Image_2026-11-30_at_10.44.24_1.jpeg",
+  "services/WhatsApp_Image_2026-11-30_at_10.44.26.jpeg",
+  "services/WhatsApp_Image_2026-11-30_at_10_n2aTAu1.44.19.jpeg",
+  "site/78285a1f-157d-47a8-8a17-c8981b986a87.jpg",
+  "site/about-living-room.jpg",
+  "site/cta-kitchen.jpg"
+ ],
+ "objects": [
+  {
+   "model": "website.sitesettings",
+   "pk": 1,
+   "fields": {
+    "created_at": "2026-11-23T10:11:33.411Z",
+    "updated_at": "2026-12-01T09:11:19.745Z",
+    "business_name": "National Interior",
+    "tagline": "UPVC and Plywood interiors designed for modern Tamil Nadu homes.",
+    "owner_name": "Azar S",
+    "owner_title": "Founder · Leads every site personally",
+    "owner_photo": "",
+    "legal_name": "",
+    "gstin": "",
+    "year_established": null,
+    "phone": "+91 96296 97892",
+    "phone_2": "+91 90252 47892",
+    "whatsapp": "919629697892",
+    "email": "",
+    "area": "Sriram Nagar Complex, No:13, Chettipalayam Road, Podanur, Coimbatore, Tamil Nadu 641023",
+    "address": "",
+    "service_area": "All of Tamil Nadu",
+    "business_hours": "",
+    "map_link": "https://www.google.com/maps/place/National+Interior/@10.9673123,76.9787081,17z/data=!3m1!4b1!4m6!3m5!1s0x3ba85b7fb4d66fdd:0x3b0a0881992edda7!8m2!3d10.9673123!4d76.9787081!16s%2Fg%2F11zf2v4sjt?hl=en-GB&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D",
+    "map_embed_url": "",
+    "instagram_url": "https://www.instagram.com/national_interior_/",
+    "instagram_handle": "@national_interior_",
+    "facebook_url": "",
+    "youtube_url": "",
+    "hero_location": "Sriram Nagar Complex, No:13, Chettipalayam Road, Podanur, Coimbatore, Tamil Nadu 641023",
+    "hero_title": "Interiors That Stay Beautiful.",
+    "hero_title_accent": "Built for Everyday Living.",
+    "hero_subtitle": "Thoughtfully designed UPVC and Plywood kitchens, wardrobes and home interiors — made to measure, with the right material for every room.",
+    "about_title": "A Personal Approach to Every Home.",
+    "about_body": "National Interior is a Podanur, Coimbatore–based interior studio working in two materials made for Tamil Nadu homes — UPVC and Plywood. Kitchens, wardrobes, windows, doors, TV units and complete home interiors, led personally by founder Azar S from the first conversation to the final handover.",
+    "about_story": "National Interior was built on a simple idea: homes in Tamil Nadu need interiors that can handle water, termites and busy everyday use — and still look beautiful years later.\n\nThat is why we work in UPVC and Plywood, made to measure for every room. UPVC is our choice for kitchens, wet areas, windows and doors — it doesn't absorb water and termites can't feed on it. Plywood — water-resistant BWP grades, termite-treated, with every edge sealed — is ideal for wardrobes, TV units, pooja units and dry-area kitchen cabinets.\n\nOwner Azar S leads projects personally and shares practical advice in Tamil on our Instagram — walkthroughs, before-and-afters and honest material demos — so homeowners can decide with confidence before they spend.",
+    "about_image": "site/about-living-room.jpg",
+    "about_image_2": "",
+    "before_image": "",
+    "after_image": "",
+    "cta_image": "site/cta-kitchen.jpg",
+    "cta_title": "Planning Your Dream Kitchen or Home Interiors?",
+    "cta_text": "Let’s understand your space, requirements and budget. Speak with {business_name} to explore the right UPVC and Plywood solutions for your home.",
+    "services_title": "UPVC & Plywood, *Under One Roof.*",
+    "services_lead": "Specialist solutions for every room — the right material for each space, and one team from consultation to handover.",
+    "works_title": "All *Works.*",
+    "works_intro": "Kitchens, wardrobes, windows, lofts and full-home interiors — each made to measure in the right material for the space.",
+    "promises_title": "What You Can *Count On.*",
+    "promises": [
+     "Measured on site: Every unit is made to your actual measurements.",
+     "Finishes you can touch: Choose from physical samples at consultation.",
+     "One accountable team: Design, manufacturing and installation by {business_name}."
+    ],
+    "process_title": "Six Clear Steps, *No Surprises.*",
+    "process_image": "site/78285a1f-157d-47a8-8a17-c8981b986a87.jpg",
+    "process_intro": "Here is exactly what happens from your first message to the day we hand over your home.",
+    "stat_projects": 0,
+    "stat_years": 0,
+    "stat_clients": 0,
+    "seo_description": "UPVC and Plywood modular kitchens, wardrobes, windows & doors, TV units and full-home interiors from Podanur, Coimbatore — serving homes across Tamil Nadu."
+   }
+  },
+  {
+   "model": "website.service",
+   "pk": 1,
+   "fields": {
+    "created_at": "2026-11-23T10:11:33.417Z",
+    "updated_at": "2026-11-30T09:10:05.196Z",
+    "is_published": true,
+    "order": 0,
+    "slug": "upvc-modular-kitchens",
+    "seo_title": "",
+    "seo_description": "",
+    "title": "UPVC Modular Kitchens",
+    "business_line": "UPVC",
+    "category": "KITCHEN",
+    "short_description": "Moisture-ready kitchens with practical storage, clean finishes and layouts planned around how your family cooks.",
+    "description": "Kitchens see water, steam and daily masala cooking. Our UPVC kitchens use a body that does not absorb water and is not a food source for termites, so sink and wet zones stay sound for years. Every unit is made to your site measurements and planned around your routine — where the grinder sits, where the cylinder goes and how much you store.",
+    "highlights": [
+     "Water-resistant body for sink and wet zones",
+     "Termite-resistant — no treatment cycles",
+     "Wipe-clean, low-maintenance surfaces",
+     "Made to your exact measurements"
+    ],
+    "options": [
+     "L-shaped: Best for corners; adds an island in larger rooms",
+     "Straight: Compact apartments and narrow kitchens",
+     "Parallel: Two counters — great for two cooks",
+     "U-shaped: Maximum storage and counter space"
+    ],
+    "features": [
+     "Tall pantry units",
+     "Tandem & drawer systems",
+     "Corner carousels",
+     "Bottle pull-outs",
+     "Cutlery organisers",
+     "Loft storage"
+    ],
+    "specs": [
+     "Material: UPVC",
+     "Layouts: L-shaped, straight, parallel, U-shaped",
+     "Accessories: Storage accessories as per plan",
+     "Brand / profile: To be confirmed",
+     "Warranty: To be confirmed"
+    ],
+    "cover_image": "services/WhatsApp_Image_2026-11-30_at_10.44.24_1.jpeg",
+    "art": "kitchen",
+    "is_featured": true
+   }
+  },
+  {
+   "model": "website.service",
+   "pk": 2,
+   "fields": {
+    "created_at": "2026-11-23T10:11:33.418Z",
+    "updated_at": "2026-11-30T09:11:01.970Z",
+    "is_published": true,
+    "order": 1,
+    "slug": "upvc-wardrobes-storage",
+    "seo_title": "",
+    "seo_description": "",
+    "title": "UPVC Wardrobes & Storage",
+    "business_line": "UPVC",
+    "category": "WARDROBE",
+    "short_description": "Sliding, hinged and loft wardrobes with internal organisers sized to your room and the way you store.",
+    "description": "Wardrobes planned around what you actually keep — sarees, school uniforms, suitcases and seasonal bedding — with lofts that use the full wall height.",
+    "highlights": [
+     "Sliding, hinged and loft options",
+     "Internal organisers planned per family member",
+     "Water- and termite-resistant",
+     "Floor-to-ceiling storage"
+    ],
+    "options": [
+     "Sliding: Ideal where shutter swing space is limited",
+     "Hinged: Full access to the interior; classic look",
+     "Loft: Use the full wall height for long-term storage"
+    ],
+    "features": [
+     "Hanging zones",
+     "Adjustable shelves",
+     "Drawers",
+     "Accessory trays",
+     "Loft storage"
+    ],
+    "specs": [
+     "Material: UPVC",
+     "Types: Sliding, hinged, loft",
+     "Warranty: To be confirmed"
+    ],
+    "cover_image": "services/WhatsApp_Image_2026-11-30_at_10.44.24.jpeg",
+    "art": "wardrobe",
+    "is_featured": true
+   }
+  },
+  {
+   "model": "website.service",
+   "pk": 7,
+   "fields": {
+    "created_at": "2026-11-23T10:11:33.422Z",
+    "updated_at": "2026-11-30T09:29:53.042Z",
+    "is_published": true,
+    "order": 6,
+    "slug": "tv-units-living-furniture",
+    "seo_title": "",
+    "seo_description": "",
+    "title": "TV Units & Living Furniture",
+    "business_line": "PLYWOOD",
+    "category": "LIVING",
+    "short_description": "TV units, display shelves, crockery and shoe units that keep the living room clutter-free.",
+    "description": "Living-room storage designed around your TV size, wiring and display needs — with crockery and shoe units to match.",
+    "highlights": [
+     "TV units sized to your screen",
+     "Display shelves",
+     "Crockery units",
+     "Shoe units"
+    ],
+    "options": [
+     "TV unit: Wall-mounted or floor-standing",
+     "Display shelves: Open or glass-fronted",
+     "Crockery unit: Dining-room storage",
+     "Shoe unit: Entrance storage"
+    ],
+    "features": [],
+    "specs": [
+     "Material: Plywood"
+    ],
+    "cover_image": "services/WhatsApp_Image_2026-11-30_at_10.44.22_1.jpeg",
+    "art": "home",
+    "is_featured": true
+   }
+  },
+  {
+   "model": "website.service",
+   "pk": 9,
+   "fields": {
+    "created_at": "2026-11-23T10:11:33.423Z",
+    "updated_at": "2026-11-30T06:32:04.799Z",
+    "is_published": true,
+    "order": 8,
+    "slug": "pooja-panelling-office",
+    "seo_title": "",
+    "seo_description": "",
+    "title": "Pooja Units, Panelling & Office Interiors",
+    "business_line": "PLYWOOD",
+    "category": "OTHER",
+    "short_description": "Pooja units, wall panelling, partitions and office interiors.",
+    "description": "Pooja units, decorative wall panelling, partitions and office interiors — finished to match the rest of your home or workspace.",
+    "highlights": [
+     "Pooja units",
+     "Wall panelling",
+     "Partitions",
+     "Office interiors"
+    ],
+    "options": [],
+    "features": [],
+    "specs": [
+     "Material: Plywood"
+    ],
+    "cover_image": "services/WhatsApp_Image_2026-11-30_at_10.44.21.jpeg",
+    "art": "home",
+    "is_featured": false
+   }
+  },
+  {
+   "model": "website.service",
+   "pk": 10,
+   "fields": {
+    "created_at": "2026-11-30T09:26:42.387Z",
+    "updated_at": "2026-11-30T09:27:44.008Z",
+    "is_published": true,
+    "order": 9,
+    "slug": "loft-storage",
+    "seo_title": "",
+    "seo_description": "",
+    "title": "Loft Storage",
+    "business_line": "UPVC",
+    "category": "WARDROBE",
+    "short_description": "Lofts above kitchens, wardrobes and passages that turn unused wall height into storage.",
+    "description": "Most homes leave the space near the ceiling empty. We build lofts above kitchens, wardrobes, bedrooms and passages for suitcases, seasonal bedding and things you use a few times a year, made to your site measurements and finished to match the units below.",
+    "highlights": [
+     "Uses the full wall height",
+     "Made to your site measurements",
+     "Matches the units below",
+     "UPVC or plywood"
+    ],
+    "options": [
+     "Kitchen loft: Above wall cabinets for bulk and occasional-use items",
+     "Wardrobe loft: Above wardrobes for suitcases and bedding",
+     "Passage / bedroom loft: Standalone lofts on any wall"
+    ],
+    "features": [
+     "Hinged or lift-up shutters",
+     "Fixed shelves",
+     "Easy-reach handles"
+    ],
+    "specs": [
+     "Material: UPVC or plywood",
+     "Types: Kitchen, wardrobe, passage and bedroom lofts"
+    ],
+    "cover_image": "services/WhatsApp_Image_2026-11-30_at_10.44.23_2.jpeg",
+    "art": "wardrobe",
+    "is_featured": false
+   }
+  },
+  {
+   "model": "website.service",
+   "pk": 11,
+   "fields": {
+    "created_at": "2026-11-30T09:26:42.390Z",
+    "updated_at": "2026-11-30T09:28:56.287Z",
+    "is_published": true,
+    "order": 10,
+    "slug": "wall-proofing",
+    "seo_title": "",
+    "seo_description": "",
+    "title": "Wall Proofing",
+    "business_line": "UPVC",
+    "category": "OTHER",
+    "short_description": "Damp- and seepage-prone walls covered with water-resistant panels for a clean, lasting finish.",
+    "description": "Walls that take on damp, seepage or peeling paint can be covered with water-resistant panels that do not absorb moisture and are not a food source for termites. The wall stays neat without repainting every season. We check the wall on site and recommend what suits it.",
+    "highlights": [
+     "Water-resistant panels",
+     "Termite-resistant",
+     "No repeated repainting",
+     "Site check before we recommend"
+    ],
+    "options": [
+     "Bathroom & utility walls: Areas that stay wet",
+     "Kitchen walls: Behind sinks and wet zones",
+     "Damp-prone room walls: Walls with seepage or peeling paint"
+    ],
+    "features": [],
+    "specs": [
+     "Material: UPVC",
+     "Site check: Before work starts"
+    ],
+    "cover_image": "services/WhatsApp_Image_2026-11-30_at_10.44.26.jpeg",
+    "art": "material",
+    "is_featured": false
+   }
+  },
+  {
+   "model": "website.service",
+   "pk": 12,
+   "fields": {
+    "created_at": "2026-11-30T09:26:42.392Z",
+    "updated_at": "2026-11-30T09:29:27.909Z",
+    "is_published": true,
+    "order": 11,
+    "slug": "wall-panelling",
+    "seo_title": "",
+    "seo_description": "",
+    "title": "Wall Panelling",
+    "business_line": "PLYWOOD",
+    "category": "LIVING",
+    "short_description": "Decorative wall panels for living rooms, bedrooms, TV walls and offices.",
+    "description": "Wall panelling gives a room a finished, premium look and hides uneven walls and wiring. We design panels for feature walls, TV walls, bed back walls and office spaces, in finishes and patterns that match the rest of your interiors.",
+    "highlights": [
+     "Feature and TV walls",
+     "Bed back walls",
+     "Hides uneven walls and wiring",
+     "Finishes to match your interiors"
+    ],
+    "options": [
+     "Feature wall: Living and dining rooms",
+     "TV wall: Panels with space for wiring and lighting",
+     "Bed back wall: Bedroom headboard walls",
+     "Office: Reception and cabin walls"
+    ],
+    "features": [],
+    "specs": [
+     "Material: UPVC or plywood"
+    ],
+    "cover_image": "services/WhatsApp_Image_2026-11-30_at_10.44.22.jpeg",
+    "art": "home",
+    "is_featured": false
+   }
+  },
+  {
+   "model": "website.service",
+   "pk": 13,
+   "fields": {
+    "created_at": "2026-11-30T09:26:42.393Z",
+    "updated_at": "2026-11-30T09:30:22.304Z",
+    "is_published": true,
+    "order": 12,
+    "slug": "staircase-works",
+    "seo_title": "",
+    "seo_description": "",
+    "title": "Staircase Works",
+    "business_line": "PLYWOOD",
+    "category": "OTHER",
+    "short_description": "Staircase cladding, under-stair storage and finishing work that makes the staircase part of the design.",
+    "description": "We finish staircases to match the rest of your home and make use of the space underneath, with under-stair storage, shoe units and cabinets built to the shape of your staircase.",
+    "highlights": [
+     "Step and riser cladding",
+     "Under-stair storage",
+     "Built to your staircase shape",
+     "Matches the rest of your interiors"
+    ],
+    "options": [
+     "Staircase cladding: Steps, risers and side panels",
+     "Under-stair storage: Cabinets, drawers and shoe units"
+    ],
+    "features": [],
+    "specs": [
+     "Material: Plywood"
+    ],
+    "cover_image": "services/WhatsApp_Image_2026-11-30_at_10_n2aTAu1.44.19.jpeg",
+    "art": "home",
+    "is_featured": false
+   }
+  },
+  {
+   "model": "website.project",
+   "pk": 42,
+   "fields": {
+    "created_at": "2026-11-30T11:10:57.938Z",
+    "updated_at": "2026-11-30T11:30:38.247Z",
+    "is_published": true,
+    "order": 0,
+    "slug": "modular-kitchen",
+    "seo_title": "",
+    "seo_description": "",
+    "title": "Modular Kitchen",
+    "category": "KITCHEN",
+    "business_line": "UPVC",
+    "service": 1,
+    "location": "",
+    "property_type": "",
+    "summary": "A made-to-measure modular kitchen with practical storage, a clean finish and a layout planned around how the family cooks.",
+    "brief": "",
+    "solution": "",
+    "highlights": [],
+    "cover_image": "projects/Kitchen.jpg",
+    "before_image": "",
+    "after_image": "",
+    "art": "kitchen",
+    "art_options": {
+     "layout": "L"
+    },
+    "completed_on": null,
+    "is_featured": true
+   }
+  },
+  {
+   "model": "website.project",
+   "pk": 43,
+   "fields": {
+    "created_at": "2026-11-30T11:10:57.943Z",
+    "updated_at": "2026-11-30T11:38:31.294Z",
+    "is_published": true,
+    "order": 1,
+    "slug": "wardrobe",
+    "seo_title": "",
+    "seo_description": "",
+    "title": "Wardrobe",
+    "category": "WARDROBE",
+    "business_line": "UPVC",
+    "service": 2,
+    "location": "",
+    "property_type": "",
+    "summary": "A floor-to-ceiling wardrobe with internal organisers sized to the room and the way the family stores.",
+    "brief": "",
+    "solution": "",
+    "highlights": [],
+    "cover_image": "projects/IMG_8113.jpg",
+    "before_image": "",
+    "after_image": "",
+    "art": "wardrobe",
+    "art_options": {},
+    "completed_on": null,
+    "is_featured": true
+   }
+  },
+  {
+   "model": "website.project",
+   "pk": 44,
+   "fields": {
+    "created_at": "2026-11-30T11:10:57.945Z",
+    "updated_at": "2026-11-30T11:42:20.097Z",
+    "is_published": true,
+    "order": 2,
+    "slug": "windows-doors",
+    "seo_title": "",
+    "seo_description": "",
+    "title": "Windows & Doors",
+    "category": "WINDOWS",
+    "business_line": "UPVC",
+    "service": null,
+    "location": "",
+    "property_type": "",
+    "summary": "Made-to-measure windows and doors with a neat finish, fitted to the openings on site.",
+    "brief": "",
+    "solution": "",
+    "highlights": [],
+    "cover_image": "projects/IMG_7410.jpg",
+    "before_image": "",
+    "after_image": "",
+    "art": "windowArt",
+    "art_options": {},
+    "completed_on": null,
+    "is_featured": true
+   }
+  },
+  {
+   "model": "website.project",
+   "pk": 45,
+   "fields": {
+    "created_at": "2026-11-30T11:10:57.946Z",
+    "updated_at": "2026-11-30T11:43:34.061Z",
+    "is_published": true,
+    "order": 3,
+    "slug": "tv-unit",
+    "seo_title": "",
+    "seo_description": "",
+    "title": "TV Unit",
+    "category": "LIVING",
+    "business_line": "PLYWOOD",
+    "service": 7,
+    "location": "",
+    "property_type": "",
+    "summary": "A TV unit sized to the screen and wiring, with display shelves and storage that keep the living room clutter-free.",
+    "brief": "",
+    "solution": "",
+    "highlights": [],
+    "cover_image": "projects/IMG_8014.jpg",
+    "before_image": "",
+    "after_image": "",
+    "art": "home",
+    "art_options": {},
+    "completed_on": null,
+    "is_featured": true
+   }
+  },
+  {
+   "model": "website.project",
+   "pk": 46,
+   "fields": {
+    "created_at": "2026-11-30T11:10:57.946Z",
+    "updated_at": "2026-11-30T11:42:50.269Z",
+    "is_published": true,
+    "order": 4,
+    "slug": "pooja-unit",
+    "seo_title": "",
+    "seo_description": "",
+    "title": "Pooja Unit",
+    "category": "POOJA",
+    "business_line": "PLYWOOD",
+    "service": 9,
+    "location": "",
+    "property_type": "",
+    "summary": "A pooja unit designed to suit the home, with space for the deities, lamps and daily essentials.",
+    "brief": "",
+    "solution": "",
+    "highlights": [],
+    "cover_image": "projects/IMG_7422.jpg",
+    "before_image": "",
+    "after_image": "",
+    "art": "home",
+    "art_options": {},
+    "completed_on": null,
+    "is_featured": true
+   }
+  },
+  {
+   "model": "website.heroslide",
+   "pk": 1,
+   "fields": {
+    "created_at": "2026-11-23T10:11:33.414Z",
+    "updated_at": "2026-11-30T05:48:54.406Z",
+    "is_published": true,
+    "order": 0,
+    "caption": "UPVC Modular Kitchen",
+    "image": "hero/nat_img1.jpeg",
+    "art": "kitchen",
+    "art_options": {
+     "layout": "L"
+    }
+   }
+  },
+  {
+   "model": "website.heroslide",
+   "pk": 2,
+   "fields": {
+    "created_at": "2026-11-23T10:11:33.415Z",
+    "updated_at": "2026-11-30T06:10:43.925Z",
+    "is_published": true,
+    "order": 1,
+    "caption": "Plywood Wardrobe",
+    "image": "hero/WhatsApp_Image_2026-11-30_at_10.44.24.jpeg",
+    "art": "wardrobe",
+    "art_options": {}
+   }
+  },
+  {
+   "model": "website.heroslide",
+   "pk": 4,
+   "fields": {
+    "created_at": "2026-11-23T10:11:33.416Z",
+    "updated_at": "2026-11-30T06:13:48.426Z",
+    "is_published": true,
+    "order": 3,
+    "caption": "TV Unit & Living",
+    "image": "hero/WhatsApp_Image_2026-11-30_at_10.44.22_3.jpeg",
+    "art": "home",
+    "art_options": {}
+   }
+  },
+  {
+   "model": "website.faq",
+   "pk": 1,
+   "fields": {
+    "created_at": "2026-11-23T10:11:33.430Z",
+    "updated_at": "2026-11-23T10:11:33.430Z",
+    "is_published": true,
+    "order": 0,
+    "question": "Is UPVC fully waterproof?",
+    "answer": "The UPVC body does not absorb water. Joints, hardware and installation quality also matter — we detail sink and wet areas carefully.",
+    "topic": "UPVC"
+   }
+  },
+  {
+   "model": "website.faq",
+   "pk": 2,
+   "fields": {
+    "created_at": "2026-11-23T10:11:33.430Z",
+    "updated_at": "2026-11-23T10:11:33.430Z",
+    "is_published": true,
+    "order": 1,
+    "question": "Will termites affect UPVC?",
+    "answer": "UPVC is not a food source for termites, which is why it is popular in termite-prone homes.",
+    "topic": "UPVC"
+   }
+  },
+  {
+   "model": "website.faq",
+   "pk": 3,
+   "fields": {
+    "created_at": "2026-11-23T10:11:33.431Z",
+    "updated_at": "2026-11-23T10:11:33.431Z",
+    "is_published": true,
+    "order": 2,
+    "question": "Is UPVC strong enough for a kitchen?",
+    "answer": "Yes, when correctly designed with suitable thickness and reinforcement. Heavy-load areas are planned specifically.",
+    "topic": "UPVC"
+   }
+  },
+  {
+   "model": "website.faq",
+   "pk": 4,
+   "fields": {
+    "created_at": "2026-11-23T10:11:33.431Z",
+    "updated_at": "2026-11-23T10:11:33.431Z",
+    "is_published": true,
+    "order": 3,
+    "question": "What kind of plywood do you use?",
+    "answer": "Water-resistant BWP-grade plywood, treated against termites, with every exposed edge sealed. It is finished with laminates or veneers — ideal for wardrobes, TV units, pooja units and kitchen cabinets away from constant water.",
+    "topic": "PLYWOOD"
+   }
+  },
+  {
+   "model": "website.faq",
+   "pk": 5,
+   "fields": {
+    "created_at": "2026-11-23T10:11:33.432Z",
+    "updated_at": "2026-11-23T10:11:33.432Z",
+    "is_published": true,
+    "order": 4,
+    "question": "UPVC or Plywood — which should I choose?",
+    "answer": "UPVC is our pick for kitchens, wet areas, utility, windows and doors. Plywood suits wardrobes, TV units, pooja units and dry-area storage, with the widest choice of finishes. Many homes use both — we'll recommend room by room at the consultation.",
+    "topic": "PLYWOOD"
+   }
+  },
+  {
+   "model": "website.faq",
+   "pk": 6,
+   "fields": {
+    "created_at": "2026-11-23T10:11:33.432Z",
+    "updated_at": "2026-11-23T10:11:33.432Z",
+    "is_published": true,
+    "order": 5,
+    "question": "Can UPVC or Plywood go near the stove?",
+    "answer": "Neither material should face direct high heat. We plan hob and chimney zones with the right clearances and heat-safe detailing.",
+    "topic": "GENERAL"
+   }
+  },
+  {
+   "model": "website.faq",
+   "pk": 7,
+   "fields": {
+    "created_at": "2026-11-23T10:11:33.433Z",
+    "updated_at": "2026-11-23T10:11:33.433Z",
+    "is_published": true,
+    "order": 6,
+    "question": "How do I clean it?",
+    "answer": "A soft cloth with mild soap and water is usually enough. Avoid abrasive scrubbers.",
+    "topic": "GENERAL"
+   }
+  },
+  {
+   "model": "website.faq",
+   "pk": 8,
+   "fields": {
+    "created_at": "2026-11-23T10:11:33.433Z",
+    "updated_at": "2026-11-23T10:11:33.433Z",
+    "is_published": true,
+    "order": 7,
+    "question": "Do you work outside Coimbatore?",
+    "answer": "Yes. We are based in Podanur, Coimbatore and take projects across Tamil Nadu.",
+    "topic": "PROCESS"
+   }
+  },
+  {
+   "model": "website.faq",
+   "pk": 9,
+   "fields": {
+    "created_at": "2026-11-23T10:11:33.433Z",
+    "updated_at": "2026-11-23T10:11:33.433Z",
+    "is_published": true,
+    "order": 8,
+    "question": "How is the price decided?",
+    "answer": "After a site visit and measurement we share an itemised quotation based on your layout, material and accessories. Work starts only after you approve it.",
+    "topic": "PROCESS"
+   }
+  },
+  {
+   "model": "website.faq",
+   "pk": 10,
+   "fields": {
+    "created_at": "2026-11-23T10:11:33.434Z",
+    "updated_at": "2026-11-23T10:11:33.434Z",
+    "is_published": true,
+    "order": 9,
+    "question": "What warranty do you offer?",
+    "answer": "Warranty details depend on the material and hardware chosen and will be listed in your quotation.",
+    "topic": "PROCESS"
+   }
+  },
+  {
+   "model": "website.processstep",
+   "pk": 1,
+   "fields": {
+    "created_at": "2026-11-23T10:11:33.427Z",
+    "updated_at": "2026-11-23T10:11:33.427Z",
+    "is_published": true,
+    "order": 0,
+    "title": "Consultation",
+    "description": "We listen to how you use your home, your must-haves and your budget — on WhatsApp, a call, or at our Podanur studio.",
+    "tip": "Share photos of your space on WhatsApp to speed things up."
+   }
+  },
+  {
+   "model": "website.processstep",
+   "pk": 2,
+   "fields": {
+    "created_at": "2026-11-23T10:11:33.427Z",
+    "updated_at": "2026-11-23T10:11:33.427Z",
+    "is_published": true,
+    "order": 1,
+    "title": "Site Visit & Measurement",
+    "description": "Our team visits to take accurate measurements and check walls, plumbing, electrical points and window openings.",
+    "tip": "Plumbing and electrical positions are marked before design."
+   }
+  },
+  {
+   "model": "website.processstep",
+   "pk": 3,
+   "fields": {
+    "created_at": "2026-11-23T10:11:33.428Z",
+    "updated_at": "2026-11-23T10:11:33.428Z",
+    "is_published": true,
+    "order": 2,
+    "title": "Design & Material Selection",
+    "description": "We prepare the layout and help you choose UPVC or Plywood, finishes, colours, hardware and accessories.",
+    "tip": "You see finish samples in hand before finalising."
+   }
+  },
+  {
+   "model": "website.processstep",
+   "pk": 4,
+   "fields": {
+    "created_at": "2026-11-23T10:11:33.428Z",
+    "updated_at": "2026-11-23T10:11:33.428Z",
+    "is_published": true,
+    "order": 3,
+    "title": "Quotation & Approval",
+    "description": "You receive a clear, itemised quotation. Work starts only after you approve.",
+    "tip": "Every line item listed — no vague lump sums."
+   }
+  },
+  {
+   "model": "website.processstep",
+   "pk": 5,
+   "fields": {
+    "created_at": "2026-11-23T10:11:33.429Z",
+    "updated_at": "2026-11-23T10:11:33.429Z",
+    "is_published": true,
+    "order": 4,
+    "title": "Manufacturing & Installation",
+    "description": "Units are fabricated to your measurements and installed by our own team.",
+    "tip": "Installation timelines are shared up front."
+   }
+  },
+  {
+   "model": "website.processstep",
+   "pk": 6,
+   "fields": {
+    "created_at": "2026-11-23T10:11:33.429Z",
+    "updated_at": "2026-11-23T10:11:33.429Z",
+    "is_published": true,
+    "order": 5,
+    "title": "Final Inspection & Handover",
+    "description": "We check alignment, hardware and finish with you, then hand over with care guidance.",
+    "tip": "Snag list closed before final handover."
+   }
+  },
+  {
+   "model": "website.materialprofile",
+   "pk": 1,
+   "fields": {
+    "created_at": "2026-11-23T10:11:33.424Z",
+    "updated_at": "2026-11-23T10:11:33.424Z",
+    "is_published": true,
+    "order": 0,
+    "name": "UPVC",
+    "tagline": "Best for kitchens, wet areas, utility, windows & doors.",
+    "is_ours": true,
+    "rows": [
+     {
+      "text": "The material itself does not absorb water — suited to wet kitchen areas.",
+      "label": "Moisture",
+      "score": 5
+     },
+     {
+      "text": "Not a food source for termites.",
+      "label": "Termites",
+      "score": 5
+     },
+     {
+      "text": "Wipe-clean surfaces; no repolishing.",
+      "label": "Maintenance",
+      "score": 4
+     },
+     {
+      "text": "Wide range of laminate and wood-grain looks.",
+      "label": "Finishes",
+      "score": 4
+     },
+     {
+      "text": "Avoid direct high heat; heavy loads need reinforcement.",
+      "label": "Limits",
+      "score": 3
+     },
+     {
+      "text": "Kitchens, wet areas, utility, windows & doors.",
+      "label": "Best suited for",
+      "score": 0
+     }
+    ],
+    "advantages": [
+     "Water-resistant",
+     "Termite-resistant",
+     "Low maintenance",
+     "Consistent finish"
+    ],
+    "limitations": [
+     "Avoid direct high heat",
+     "Heavy loads need reinforcement"
+    ]
+   }
+  },
+  {
+   "model": "website.materialprofile",
+   "pk": 2,
+   "fields": {
+    "created_at": "2026-11-23T10:11:33.425Z",
+    "updated_at": "2026-11-30T07:46:47.091Z",
+    "is_published": true,
+    "order": 1,
+    "name": "Plywood",
+    "tagline": "Best for wardrobes, TV units, pooja units and dry-area kitchen cabinets.",
+    "is_ours": true,
+    "rows": [
+     {
+      "text": "Water-resistant in BWP grades with every edge sealed; not for areas that stay wet.",
+      "label": "Moisture",
+      "score": 3
+     },
+     {
+      "text": "Termite-treated grades resist termites.",
+      "label": "Termites",
+      "score": 4
+     },
+     {
+      "text": "Laminates hold well; edges need attention.",
+      "label": "Maintenance",
+      "score": 3
+     },
+     {
+      "text": "Very wide range, including veneers.",
+      "label": "Finishes",
+      "score": 5
+     },
+     {
+      "text": "Can swell if water reaches unsealed edges.",
+      "label": "Limits",
+      "score": 3
+     },
+     {
+      "text": "Wardrobes, TV units, pooja units and dry-area kitchen cabinets.",
+      "label": "Best suited for",
+      "score": 0
+     }
+    ],
+    "advantages": [
+     "Widest choice of finishes, incl. veneers",
+     "Strong — holds screws and heavy loads",
+     "Termite-treated grades",
+     "Easy to repair and refinish"
+    ],
+    "limitations": [
+     "Keep away from standing water",
+     "Every edge must be sealed"
+    ]
+   }
+  },
+  {
+   "model": "website.instagramreel",
+   "pk": 11,
+   "fields": {
+    "created_at": "2026-11-30T10:48:11.838Z",
+    "updated_at": "2026-11-30T10:48:13.035Z",
+    "is_published": true,
+    "order": 0,
+    "title": "🔥 Plywood-ku bye bye! UPVC-ku welcome — waterproof, termite-proof, budget-fri…",
+    "url": "https://www.instagram.com/reel/DfZt9PGBFKK/?hvrq=MWc2dTRtbWw5NGRqbw==",
+    "thumbnail": "reels/reel-DfZt9PGBFKK.jpg",
+    "art": "kitchen",
+    "art_options": {},
+    "ig_id": null,
+    "video_url": "",
+    "caption": "🔥 Plywood-ku bye bye! UPVC-ku welcome — waterproof, termite-proof, budget-friendly! 💧🐜\n\nPudhusa veedu kattureengala? Interior-ku enna material use pannalaam nu confuse-aa irukka? Indha video-la Azar anne full-aa explain panraaru 👇\n\n✅ Polywood UPVC Furniture, Specta Series, Sarvesh Heavy — real catalogues paathu choose pannalaam\n✅ Ella colour & finish options\n✅ Different thickness & density options\n✅ Thanni pattaalum oodhaadhu, karaiyaan varaadhu\n✅ Polish, maintenance tension illa\n\n💰 ₹300/sq.ft muthal\n📍 Coimbatore to all over Tamil Nadu\n🏠 Kitchen · Wardrobe · Windows · Full Home Interiors\n\n📞 Free site visit & quote-ku call / WhatsApp pannunga: 96296 97892 | 9025247892\n\n📌 Save pannunga | 📲 Veedu kattura friend-ku share pannunga | ➕ Follow @national_interior_\n\n#upvcinteriors #upvcfurniture #plywoodvsupvc #homeinteriors #nationalinterior",
+    "posted_at": null
+   }
+  },
+  {
+   "model": "website.instagramreel",
+   "pk": 12,
+   "fields": {
+    "created_at": "2026-11-30T10:52:14.316Z",
+    "updated_at": "2026-11-30T10:52:15.600Z",
+    "is_published": true,
+    "order": 0,
+    "title": "National interior UPVC interior work all over Tamil Nadu available. My branch…",
+    "url": "https://www.instagram.com/reel/Deb_b3lBRNM/?bqrl=eWkwNjQ5b2Z6Mzdp",
+    "thumbnail": "reels/reel-Deb_b3lBRNM.jpg",
+    "art": "kitchen",
+    "art_options": {},
+    "ig_id": null,
+    "video_url": "",
+    "caption": "#upvc #homeinteriors #interiordesign #upsc #moderninteriors  National interior UPVC interior work all over Tamil Nadu available. My branch is Coimbatore my contact number. 9629697892",
+    "posted_at": null
+   }
+  },
+  {
+   "model": "website.instagramreel",
+   "pk": 13,
+   "fields": {
+    "created_at": "2026-11-30T10:52:49.215Z",
+    "updated_at": "2026-11-30T10:52:50.895Z",
+    "is_published": true,
+    "order": 0,
+    "title": "Instagram reel",
+    "url": "https://www.instagram.com/reel/DdmBNVEhj2s/?hvrq=MTF6b212c3RyNHdtcg==",
+    "thumbnail": "reels/reel-DdmBNVEhj2s.jpg",
+    "art": "kitchen",
+    "art_options": {},
+    "ig_id": null,
+    "video_url": "",
+    "caption": "#upvc #interiordesign #upsc",
+    "posted_at": null
+   }
+  },
+  {
+   "model": "website.instagramreel",
+   "pk": 14,
+   "fields": {
+    "created_at": "2026-11-30T10:55:38.749Z",
+    "updated_at": "2026-11-30T10:55:39.704Z",
+    "is_published": true,
+    "order": 0,
+    "title": "Instagram reel",
+    "url": "https://www.instagram.com/reel/DahQXAwBtev/?avpt=Mmx1MmV0MWpsOWtw",
+    "thumbnail": "reels/reel-DahQXAwBtev.jpg",
+    "art": "kitchen",
+    "art_options": {},
+    "ig_id": null,
+    "video_url": "",
+    "caption": "#upsc",
+    "posted_at": null
+   }
+  },
+  {
+   "model": "website.legalpage",
+   "pk": 1,
+   "fields": {
+    "created_at": "2026-11-25T06:13:46.134Z",
+    "updated_at": "2026-11-25T06:13:46.134Z",
+    "slug": "privacy-policy",
+    "title": "Privacy *Policy.*",
+    "intro": "How {business_name} collects, uses and protects the details you share with us.",
+    "body": "## 1. Who we are\n\nThis website belongs to **{business_name}**, {address}. We design and install UPVC and Plywood interiors. In this policy, \"we\", \"us\" and \"our\" mean {business_name}, and \"you\" means anyone who visits the website or contacts us.\n\n## 2. What we collect\n\nWe only collect what we need to answer your enquiry and do the work you ask for.\n\n- **When you send an enquiry** (the contact form or the enquiry assistant): your name and phone number, and anything else you choose to add — email, location, the service you're interested in, property type, budget, timeline and your message. We also note which page you sent it from.\n- **When you talk to us** by phone, WhatsApp or during a site visit: the details you share about your home and requirements, and our notes of the conversation.\n- **When you become a customer**: your billing and site address, GSTIN if you give one, and records of quotations, invoices and payments (amount, date, payment mode and reference — never card numbers or banking passwords).\n\nThe website does not have visitor accounts, does not take online payments, and does not use advertising or analytics trackers. If you enter your phone number again later, we update your existing enquiry instead of creating a duplicate.\n\n## 3. How we use your information\n\n- To reply to your enquiry and arrange calls, site visits and consultations.\n- To prepare quotations, carry out the work, and issue invoices and payment receipts.\n- To keep the accounting and tax records the law requires.\n- To follow up on your project, warranty or service requests.\n\nWe don't sell your information, and we don't send marketing messages unless you ask for updates.\n\n## 4. Who can see it\n\n- Our own team, only as far as they need it for your enquiry or project.\n- The company that hosts our website and database, which stores it on our behalf.\n- Our accountant and the tax authorities, for invoices and GST returns.\n- Anyone the law requires us to share it with, such as a court or government authority.\n\n## 5. Other services on this website\n\nSome parts of the website are provided by other companies, and your browser connects to them directly when you view those parts:\n\n- **Google Fonts**, for the website's typefaces, and **Google Maps**, for the map on the contact page.\n- **Instagram**, when you watch our reels.\n- **WhatsApp**, if you tap a WhatsApp button — this opens a chat in the WhatsApp app or website.\n\nThese companies may receive technical details such as your IP address and browser type, and handle them under their own privacy policies.\n\n## 6. Cookies and storage\n\nThe website doesn't set cookies for visitors. It keeps one small note in your browser for the current visit, so the opening animation plays only once. It is cleared when you close the tab. The services in section 5 may use their own cookies when you use them.\n\n## 7. How long we keep it\n\nWe keep enquiry details for as long as we need them to respond and follow up, and delete them on request when there is no ongoing work. Quotations, invoices and payment records are kept for as long as Indian tax and accounting law requires.\n\n## 8. Keeping it safe\n\nYour details are stored on secured servers and are available only to our team through a password-protected admin panel. No system is perfectly secure, but we take reasonable care to protect your information, and we will tell you if a breach affects your data, as the law requires.\n\n## 9. Your rights\n\nUnder India's Digital Personal Data Protection Act, 2023, you can ask us to:\n\n- tell you what personal data we hold about you and how we use it;\n- correct or update it;\n- delete it, unless we must keep it by law (for example, invoices);\n- stop using it for anything you previously agreed to.\n\nTo make a request or raise a concern, {contact}. We will reply within a reasonable time.\n\n## 10. Children\n\nThe website is meant for adults planning work on their homes. We don't knowingly collect information from children under 18.\n\n## 11. Changes to this policy\n\nIf we change this policy, we will update it on this page and change the \"last updated\" date above.",
+    "updated_on": "2026-11-25"
+   }
+  },
+  {
+   "model": "website.legalpage",
+   "pk": 2,
+   "fields": {
+    "created_at": "2026-11-25T06:13:46.135Z",
+    "updated_at": "2026-11-25T06:16:12.714Z",
+    "slug": "terms-and-conditions",
+    "title": "Terms & *Conditions.*",
+    "intro": "The terms that apply when you use this website or ask {business_name} for a quotation or work.",
+    "body": "## 1. About these terms\n\nThese terms apply to this website and to the interior work {business_name} ({address}) carries out for you. Your quotation may set out further terms for your project; where the two differ, the quotation you accepted applies.\n\n## 2. Using this website\n\n- The photos, designs and text on this website belong to {business_name} and may not be copied for commercial use without our permission.\n- Photos and illustrations show the kind of work we do. Finishes, colours and layouts for your home are agreed in your quotation.\n- We try to keep the website accurate, but information on it is general and may change. Prices are given only in a written quotation.\n\n## 3. Enquiries and quotations\n\n- Sending an enquiry doesn't commit you to anything.\n- Quotations are based on the site measurements and requirements discussed. Final quantities are confirmed before production.\n- A quotation is valid for the period stated on it. After that, prices may change with material costs.\n- Any change in design, size or material after you approve the quotation will be quoted separately.\n\n## 4. Orders and payments\n\n- Work starts once you approve the quotation and pay the advance shown in its payment schedule.\n- Payments are due at the stages set out in your quotation. GST is charged as shown on the quotation and invoice.\n- We issue a receipt for every payment. Please pay only to the bank account or UPI ID printed on our invoice.\n\n## 5. Your site\n\n- Civil, electrical, plumbing and painting work are not included unless they are listed in your quotation.\n- Please make sure the site is ready, safe and accessible on the agreed installation dates.\n- Delays caused by site readiness, access or changes you request may move the timeline.\n\n## 6. Timelines\n\nWe give an estimated installation timeline in your quotation. We do our best to keep to it, but it can be affected by material supply, site conditions, weather, holidays and other things outside our control. We will keep you informed of any delay.\n\n## 7. Materials and finishes\n\n- Colours and textures can vary slightly from shade cards, samples and screen images.\n- UPVC and Plywood should be kept away from direct high heat, Plywood away from standing water, and heavy loads need proper support.\n\n## 8. Warranty\n\nThe warranty on materials and workmanship is as stated in your quotation; hardware is covered by the brand's own warranty. The warranty does not cover damage from misuse, accidents, fire, flooding, alterations by others or normal wear and tear.\n\n## 9. Cancellation\n\nIf you cancel after approving a quotation, we may keep the part of the advance that covers design work done and materials already ordered or produced for your project. Anything beyond that is refunded.\n\n## 10. Liability\n\nWe are responsible for the work we carry out as described in your quotation. We are not responsible for losses we could not reasonably foresee, or for delays and problems caused by things outside our control.\n\n## 11. Law and disputes\n\nThese terms are governed by the laws of India. If a disagreement can't be settled by talking to us first, it will be decided by the courts in Coimbatore, Tamil Nadu.\n\n## 12. Changes to these terms\n\nWe may update these terms from time to time. The version on this page, with the \"last updated\" date above, is the current one. Work already agreed follows the terms in your accepted quotation.\n\nFor any questions about these terms, {contact}.",
+    "updated_on": "2026-11-25"
+   }
+  }
+ ]
+}
