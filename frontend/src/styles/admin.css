@@ -785,3 +785,11 @@ a.dash-kpi:hover, button.dash-kpi:hover { transform: translateY(-2px); box-shado
   .iv-items td:last-child { margin-left: auto }
   .iv-items .iv-room td { flex-basis: 100%; padding: 8px 10px !important; border-radius: 8px }
 }
+
+/* Password field with a show/hide button (staff login) */
+.pw-field { position: relative }
+.af .pw-field input { padding-right: 46px }
+.pw-eye { position: absolute; top: 50%; right: 5px; transform: translateY(-50%); display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 8px; background: transparent; color: var(--mute); cursor: pointer; transition: color .2s, background .2s }
+.pw-eye:hover { color: var(--teak); background: rgba(168, 115, 74, .08) }
+.pw-eye:focus-visible { outline: 2px solid var(--teak); outline-offset: 1px }
+.pw-field input::-ms-reveal { display: none }

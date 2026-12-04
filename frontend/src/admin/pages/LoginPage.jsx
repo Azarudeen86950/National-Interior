@@ -1,3 +1,4 @@
+import { Eye, EyeOff } from 'lucide-react'
 import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 
@@ -19,6 +20,7 @@ export default function LoginPage() {
   const location = useLocation()
   const [form, setForm] = useState({ email: '', password: '' })
   const [state, setState] = useState({ busy: false, error: '' })
+  const [showPw, setShowPw] = useState(false)
   const v = useValidation(RULES)
   const set = (k) => (e) => {
     setForm({ ...form, [k]: e.target.value })
@@ -62,7 +64,30 @@ export default function LoginPage() {
           <input type="email" required autoFocus autoComplete="username" maxLength={254} value={form.email} onChange={set('email')} />
         </Field>
         <Field label="Password" error={v.errors.password}>
-          <input type="password" required autoComplete="current-password" maxLength={128} value={form.password} onChange={set('password')} />
+          <div className="pw-field">
+            <input
+              type={showPw ? 'text' : 'password'}
+              required
+              autoComplete="current-password"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              maxLength={128}
+              value={form.password}
+              onChange={set('password')}
+              aria-invalid={v.errors.password ? 'true' : undefined}
+            />
+            <button
+              type="button"
+              className="pw-eye"
+              onClick={() => setShowPw((s) => !s)}
+              aria-label={showPw ? 'Hide password' : 'Show password'}
+              aria-pressed={showPw}
+              title={showPw ? 'Hide password' : 'Show password'}
+            >
+              {showPw ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+          </div>
         </Field>
         {state.error && (
           <p role="alert" style={{ color: 'var(--bad)', fontWeight: 600, fontSize: '.86rem' }}>
