@@ -242,7 +242,7 @@ export default function PublicLayout() {
             <span className="fbot-legal">
               <Link to="/privacy-policy">Privacy policy</Link>
               <Link to="/terms-and-conditions">Terms &amp; conditions</Link>
-              <Link to="/admin/login" className="fbot-staff" rel="nofollow">
+              <Link to="/admin/login" className="fbot-staff" rel="nofollow" reloadDocument>
                 <LockKeyhole size={13} aria-hidden="true" /> Staff login
               </Link>
             </span>

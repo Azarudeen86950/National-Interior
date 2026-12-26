@@ -42,7 +42,29 @@ function AccountsHome() {
 const OldLead = () => <Navigate to={`/admin/leads/${useParams().id}`} replace />
 const OldQuote = () => <Navigate to={`/admin/accounts/quotations/${useParams().qid}`} replace />
 
+// Inside another site's frame (for example the haizotech.com portfolio preview), the public pages can move to
+// /admin without a new page load, so the server's "never frame" header for /admin is never fetched. Refuse here too.
+function isFramed() {
+  try {
+    return window.self !== window.top
+  } catch {
+    return true
+  }
+}
+
+function FramedNotice() {
+  return (
+    <div className="ad-framed" role="alert">
+      <p>The staff area can only be opened in its own window.</p>
+      <a href="/admin/login" target="_blank" rel="noopener noreferrer">
+        Open the staff login in a new tab
+      </a>
+    </div>
+  )
+}
+
 export default function AdminApp() {
+  if (isFramed()) return <FramedNotice />
   return (
     <div className="ad">
       <AuthProvider>
